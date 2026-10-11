@@ -1,4 +1,8 @@
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { chargerPiedDePage, PLATEFORMES, type ReseauSocial } from '@/api/pages';
+import { Icon } from '@/ds/composants';
+import { lienExterneSur } from '@/lib/liens';
 
 /** Un lien de colonne — même graisse, même couleur, même interligne partout. */
 const lienStyle = {
@@ -28,6 +32,21 @@ const titreColonneStyle = {
  * et le semis n'y pose que le plan des rubriques.
  */
 export function PiedDePage() {
+  /**
+   * SERVI SUR CHAQUE PAGE PUBLIQUE, donc chargé une fois pour toutes : la
+   * requête est mise en cache une heure, sinon le pied de page interrogerait
+   * l'API à chaque navigation pour un contenu qui change deux fois par an.
+   *
+   * SON ÉCHEC NE CASSE RIEN. Les textes de repli ci-dessous sont ceux de la
+   * maquette : un pied de page vide sur toutes les pages parce que l'API
+   * tousse serait hors de proportion avec l'enjeu.
+   */
+  const cms = useQuery({
+    queryKey: ['pages', 'pied-de-page'],
+    queryFn: chargerPiedDePage,
+    staleTime: 3_600_000,
+  });
+
   return (
     <footer style={{ background: '#15233A', color: '#fff', marginTop: 0 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto', padding: '60px 32px 28px' }}>
@@ -49,9 +68,11 @@ export function PiedDePage() {
                 maxWidth: 300,
               }}
             >
-              L&rsquo;annuaire de référence des établissements scolaires privés au Maroc.
-              Recherchez, comparez et contactez en toute confiance.
+              {cms.data?.blocs.signature ??
+                'L’annuaire de référence des établissements scolaires privés au Maroc. Recherchez, comparez et contactez en toute confiance.'}
             </p>
+
+            <ReseauxEcoles360 reseaux={cms.data?.blocs.reseaux} />
           </div>
 
           <div>
@@ -125,5 +146,55 @@ export function PiedDePage() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/**
+ * Les réseaux d'écoles360 — pilotés depuis « Contenu du site ».
+ *
+ * RIEN TANT QUE RIEN N'EST RENSEIGNÉ, et c'est l'état juste. La maquette
+ * dessine six pastilles ; les comptes n'ont pas été fournis. Six pastilles
+ * qui ne mènent nulle part valent moins que pas de pastille du tout, et un
+ * visiteur qui clique dans le vide perd plus confiance qu'un visiteur qui ne
+ * voit rien.
+ *
+ * LES ADRESSES SONT REFILTRÉES ICI, bien que l'API les valide déjà. Une
+ * adresse saisie avant cette validation dormirait en base, et ces liens-ci
+ * sont servis sur CHAQUE page du site — c'est le `href` le plus exposé du
+ * produit.
+ */
+function ReseauxEcoles360({ reseaux }: { reseaux: ReseauSocial[] | undefined }) {
+  const liens = (reseaux ?? []).flatMap((reseau) => {
+    const url = lienExterneSur(reseau.url);
+    const connue = PLATEFORMES.find((p) => p.valeur === reseau.plateforme);
+
+    return url && connue ? [{ ...reseau, url, connue }] : [];
+  });
+
+  if (liens.length === 0) return null;
+
+  return (
+    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      {liens.map((lien) => (
+        <a
+          key={lien.plateforme}
+          href={lien.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={lien.libelle ?? lien.connue.libelle}
+          aria-label={lien.libelle ?? lien.connue.libelle}
+          style={{
+            width: 42,
+            height: 42,
+            borderRadius: 11,
+            background: '#1D3557',
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <Icon name={lien.connue.icone} size={17} color="#fff" />
+        </a>
+      ))}
+    </div>
   );
 }

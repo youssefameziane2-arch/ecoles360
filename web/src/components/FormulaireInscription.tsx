@@ -132,19 +132,15 @@ export function FormulaireInscription() {
   }
 
   return (
-    <section id="formulaire" style={{ maxWidth: 680, margin: '72px auto 0', padding: '0 32px' }}>
-      <h2
-        style={{
-          margin: 0,
-          font: "800 30px/1.2 'Inter', sans-serif",
-          letterSpacing: '-0.8px',
-          textAlign: 'center',
-        }}
-      >
-        Créer ma fiche établissement
-      </h2>
-
-      <div style={{ margin: '26px 0 24px' }}>
+    /*
+      SANS TITRE : c'est la page qui le porte, au-dessus des deux voies de
+      création (« On s'occupe de tout par téléphone » / « Vous préférez
+      écrire ? »), comme la maquette. Il était ici tant que le formulaire
+      vivait seul au milieu d'une page de texte ; depuis que le bloc existe,
+      le garder affichait « Créer ma fiche établissement » deux fois.
+    */
+    <section id="formulaire" style={{ maxWidth: 680, margin: '28px auto 0', padding: '0 32px' }}>
+      <div style={{ margin: '0 0 24px' }}>
         <Stepper steps={ETAPES} current={etape} />
       </div>
 

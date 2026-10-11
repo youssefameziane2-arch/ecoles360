@@ -54,6 +54,8 @@ import { FaqService } from '../contenu/faq.service';
 import { FaqItemDto } from '../contenu/dto/faq-item.dto';
 import { OrdreFaqDto } from '../contenu/dto/ordre-faq.dto';
 import { PageAProposDto } from '../contenu/dto/page-a-propos.dto';
+import { PageInscriptionDto } from '../contenu/dto/page-inscription.dto';
+import { PiedDePageDto } from '../contenu/dto/pied-de-page.dto';
 import { CLES_LEGALES, PagesCmsService, type CleLegale } from '../contenu/pages-cms.service';
 import { PageLegaleDto } from '../contenu/dto/page-legale.dto';
 import { ProposerFicheDto } from '../espace/dto/proposer-fiche.dto';
@@ -936,6 +938,36 @@ export class AdminController {
     @Body() dto: PageAProposDto,
   ) {
     return this.pagesCms.modifierAPropos(dto, utilisateur.userId);
+  }
+
+  @Put('pages/inscription')
+  @ApiOperation({
+    summary: 'Publier la page « Inscrire mon établissement » — journalisée (RG15)',
+    description:
+      'Accroche, avantages, étapes, chiffres, témoignages de directeurs et FAQ. ' +
+      'La page entière : une liste vidée disparaît du site.',
+  })
+  @ApiResponse({ status: 422, description: 'Bloc manquant, trop long ou champ inconnu.' })
+  modifierPageInscription(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Body() dto: PageInscriptionDto,
+  ) {
+    return this.pagesCms.modifierInscription(dto, utilisateur.userId);
+  }
+
+  @Put('pages/pied-de-page')
+  @ApiOperation({
+    summary: 'Publier le pied de page et les réseaux sociaux d’écoles360 (RG15)',
+    description:
+      'Ces liens sont servis sur CHAQUE page publique. Les plateformes sont ' +
+      'une liste close et les adresses doivent être en http(s).',
+  })
+  @ApiResponse({ status: 422, description: 'Plateforme inconnue ou adresse invalide.' })
+  modifierPiedDePage(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Body() dto: PiedDePageDto,
+  ) {
+    return this.pagesCms.modifierPiedDePage(dto, utilisateur.userId);
   }
 
   /**

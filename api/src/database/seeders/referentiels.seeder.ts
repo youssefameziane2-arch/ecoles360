@@ -1,7 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NiveauFiliereCat, Prisma, RoleCode } from '../../generated/prisma';
+import { CLE_INSCRIPTION, CLE_PIED_DE_PAGE } from '../../modules/contenu/pages-cms.service';
 import { PAGES_LEGALES } from './pages-legales';
+import { PAGE_INSCRIPTION, PIED_DE_PAGE } from './page-inscription';
 
 /**
  * Référentiels — livrable 10 §3.
@@ -238,6 +240,7 @@ export class ReferentielsSeeder {
   async contenuSite(): Promise<void> {
     await this.pageAPropos();
     await this.pagesLegales();
+    await this.pagesEditoriales();
 
     /**
      * FAQ DE RÉFÉRENCE — reprise mot pour mot de la maquette « Centre d'aide ».
@@ -468,6 +471,30 @@ export class ReferentielsSeeder {
     }
   }
 
+  /**
+   * Page « Inscrire mon établissement » et pied de page.
+   *
+   * IDEMPOTENT, ET SANS JAMAIS RÉÉCRIRE : un `db:seed` de routine ne doit pas
+   * effacer un témoignage que le client vient de corriger, ni rétablir un
+   * chiffre qu'il a rectifié. Seule l'absence de la page déclenche sa
+   * création — c'est la même garde que pour les pages légales.
+   */
+  private async pagesEditoriales(): Promise<void> {
+    for (const [cle, page] of [
+      [CLE_INSCRIPTION, PAGE_INSCRIPTION] as const,
+      [CLE_PIED_DE_PAGE, PIED_DE_PAGE] as const,
+    ]) {
+      const existante = await this.db.pageCms.findUnique({ where: { cle }, select: { id: true } });
+
+      if (existante) continue;
+
+      await this.db.pageCms.create({
+        data: { cle, titre: page.titre, blocs: page.blocs },
+      });
+
+      this.logger.log(`Page « ${page.titre} » créée`);
+    }
+  }
   /**
    * Les trois pages légales — loi 09-08 (RG09).
    *

@@ -1442,3 +1442,65 @@ de celui qui a créé le jeton.
 **Statut :** à trancher — client. Préférence exprimée pour *(b)*, **décision
 finale ouverte** : elle ne se joue qu'au premier déploiement, quand le VPS
 existera et que le coût réel de chaque option se verra.
+
+## B-60 — La page qui vend passe au CMS, et le pied de page avec elle
+
+Fait le 11 octobre 2026, à la demande du client, captures de la maquette à
+l'appui.
+
+**Le constat.** La page d'inscription était un texte en colonne de 780 px —
+« Ce que vous obtenez gratuitement », « Ce que l'abonnement ajoute » — là où
+la maquette dessine huit blocs : accroche sur fond marine avec photo, quatre
+arguments, formules de visibilité, trois étapes, deux voies de création,
+formulaire, bande de chiffres, témoignages de directeurs, FAQ.
+
+Trois de ces blocs étaient notés « sans source » à l'inventaire. **Ils en ont
+une maintenant, et c'est le client qui la tient.**
+
+**Aucune migration.** `pages_cms` existe et porte des blocs JSON : deux clés
+de plus — `inscription` et `pied-de-page` — ont suffi. C'est précisément ce
+pour quoi cette table a été dessinée.
+
+**Ce qui est passé au CMS, et pourquoi ceux-là.** Les témoignages, les
+chiffres et la FAQ sont les contenus qui vieillissent le plus vite : un
+directeur qui change d'établissement, un « 85 000 parents chaque mois » qui
+cesse d'être vrai. Écrits dans le composant, ils étaient invisibles au client
+et incorrigibles sans livraison. Un argument commercial faux sur la page qui
+vend coûte plus cher que pas d'argument.
+
+**Ce qui N'EST PAS passé au CMS, et c'est délibéré.** Le formulaire écrit un
+prospect dans le CRM (RG17) ; les formules portent la remise de 10 % sur
+l'annuel (RG11). Ce ne sont pas des textes mais des règles de gestion — les
+confier à un champ de saisie laisserait les modifier depuis le back-office.
+
+**« 24 villes couvertes » est faux**, et semé tel quel. Le référentiel en
+compte douze, dont six portent une fiche validée. La maquette fait foi, mais
+le chiffre doit être relu — c'est exactement pour cela qu'il est désormais
+modifiable sans livraison plutôt que figé dans le code.
+
+**Le pied de page.** Les six pastilles de réseaux sociaux de la maquette
+n'existaient pas. Elles sont pilotées depuis « Contenu du site », avec la même
+validation que les réseaux d'une fiche — plateformes d'une liste close,
+adresses analysées par `new URL` et bornées à http(s). Ces liens sont servis
+sur CHAQUE page publique : c'est le `href` le plus exposé du produit.
+
+`reseaux` est semé **vide**, et c'est l'état juste : les comptes d'écoles360
+n'ont pas été fournis, et six pastilles qui ne mènent nulle part valent moins
+que pas de pastille du tout. La rangée apparaît d'elle-même dès qu'une adresse
+est saisie.
+
+**Un défaut corrigé au passage :** « Créer ma fiche établissement » s'affichait
+deux fois, le formulaire portant son propre titre. Il appartient désormais à
+la page, au-dessus des deux voies de création, comme la maquette.
+
+**Refactorisation.** Les cinq méthodes d'écriture du CMS partageaient quarante
+lignes identiques — remplacement, trace d'audit, refus si la page n'est pas
+semée. Le tronc est extrait : ce qui change d'une page à l'autre tient en deux
+arguments.
+
+Neuf tests ajoutés, dont six refus. Vérifié au navigateur de bout en bout :
+ajout d'un réseau depuis l'administration, apparition dans le pied de page
+public, puis remise à vide.
+
+**Statut :** fait. Reste à fournir : les comptes sociaux d'écoles360, et la
+relecture des quatre chiffres.

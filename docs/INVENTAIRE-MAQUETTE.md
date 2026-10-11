@@ -55,7 +55,7 @@ fichier, et n'est pas sur le chemin de l'ouverture.
 
 ---
 
-## Site public — 13 écrans attendus, 9 complets
+## Site public — 13 écrans attendus, 10 complets
 
 **Un écran présent n'est pas un écran fait.** Le détail bloc par bloc est en fin
 de document : il compte ce qu'il y a DANS chaque écran, pas les écrans.
@@ -70,7 +70,7 @@ de document : il compte ce qu'il y a DANS chaque écran, pas les écrans.
 | FAQ | `/faq` | ✅ |
 | Blog | `/blog` | ✅ |
 | Article | `/blog/:slug` | ✅ |
-| Inscription établissement | `/inscription-etablissement` | 🟡 formules de visibilité, trois étapes et formulaire en 2 étapes compris, le prospect arrive dans le CRM — manquent les témoignages de directeurs et la FAQ qui leur est destinée, qui n'ont pas de source |
+| Inscription établissement | `/inscription-etablissement` | ✅ **refaite le 11 octobre 2026**, tous blocs de la maquette : accroche, quatre arguments, formules de visibilité, trois étapes, les deux voies de création, formulaire en 2 étapes (le prospect arrive dans le CRM), bande de chiffres, **témoignages de directeurs** et **FAQ** — ces trois derniers n'avaient aucune source, ils sont désormais pilotés depuis « Contenu du site » |
 | Connexion | `/connexion` | ✅ écart assumé : formulaire unique au lieu des 2 étapes |
 | Mentions légales | `/mentions-legales` | 🟡 8 rubriques rédigées et semées — restent 3 `[À COMPLÉTER]` : raison sociale, RC/ICE, directeur de publication, hébergeur |
 | Confidentialité | `/confidentialite` | 🟡 11 rubriques rédigées — restent 2 `[À COMPLÉTER]`, dont le **numéro de déclaration CNDP**, qui suppose une démarche et non une saisie |
@@ -179,12 +179,12 @@ commissions » parmi les complets quand sa propre ligne le disait partiel.)
 
 | Périmètre | Complets | Partiels | Restants |
 |---|---|---|---|
-| Site public (13) | 9 | 4 — dont 2 pages légales en attente de mentions, et la 3ᵉ de l'image, carte et réseaux sociaux | 0 |
+| Site public (13) | 10 | 3 — dont 2 pages légales en attente de mentions, et la 3ᵉ de l'image, carte et réseaux sociaux | 0 |
 | Administration (15) | 13 | 2 | 0 |
 | Établissement (7) | 6 | 1 — statistiques | 0 (+1 hors périmètre) |
 | Secrétariat (5) | 5 | 0 | 0 |
 | Commercial (5) | 3 | 1 | 1 — statistiques, en attente de définition |
-| **Total (45)** | **36** | **8** | **1** |
+| **Total (45)** | **37** | **7** | **1** |
 
 Ces nombres sont **recomptés depuis les tableaux ci-dessus**, pas tenus à la
 main : un écran passé de ❌ à 🟡 sans que le récapitulatif suive a déjà fait
