@@ -15,18 +15,21 @@ pas de document, parce qu'on le croit.
 
 | | |
 |---|---|
-| Branche | `feat/purges-loi-09-08`, **20 commits d’avance sur `main`** |
-| Tests | **411 verts, 23 suites** — vérifiés dans le conteneur |
-| Arbre | propre, rien en cours |
+| Branche | **`main`** — la branche `feat/purges-loi-09-08` est fusionnée (PR #12, commit `0d275af`, 11 octobre 2026) |
+| Tests | **411 verts, 23 suites** — en conteneur, et en intégration continue sur base neuve |
+| Arbre | propre, rien en cours, rien à pousser |
 | Migrations | **19**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |
 | Écrans | **36 complets · 8 partiels · 1 restant** sur 45 (`INVENTAIRE-MAQUETTE.md`) |
 
-⚠️ **Les 7 derniers commits ne sont pas poussés** (`edfd2e4` … `11b217d`).
-Vérifier avant toute chose :
+✅ **La chaîne de publication est entièrement prouvée.** L'exécution sur `main`
+qui a suivi la fusion a passé les trois jobs, `images` compris : construction,
+authentification `ghcr.io`, poussée et nommage. Les deux images portent le SHA
+`0d275af`. Le tag d'essai `v0.0.0-essai-images` et ses versions ont été retirés
+du dépôt et des paquets.
 
-```bash
-git log origin/feat/purges-loi-09-08..HEAD --oneline
-```
+**Reste non prouvé : le TIRAGE depuis un serveur** — voir le blocage GHCR plus
+bas. Publier marche ; tirer échouera tant que la question de l'accès au
+registre n'est pas tranchée.
 
 ---
 
@@ -47,7 +50,7 @@ une connexion de loin en loin sur une suite complète. Le symptôme est un
 
 ---
 
-## Ce qui vient ensuite : les images Docker depuis la CI
+## Ce qui a été fait, et qui ne demande plus rien : les images Docker
 
 **Le job `images` existe déjà** dans `.github/workflows/ci.yml` (commit
 `fd96269`) : il construit `ecoles360-api` et `ecoles360-web`, les pousse sur
@@ -198,6 +201,29 @@ on soumet au client ce qu'on pouvait faire, ou l'on tranche ce qui ne nous
 appartient pas. Le statut se lit dans l'entrée, pas de mémoire.)*
 
 Ensuite seulement : le déploiement lui-même, qui demande un serveur.
+
+---
+
+## Ce qui vient ensuite
+
+**Rien de technique.** Il n'y a plus de tâche non bloquée dans ce projet : le
+code est dans `main`, éprouvé par l'intégration continue, et les images se
+publient à la demande.
+
+Tout ce qui reste attend une décision ou un contenu du client — voir la section
+suivante. Dans l'ordre de ce qui fait gagner le plus de temps :
+
+1. **La déclaration CNDP.** C'est le seul délai que personne ne peut
+   raccourcir, et il commande la politique de confidentialité, les mentions
+   légales, et par ricochet le reçu de facture. Si elle n'est pas lancée,
+   c'est elle qui fixera la date de mise en ligne, pas le code.
+2. **Les quatre définitions** — quelques minutes de réponse, trois à quatre
+   jours de travail débloqués.
+3. **Le compte SMTP** — cinq lignes dans `.env`, rien à développer.
+4. **Un serveur**, et la décision B-59 sur l'accès au registre.
+
+NE PAS COMBLER CES TROUS EN INVENTANT. Une règle inventée compile, passe les
+tests, et ne se découvre qu'à la recette.
 
 ---
 
