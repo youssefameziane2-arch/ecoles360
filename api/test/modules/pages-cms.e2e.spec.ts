@@ -457,7 +457,9 @@ describe('Pages CMS (intégration)', () => {
           ...PAGE,
           blocs: {
             ...PAGE.blocs,
-            temoignages: [{ ...PAGE.blocs.temoignages[0], photo: 'https://ailleurs.example/x.jpg' }],
+            temoignages: [
+              { ...PAGE.blocs.temoignages[0], photo: 'https://ailleurs.example/x.jpg' },
+            ],
           },
         })
         .expect(422);
@@ -483,7 +485,10 @@ describe('Pages CMS (intégration)', () => {
     ])('refuse %s', async (_libelle, reseau) => {
       const admin = await connecte('direction@ecoles360.com');
 
-      await admin.put('/admin/pages/pied-de-page').send(corps([reseau])).expect(422);
+      await admin
+        .put('/admin/pages/pied-de-page')
+        .send(corps([reseau]))
+        .expect(422);
     });
 
     it('accepte une adresse http(s) sur une plateforme connue, puis la vide', async () => {

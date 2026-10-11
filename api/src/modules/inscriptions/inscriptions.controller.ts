@@ -2,6 +2,7 @@ import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../common/decorators';
+import { DebutInscriptionDto } from './dto/debut-inscription.dto';
 import { InscriptionDto } from './dto/inscription.dto';
 import { InscriptionsService } from './inscriptions.service';
 
@@ -34,5 +35,30 @@ export class InscriptionsController {
   @ApiResponse({ status: 429, description: 'Trop de demandes depuis cette adresse.' })
   deposer(@Body() dto: InscriptionDto) {
     return this.inscriptions.deposer(dto);
+  }
+
+  /**
+   * Première étape — le nom et le téléphone, rien de plus.
+   *
+   * LE MÊME PLAFOND QUE LA DEMANDE COMPLÈTE. Sans lui, cette route serait la
+   * porte ouverte : elle ne demande que deux champs, crée une ligne de CRM, et
+   * un robot en déposerait mille dans l'heure — chacune apparaissant au
+   * commercial comme une inscription à rattraper par téléphone.
+   */
+  @Post('debut')
+  @HttpCode(HttpStatus.CREATED)
+  @Throttle({ default: { limit: 3, ttl: 3_600_000 } })
+  @ApiOperation({
+    summary: 'Commencer une inscription — nom et téléphone',
+    description:
+      'Crée un prospect INCOMPLET, que le commercial voit comme une inscription à ' +
+      'rattraper. Rend un jeton de reprise à renvoyer à la seconde étape. Le ' +
+      'consentement est exigé ici, puisque c’est ici que le numéro est collecté (RG09).',
+  })
+  @ApiResponse({ status: 201, description: 'Prospect incomplet créé ; jeton de reprise rendu.' })
+  @ApiResponse({ status: 422, description: 'Accord absent ou téléphone invalide.' })
+  @ApiResponse({ status: 429, description: 'Trop de demandes depuis cette adresse.' })
+  commencer(@Body() dto: DebutInscriptionDto) {
+    return this.inscriptions.commencer(dto);
   }
 }

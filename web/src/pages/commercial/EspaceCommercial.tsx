@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   chargerCommissions,
   chargerIndicateursCrm,
+  chargerInscriptionsIncompletes,
   chargerRelancesDues,
   effectuerRelance,
   LIBELLE_STATUT_PROSPECT,
@@ -13,7 +14,7 @@ import { CalendrierRelances, cleLocale } from '@/components/CalendrierRelances';
 import { AvecIdentite, CoquilleEspace } from '@/components/CoquilleEspace';
 import { PipelineCrm } from '@/components/PipelineCrm';
 import { Badge, Button, EmptyState } from '@/ds/composants';
-import { formaterDate, formaterMad } from '@/lib/formats';
+import { formaterDate, formaterDepuis, formaterMad } from '@/lib/formats';
 import { lienTelephone } from '@/lib/telephone';
 import { useTitrePage } from '@/lib/titre';
 
@@ -338,8 +339,96 @@ function LigneCommission({ commission }: { commission: CommissionCrm }) {
 export function TableauDeBordCommercial() {
   return (
     <Ecran titre="Tableau de bord" sousTitre="Votre portefeuille en un coup d’œil">
+      <InscriptionsIncompletes />
       <PipelineCrm administration={false} />
     </Ecran>
+  );
+}
+
+/**
+ * « Inscriptions à rappeler » — en tête du tableau de bord, avant le pipeline.
+ *
+ * CE SONT LES PROSPECTS LES PLUS CHAUDS DU LOT. Quelqu'un a laissé son nom et
+ * son numéro sur le formulaire public, puis s'est arrêté : il voulait
+ * s'inscrire, il a commencé, quelque chose l'a interrompu. Avant, il ne
+ * restait rien de ce geste — la demande n'était enregistrée qu'une fois les
+ * onze champs remplis.
+ *
+ * EN PREMIER PARCE QUE CELA SE PÉRIME. Un directeur rappelé dans l'heure se
+ * souvient de sa démarche ; rappelé trois jours plus tard, il a trouvé
+ * ailleurs ou oublié. Le pipeline, lui, attend sans s'abîmer.
+ *
+ * RIEN NE S'AFFICHE QUAND IL N'Y EN A PAS. Un bloc vide intitulé
+ * « Inscriptions à rappeler » apprendrait chaque matin qu'il n'y a rien à
+ * faire, et finirait par ne plus être lu le jour où il y aurait quelque chose.
+ */
+function InscriptionsIncompletes() {
+  const liste = useQuery({
+    queryKey: ['crm', 'inscriptions-incompletes'],
+    queryFn: chargerInscriptionsIncompletes,
+  });
+
+  if (!liste.data?.length) return null;
+
+  return (
+    <section
+      style={{
+        background: '#fff',
+        border: '1px solid #F0CDD0',
+        borderRadius: 14,
+        overflow: 'hidden',
+        marginBottom: 18,
+      }}
+    >
+      <div style={{ padding: '18px 22px 14px', display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+        <h2 style={{ margin: 0, font: "700 16px/1.3 'Inter', sans-serif" }}>
+          Inscriptions à rappeler
+        </h2>
+        <span style={{ ...texteDoux, fontSize: 12.5 }}>
+          {liste.data.length} personne(s) ont laissé leurs coordonnées sans terminer
+        </span>
+      </div>
+
+      {liste.data.map((inscription) => (
+        <div
+          key={inscription.id}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            padding: '13px 22px',
+            borderTop: '1px solid #F7EEEF',
+          }}
+        >
+          <span style={{ font: "600 14px/1.3 'Inter', sans-serif", minWidth: 160 }}>
+            {inscription.contact_nom}
+          </span>
+          <span style={{ ...texteDoux, fontSize: 13 }}>
+            commencée {formaterDepuis(inscription.cree_le)}
+          </span>
+          <span style={{ flex: 1 }} />
+          {/*
+            APPELER EST LE SEUL GESTE PROPOSÉ, et c'est voulu : il n'y a rien
+            à saisir ici. Le reste de la demande se recueille au téléphone,
+            puis se complète dans la fiche du prospect, au CRM.
+          */}
+          <a
+            href={lienTelephone(inscription.telephone)}
+            style={{
+              font: "700 13.5px/1 'Inter', sans-serif",
+              color: '#fff',
+              background: '#E63946',
+              borderRadius: 9,
+              padding: '10px 16px',
+              textDecoration: 'none',
+            }}
+          >
+            Appeler {inscription.telephone}
+          </a>
+        </div>
+      ))}
+    </section>
   );
 }
 

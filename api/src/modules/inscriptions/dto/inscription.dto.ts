@@ -49,6 +49,12 @@ export class InscriptionDto {
   @MaxLength(100)
   ville?: string;
 
+  @ApiPropertyOptional({ example: 'Maârif' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  quartier?: string;
+
   /**
    * LE TYPE EST LIBRE CÔTÉ COLONNE mais contraint ici aux sept de la RG02 :
    * un prospect dont le type ne correspond à rien obligerait le commercial à
@@ -110,4 +116,18 @@ export class InscriptionDto {
   // enregistré. Sans consentement, la collecte est illégale (RG09).
   @Equals(true, { message: 'Votre consentement est nécessaire pour envoyer la demande.' })
   consentement!: boolean;
+
+  /**
+   * Jeton rendu par la première étape — absent quand le formulaire est rempli
+   * d'une traite.
+   *
+   * IL REMPLACE L'IDENTIFIANT DU PROSPECT, que cette route ne rend jamais :
+   * le publier donnerait le compte des demandes reçues à quiconque en dépose
+   * deux. Un aléa de 32 octets ne permet que de compléter SA PROPRE demande.
+   */
+  @ApiPropertyOptional({ description: 'Jeton rendu par POST /inscriptions/debut.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  jeton_reprise?: string;
 }

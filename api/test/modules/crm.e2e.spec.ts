@@ -421,4 +421,48 @@ describe('CRM commercial (intégration)', () => {
       .send({ commercial_id: Number(ecole.id) })
       .expect(422);
   });
+
+  describe('inscriptions incomplètes', () => {
+    const DEBUT = {
+      contact_nom: 'Mme Salma Idrissi',
+      telephone: '0661234567',
+      consentement: true,
+    };
+
+    /**
+     * CELLES DE LA DERNIÈRE HEURE SONT ÉCARTÉES. Une inscription se termine le
+     * plus souvent dans la minute : appeler quelqu'un qui remplit encore le
+     * second écran est le meilleur moyen de lui faire abandonner.
+     */
+    it('n’expose au commercial que les abandons de plus d’une heure', async () => {
+      const recente = await db.prospect.create({
+        data: { ...DEBUT, source: 'formulaire', statut_pipeline: 'nouveau' },
+      });
+      const ancienne = await db.prospect.create({
+        data: {
+          ...DEBUT,
+          contact_nom: 'M. Hamid Berrada',
+          telephone: '0662998877',
+          source: 'formulaire',
+          statut_pipeline: 'nouveau',
+          cree_le: new Date(Date.now() - 3 * 3600 * 1000),
+        },
+      });
+
+      const commercial = await connecte('younes.c@ecoles360.com');
+      const reponse = await commercial.get('/crm/inscriptions-incompletes').expect(200);
+      const ids = reponse.body.data.map((ligne: { id: string }) => ligne.id);
+
+      expect(ids).toContain(ancienne.id.toString());
+      expect(ids).not.toContain(recente.id.toString());
+
+      await nettoyer(recente.id);
+      await nettoyer(ancienne.id);
+    });
+
+    async function nettoyer(id: bigint) {
+      await db.journalAudit.deleteMany({ where: { cible_type: 'prospect', cible_id: id } });
+      await db.prospect.deleteMany({ where: { id } });
+    }
+  });
 });

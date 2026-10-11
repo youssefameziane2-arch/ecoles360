@@ -43,8 +43,28 @@ export function InscriptionEtablissement() {
       'Référencez votre établissement privé sur écoles360 et recevez les demandes des parents.',
   );
 
-  const versFormulaire = () =>
-    document.getElementById('formulaire')?.scrollIntoView({ behavior: 'smooth' });
+  /**
+   * Le formulaire ne s'affiche qu'à la demande.
+   *
+   * REPLIÉ PAR DÉFAUT, ET C'EST VOULU. Onze champs déroulés sous les deux
+   * voies de création écrasent le bloc « On s'occupe de tout par téléphone » :
+   * un directeur qui préférerait un appel voit d'abord un mur de saisie et
+   * conclut qu'il n'y a pas d'autre chemin. Replié, les deux voies se valent.
+   *
+   * IL NE SE REFERME JAMAIS une fois ouvert — y compris si l'on reclique.
+   * Le refermer sous les doigts de quelqu'un qui a commencé à le remplir
+   * effacerait sa saisie.
+   */
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
+
+  const versFormulaire = () => {
+    setFormulaireOuvert(true);
+    // Au prochain rendu : la section n'existe pas encore dans le DOM.
+    window.setTimeout(
+      () => document.getElementById('formulaire')?.scrollIntoView({ behavior: 'smooth' }),
+      0,
+    );
+  };
 
   return (
     <>
@@ -62,7 +82,7 @@ export function InscriptionEtablissement() {
 
       <CreerMaFiche onFormulaire={versFormulaire} />
 
-      <FormulaireInscription />
+      {formulaireOuvert && <FormulaireInscription />}
 
       <Chiffres chiffres={blocs?.chiffres} />
 

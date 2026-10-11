@@ -168,3 +168,30 @@ export const assignerProspect = (prospectId: string, commercialId: string | null
     method: 'PATCH',
     body: JSON.stringify({ commercial_id: commercialId === null ? null : Number(commercialId) }),
   });
+
+/**
+ * Une inscription commencée au formulaire public et jamais terminée.
+ *
+ * UN NOM, UN TÉLÉPHONE, ET RIEN D'AUTRE — c'est tout ce que la personne a
+ * laissé avant de s'arrêter. C'est aussi tout ce qu'il faut pour la rappeler.
+ */
+export interface InscriptionIncomplete {
+  id: string;
+  contact_nom: string;
+  telephone: string;
+  statut_pipeline: StatutProspect;
+  cree_le: string;
+  commercial: { id: string; name: string } | null;
+}
+
+/**
+ * `GET /crm/inscriptions-incompletes`.
+ *
+ * SANS PORTÉE, contrairement au reste du CRM : ces prospects n'ont pas de
+ * commercial attribué, et les borner au portefeuille de chacun reviendrait à
+ * ne les montrer à personne. Celles de la dernière heure sont écartées par le
+ * serveur — la personne est peut-être encore en train de remplir l'écran
+ * suivant.
+ */
+export const chargerInscriptionsIncompletes = () =>
+  apiFetch<InscriptionIncomplete[]>('/crm/inscriptions-incompletes');

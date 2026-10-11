@@ -1504,3 +1504,86 @@ public, puis remise à vide.
 
 **Statut :** fait. Reste à fournir : les comptes sociaux d'écoles360, et la
 relecture des quatre chiffres.
+
+## B-61 — L'inscription en deux temps : celui qui s'arrête en route compte aussi
+
+Fait le 11 octobre 2026, à la demande du client.
+
+**Le constat.** Le formulaire public n'enregistrait rien tant qu'il n'était pas
+complet. Un directeur qui laissait son nom et son numéro puis fermait l'onglet
+ne laissait **aucune trace** — alors qu'il avait fait la moitié du chemin, et
+que c'est précisément celui qu'un appel rattrape.
+
+Pire : la première étape demandait le nom de l'ÉTABLISSEMENT, c'est-à-dire ce
+qui ne sert à rien pour rappeler quelqu'un.
+
+**Ce qui change.** La première étape demande un nom de personne et un
+téléphone, et les envoie au serveur, qui crée un prospect **incomplet**. Il
+apparaît aussitôt dans « Inscriptions à rappeler », en tête du tableau de bord
+du commercial, avec un bouton d'appel direct. La seconde étape **complète**
+cette même ligne grâce au jeton rendu par la première — elle n'en crée pas une
+seconde.
+
+### Un conflit avec la loi 09-08, et sa résolution
+
+**La maquette place le consentement sous le SECOND écran.** Or à partir du
+moment où le téléphone part au serveur, il est collecté — et la RG09 exige un
+consentement explicite au moment de la collecte. Le demander après coup
+reviendrait à conserver une donnée personnelle le temps de savoir si on en
+avait le droit.
+
+Le consentement est donc à la **première** étape. C'est le seul écart à la
+maquette sur cet écran, et il n'était pas négociable.
+
+### Trois décisions de conception
+
+**`etablissement_nom` devient nullable** plutôt que de recevoir un texte de
+remplissage. « (non renseigné) » aurait été une chaîne à reconnaître partout,
+et serait un jour partie dans un courriel.
+
+**`complete_le` dit ce que `statut_pipeline` ne peut pas dire.** Une septième
+valeur au pipeline aurait créé une colonne de plus dans le kanban, qui en
+dessine six, et mêlé deux questions distinctes : OÙ EN EST la négociation, et
+LA DEMANDE EST-ELLE COMPLÈTE. Un prospect incomplet est « nouveau » comme les
+autres ; il lui manque seulement des champs.
+
+**Le jeton remplace l'identifiant du prospect**, que la route publique ne rend
+jamais — le publier donnerait le compte des demandes reçues à quiconque en
+dépose deux. Il n'est pas haché, contrairement aux jetons de mot de passe :
+celui-là donne accès à un compte, celui-ci permet d'ajouter une ville à une
+ligne de CRM.
+
+### Deux choix qui touchent au métier
+
+**Les inscriptions incomplètes sont visibles par TOUS les commerciaux**, alors
+que le reste de leur écran est borné à leur portefeuille. Elles n'ont pas de
+commercial attribué — elles naissent sans, comme toute demande publique
+(RG17) — et les réserver à leur titulaire reviendrait à ne les montrer à
+personne. **C'est le choix du client**, et il s'écarte de la logique
+d'attribution de la RG17 : à confirmer si une règle doit l'encadrer.
+
+**Celles de la dernière heure sont écartées.** Une inscription se termine le
+plus souvent dans la minute ; appeler quelqu'un qui remplit encore le second
+écran est le meilleur moyen de lui faire abandonner.
+
+### Au passage
+
+Le champ **« Quartier / adresse »** existait dans la maquette et nulle part
+ailleurs : il se perdait à l'envoi. Un commercial qui rappelle un directeur de
+Casablanca sans savoir s'il est à Maârif ou à Aïn Diab repart de zéro.
+
+Le **formulaire ne s'affiche plus qu'au clic** sur « Remplir le formulaire ».
+Déroulé par défaut, ses onze champs écrasaient le bloc « On s'occupe de tout
+par téléphone » : un directeur qui aurait préféré un appel voyait un mur de
+saisie et concluait qu'il n'y avait pas d'autre chemin.
+
+L'échec de la première étape **ne bloque pas le visiteur** : un 429 ou une
+coupure réseau le laisse passer à l'étape suivante. L'enregistrement sert le
+commercial, pas lui.
+
+Sept tests ajoutés. Vérifié au navigateur : formulaire replié au chargement,
+étape 1 réduite à trois champs, étape 2 conforme aux captures, et le prospect
+incomplet apparaissant sur le tableau de bord du commercial.
+
+**Statut :** fait. **À confirmer :** la visibilité partagée des inscriptions
+incomplètes entre commerciaux, qui s'écarte de la RG17.

@@ -25,6 +25,7 @@ const SELECTION_PROSPECT = {
   message: true,
   source: true,
   statut_pipeline: true,
+  complete_le: true,
   cree_le: true,
   etablissement: { select: { id: true, nom: true, slug: true, statut: true } },
   commercial: { select: { id: true, name: true } },
@@ -253,5 +254,45 @@ export class CrmLectureService {
         };
       }),
     );
+  }
+
+  /**
+   * Les inscriptions commencées mais jamais terminées — à rattraper au
+   * téléphone.
+   *
+   * CE SONT LES PROSPECTS LES PLUS CHAUDS DU LOT, et ils n'existaient pas il y
+   * a peu : le formulaire public n'enregistrait rien tant qu'il n'était pas
+   * complet, si bien qu'un directeur qui laissait son nom et son numéro puis
+   * fermait l'onglet ne laissait aucune trace. Il avait pourtant fait la
+   * moitié du chemin.
+   *
+   * VISIBLES PAR TOUS LES COMMERCIAUX, ET C'EST UN ÉCART ASSUMÉ avec le reste
+   * de cet écran, borné au portefeuille de chacun. Une inscription incomplète
+   * n'a PAS DE COMMERCIAL : elle naît sans attribution, comme toute demande
+   * publique (RG17), et la réserver à son titulaire reviendrait à ne la
+   * montrer à personne. Le choix est celui du client : que quelqu'un rappelle,
+   * vite, plutôt que la demande attende une décision d'attribution.
+   *
+   * CELLES DE LA DERNIÈRE HEURE SONT ÉCARTÉES. Une inscription se termine le
+   * plus souvent dans la minute ; appeler quelqu'un qui est encore en train de
+   * remplir le second écran est le meilleur moyen de lui faire abandonner.
+   */
+  async inscriptionsIncompletes() {
+    const ilYAUneHeure = new Date(Date.now() - 3_600_000);
+
+    return this.db.prospect.findMany({
+      where: { complete_le: null, cree_le: { lt: ilYAUneHeure } },
+      // Les plus anciennes d'abord : ce sont celles qu'on risque de perdre.
+      orderBy: { cree_le: 'asc' },
+      take: 50,
+      select: {
+        id: true,
+        contact_nom: true,
+        telephone: true,
+        statut_pipeline: true,
+        cree_le: true,
+        commercial: { select: { id: true, name: true } },
+      },
+    });
   }
 }

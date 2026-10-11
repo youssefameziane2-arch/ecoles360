@@ -65,6 +65,24 @@ export class CrmController {
     return this.lecture.pipeline(this.portee(utilisateur));
   }
 
+  /**
+   * SANS PORTÉE, contrairement à tout le reste de ce contrôleur. Une
+   * inscription incomplète n'a pas de commercial : la borner au portefeuille
+   * de chacun reviendrait à ne la montrer à personne, et c'est exactement la
+   * demande qu'il faut rattraper vite.
+   */
+  @Get('inscriptions-incompletes')
+  @ApiOperation({
+    summary: 'Inscriptions commencées et jamais terminées — à rappeler',
+    description:
+      'Un nom, un téléphone, et rien d’autre : la personne s’est arrêtée au premier ' +
+      'écran. Celles de la dernière heure sont écartées — elle est peut-être encore ' +
+      'en train de remplir le second.',
+  })
+  inscriptionsIncompletes() {
+    return this.lecture.inscriptionsIncompletes();
+  }
+
   @Get('relances')
   @ApiOperation({
     summary: 'Relances à faire, les plus anciennes d’abord — l’agenda',

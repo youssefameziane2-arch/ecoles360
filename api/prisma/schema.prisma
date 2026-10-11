@@ -638,8 +638,14 @@ model Prospect {
   id               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
   etablissement_id BigInt?        @unique @db.UnsignedBigInt
   commercial_id    BigInt?        @db.UnsignedBigInt
-  etablissement_nom String        @db.VarChar(180)
+  /// NUL TANT QUE L'INSCRIPTION N'EST PAS ALLÉE AU BOUT. La première étape du
+  /// formulaire public ne demande qu'un nom de personne et un téléphone ; le
+  /// nom de l'établissement n'arrive qu'à la seconde.
+  etablissement_nom String?       @db.VarChar(180)
   ville            String?        @db.VarChar(100)
+  /// « Quartier / adresse » du formulaire — un commercial qui rappelle à
+  /// Casablanca a besoin de savoir si c'est Maârif ou Aïn Diab.
+  quartier         String?        @db.VarChar(120)
   type_vise        String?        @db.VarChar(40)
   contact_nom      String         @db.VarChar(120)
   contact_fonction String?        @db.VarChar(100)
@@ -653,6 +659,16 @@ model Prospect {
   /// canal » — un prospect saisi au téléphone par un commercial —, jamais
   /// « refusé ». Le formulaire public, lui, REFUSE la demande sans lui.
   consentement     Boolean        @default(false)
+  /// Nul : la demande s'est arrêtée à la première étape. Le prospect existe,
+  /// il est « nouveau » comme les autres, mais il lui manque des champs — et
+  /// c'est exactement celui qu'un appel rattrape.
+  ///
+  /// SÉPARÉ DE `statut_pipeline`, qui dit OÙ EN EST la négociation. Mêler les
+  /// deux aurait ajouté une septième colonne au kanban, qui en dessine six.
+  complete_le      DateTime?      @db.Timestamp(0)
+  /// Relie les deux étapes sans exposer l'identifiant du prospect — la route
+  /// publique s'en garde, le publier donnerait le compte des demandes reçues.
+  jeton_reprise    String?        @unique(map: "idx_pros_jeton") @db.VarChar(64)
   cree_le          DateTime       @default(now()) @db.Timestamp(0)
 
   etablissement Etablissement? @relation(fields: [etablissement_id], references: [id], onDelete: SetNull)
@@ -660,6 +676,7 @@ model Prospect {
   relances      Relance[]
 
   @@index([statut_pipeline, commercial_id], map: "idx_pros_pipeline")
+  @@index([complete_le, cree_le], map: "idx_pros_incompletes")
   @@map("prospects")
 }
 
