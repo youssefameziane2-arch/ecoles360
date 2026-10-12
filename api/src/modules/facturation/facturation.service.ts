@@ -3,10 +3,10 @@ import { AuditService } from '../../common/audit/audit.service';
 import { AppException, ERROR_CODES } from '../../common/errors';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ParametresFacturationService } from '../admin/parametres-facturation.service';
+import { commissionSurFacture } from './commission';
 import {
   AbonnementFormule,
   AbonnementStatut,
-  CommissionStatut,
   FactureStatut,
   RoleCode,
   type Prisma,
@@ -64,6 +64,28 @@ export class FacturationService {
         HttpStatus.UNPROCESSABLE_ENTITY,
         ERROR_CODES.VALIDATION_ECHOUEE,
         'L’essai gratuit s’active par son action dédiée, qui applique la durée du paramétrage (RG13).',
+      );
+    }
+
+    /**
+     * LE PLANCHER EST VÉRIFIÉ AU SERVEUR, PAS SEULEMENT À L'ÉCRAN.
+     *
+     * C'est un commercial qui saisit ce tarif, et c'est lui que la borne vise :
+     * sans elle, celui qui veut signer brade l'abonnement, et sa commission en
+     * pourcentage ne l'en dissuade que mollement — un petit pourcentage de
+     * quelque chose vaut mieux qu'un gros pourcentage de rien. Un contrôle
+     * laissé au navigateur se contourne avec la console.
+     *
+     * AU-DESSUS, RIEN NE LE BRIDE : options, majorations, ce qu'il veut. La
+     * borne n'existe que par le bas.
+     */
+    const plancher = await this.parametres.entier('plancher_abonnement_mad', 0);
+
+    if (plancher > 0 && dto.tarif_mad < plancher) {
+      throw new AppException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        ERROR_CODES.VALIDATION_ECHOUEE,
+        `Le tarif ne peut pas descendre sous le plancher de ${plancher} MAD HT par mois.`,
       );
     }
 
@@ -152,9 +174,9 @@ export class FacturationService {
    * contractualisé, sans que la facture et l'abonnement ne se contredisent
    * visiblement.
    *
-   * LA COMMISSION NAÎT ICI, EN `a_valider` (RG18). Elle n'est due que si un
-   * commercial a apporté l'affaire — c'est le `Prospect` transformé qui le
-   * dit. Sans prospect ni commercial, pas de commission : personne à payer.
+   * LA COMMISSION NAÎT AVEC LA FACTURE, EN `a_valider` (RG18), par
+   * `commissionSurFacture` — la même règle que sur une facture de vues, d'où
+   * l'extraction.
    */
   async emettreFacture(abonnementId: bigint, adminId: bigint, tauxCommissionPct?: number) {
     const abonnement = await this.db.abonnement.findUnique({
@@ -186,12 +208,6 @@ export class FacturationService {
       tvaPct,
     });
 
-    // Le commercial qui a apporté l'affaire, s'il y en a un.
-    const prospect = await this.db.prospect.findFirst({
-      where: { etablissement_id: abonnement.etablissement_id, commercial_id: { not: null } },
-      select: { commercial_id: true },
-    });
-
     return this.db.$transaction(async (tx) => {
       const numero = await this.numeroSuivant(tx);
 
@@ -208,21 +224,13 @@ export class FacturationService {
         },
       });
 
-      if (prospect?.commercial_id) {
-        const taux = tauxCommissionPct ?? (await this.parametres.entier('commission_pct', 0));
-
-        if (taux > 0) {
-          await tx.commission.create({
-            data: {
-              facture_id: facture.id,
-              commercial_id: prospect.commercial_id,
-              taux_pct: taux,
-              montant_mad: arrondi(montantHt * (taux / 100)),
-              statut: CommissionStatut.a_valider,
-            },
-          });
-        }
-      }
+      await commissionSurFacture(tx, {
+        etablissementId: abonnement.etablissement_id,
+        factureId: facture.id,
+        montantHt,
+        tauxAppele: tauxCommissionPct,
+        tauxGlobal: () => this.parametres.entier('commission_pct', 0),
+      });
 
       await this.audit.journaliser(tx, {
         userId: adminId,

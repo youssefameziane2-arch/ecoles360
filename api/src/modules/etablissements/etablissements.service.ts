@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppException, ERROR_CODES } from '../../common/errors';
 import { Page } from '../../common/interceptors';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PaiementsVueService } from '../facturation/paiements-vue.service';
 import { SponsoringsService } from '../sponsorings/sponsorings.service';
 import { TracesRechercheService } from './traces-recherche.service';
 import { EtablissementStatut, type EtablissementType, type Prisma } from '../../generated/prisma';
@@ -34,6 +35,7 @@ export class EtablissementsService {
     private readonly db: PrismaService,
     private readonly sponsorings: SponsoringsService,
     private readonly traces: TracesRechercheService,
+    private readonly paiementsVue: PaiementsVueService,
   ) {}
 
   /**
@@ -137,6 +139,18 @@ export class EtablissementsService {
         "Cet établissement n'existe pas ou n'est pas encore publié.",
       );
     }
+
+    /**
+     * LA VUE SE COMPTE ICI, ET NULLE PART AILLEURS (RG12). C'est l'unique
+     * endroit où une page profil est servie ; la maquette facture « les vues
+     * réelles de la page profil », et une route que le navigateur appellerait
+     * lui-même laisserait le client déclarer sa propre consommation.
+     *
+     * SANS `await`, comme la trace de recherche : un parent n'attend pas
+     * qu'une ligne de facturation s'écrive pour lire une fiche, et le service
+     * avale ses propres erreurs — il n'y a aucun rejet à rattraper ici.
+     */
+    void this.paiementsVue.compter(fiche.id);
 
     return { ...versDetail(fiche), cycles: await this.cyclesFreres(fiche) };
   }

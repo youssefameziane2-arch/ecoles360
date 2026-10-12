@@ -115,6 +115,7 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
       // Le jeton CSRF vaut pour toute écriture, `POST` compris : la création
       // de compte passe par là.
       post: (url: string) => agent.post(`/api/v1${url}`).set('x-csrf-token', csrf),
+      delete: (url: string) => agent.delete(`/api/v1${url}`).set('x-csrf-token', csrf),
     };
   }
 
@@ -550,6 +551,287 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
       const admin = await connecte(ADMIN);
 
       await admin.post('/admin/comptes/9999999/mot-de-passe').expect(404);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  //  Modification et suppression — boutons « Modifier » et corbeille
+  // ---------------------------------------------------------------------------
+
+  /**
+   * IL N'Y AVAIT AUCUN MOYEN DE CORRIGER QUOI QUE CE SOIT avant cette passe.
+   * On créait un compte, on pouvait le suspendre et lui refaire un mot de
+   * passe ; une faute de frappe, un numéro changé ou un taux renégocié
+   * imposaient d'abandonner le compte et d'en créer un second — en laissant
+   * ses commissions sur quelqu'un qui n'existe plus.
+   */
+  describe('modification et suppression', () => {
+    const jetable = () =>
+      `modif.test.${Date.now()}${Math.random().toString(36).slice(2, 6)}@ecoles360.com`;
+
+    async function compteJetable(
+      admin: Awaited<ReturnType<typeof connecte>>,
+      role: 'secretariat' | 'commercial',
+    ) {
+      const email = jetable();
+
+      await admin.post('/admin/comptes').send({ email, nom: 'Compte jetable', role }).expect(201);
+
+      return db.user.findUniqueOrThrow({ where: { email }, select: { id: true, email: true } });
+    }
+
+    async function nettoyer(id: bigint) {
+      await db.journalAudit.deleteMany({ where: { cible_type: 'user', cible_id: id } });
+      await db.user.deleteMany({ where: { id } });
+    }
+
+    it('corrige le nom et la ligne directe, et journalise l’avant et l’après (RG15)', async () => {
+      const admin = await connecte(ADMIN);
+      const compte = await compteJetable(admin, 'commercial');
+
+      await admin
+        .patch(`/admin/comptes/${compte.id}`)
+        .send({ nom: 'Nom corrigé', telephone: '06 61 07 27 77' })
+        .expect(200);
+
+      const apres = await db.user.findUniqueOrThrow({ where: { id: compte.id } });
+      expect(apres.name).toBe('Nom corrigé');
+      expect(apres.telephone).toBe('06 61 07 27 77');
+
+      const trace = await db.journalAudit.findFirstOrThrow({
+        where: { action: 'compte.modifie', cible_id: compte.id },
+        orderBy: { id: 'desc' },
+      });
+
+      // L'AVANT ET L'APRÈS, CHAMP PAR CHAMP : la seule valeur nouvelle ne
+      // dirait pas ce qui s'appliquait auparavant.
+      expect(trace.details).toMatchObject({
+        champs_modifies: { nom: { avant: 'Compte jetable', apres: 'Nom corrigé' } },
+      });
+
+      // `null` retire la ligne — et le conseiller quitte la bannière du site.
+      await admin.patch(`/admin/comptes/${compte.id}`).send({ telephone: null }).expect(200);
+
+      expect((await db.user.findUniqueOrThrow({ where: { id: compte.id } })).telephone).toBeNull();
+
+      await nettoyer(compte.id);
+    });
+
+    /**
+     * LE TAUX PROPRE EST RÉSERVÉ AU COMMERCIAL, et refusé ailleurs plutôt
+     * qu'ignoré : posé sur un secrétariat il n'aurait aucun effet, mais
+     * laisserait croire, en relisant la base, qu'un secrétariat touche des
+     * commissions.
+     */
+    it('n’accepte le taux de commission que sur un commercial (RG18)', async () => {
+      const admin = await connecte(ADMIN);
+      const commercial = await compteJetable(admin, 'commercial');
+      const secretaire = await compteJetable(admin, 'secretariat');
+
+      await admin
+        .patch(`/admin/comptes/${commercial.id}`)
+        .send({ commission_pct: 12.5 })
+        .expect(200);
+
+      expect(
+        Number((await db.user.findUniqueOrThrow({ where: { id: commercial.id } })).commission_pct),
+      ).toBe(12.5);
+
+      // `null` RAMÈNE AU PARAMÈTRE GLOBAL, ce qui n'est pas `0` — zéro veut
+      // dire « aucune commission », et c'est une décision.
+      await admin
+        .patch(`/admin/comptes/${commercial.id}`)
+        .send({ commission_pct: null })
+        .expect(200);
+
+      expect(
+        (await db.user.findUniqueOrThrow({ where: { id: commercial.id } })).commission_pct,
+      ).toBeNull();
+
+      const refus = await admin
+        .patch(`/admin/comptes/${secretaire.id}`)
+        .send({ commission_pct: 10 })
+        .expect(422);
+
+      expect(refus.body.code).toBe(ERROR_CODES.VALIDATION_ECHOUEE);
+
+      // Et symétriquement : le rattachement n'a de sens que pour un secrétariat.
+      await admin
+        .patch(`/admin/comptes/${commercial.id}`)
+        .send({ etablissement_id: '1' })
+        .expect(422);
+
+      await nettoyer(commercial.id);
+      await nettoyer(secretaire.id);
+    });
+
+    it('refuse un taux hors bornes et une adresse déjà prise', async () => {
+      const admin = await connecte(ADMIN);
+      const compte = await compteJetable(admin, 'commercial');
+
+      await admin.patch(`/admin/comptes/${compte.id}`).send({ commission_pct: 101 }).expect(422);
+      await admin.patch(`/admin/comptes/${compte.id}`).send({ commission_pct: -1 }).expect(422);
+      await admin
+        .patch(`/admin/comptes/${compte.id}`)
+        .send({ email: 'pas-une-adresse' })
+        .expect(422);
+
+      const conflit = await admin
+        .patch(`/admin/comptes/${compte.id}`)
+        .send({ email: ADMIN })
+        .expect(409);
+
+      expect(conflit.body.code).toBe(ERROR_CODES.CONFLIT_METIER);
+
+      await nettoyer(compte.id);
+    });
+
+    /**
+     * UNE ADRESSE QUI CHANGE COUPE LES SESSIONS. C'est l'identifiant de
+     * connexion : laisser vivre une session ouverte sous une adresse qui
+     * n'existe plus permettrait à deux personnes d'être connectées au même
+     * compte par deux chemins.
+     */
+    it('une adresse modifiée détruit la session en cours (RG25)', async () => {
+      const admin = await connecte(ADMIN);
+      const email = jetable();
+
+      const creation = await admin
+        .post('/admin/comptes')
+        .send({ email, nom: 'Adresse à changer', role: 'commercial' })
+        .expect(201);
+
+      const compte = await db.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
+
+      const session = request.agent(app.getHttpServer());
+      await session
+        .post('/api/v1/auth/login')
+        .send({ email, mot_de_passe: creation.body.data.mot_de_passe })
+        .expect(200);
+      await session.get('/api/v1/auth/me').expect(200);
+
+      const nouvelle = jetable();
+      await admin.patch(`/admin/comptes/${compte.id}`).send({ email: nouvelle }).expect(200);
+
+      await session.get('/api/v1/auth/me').expect(401);
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send({ email: nouvelle, mot_de_passe: creation.body.data.mot_de_passe })
+        .expect(200);
+
+      await nettoyer(compte.id);
+    });
+
+    it('suspend puis réactive n’importe quel compte de personnel (RG25)', async () => {
+      const admin = await connecte(ADMIN);
+      const compte = await compteJetable(admin, 'commercial');
+
+      await admin.patch(`/admin/comptes/${compte.id}/statut`).send({ suspendu: true }).expect(204);
+      expect((await db.user.findUniqueOrThrow({ where: { id: compte.id } })).statut).toBe(
+        'suspendu',
+      );
+
+      await admin.patch(`/admin/comptes/${compte.id}/statut`).send({ suspendu: false }).expect(204);
+      expect((await db.user.findUniqueOrThrow({ where: { id: compte.id } })).statut).toBe('actif');
+
+      await nettoyer(compte.id);
+    });
+
+    it('refuse de modifier, suspendre ou supprimer un administrateur', async () => {
+      const admin = await connecte(ADMIN);
+      const direction = await db.user.findUniqueOrThrow({
+        where: { email: ADMIN },
+        select: { id: true },
+      });
+
+      await admin.patch(`/admin/comptes/${direction.id}`).send({ nom: 'Pris' }).expect(403);
+      await admin
+        .patch(`/admin/comptes/${direction.id}/statut`)
+        .send({ suspendu: true })
+        .expect(403);
+      await admin.delete(`/admin/comptes/${direction.id}`).expect(403);
+    });
+
+    it('supprime un compte créé par erreur', async () => {
+      const admin = await connecte(ADMIN);
+      const compte = await compteJetable(admin, 'commercial');
+
+      await admin.delete(`/admin/comptes/${compte.id}`).expect(204);
+
+      expect(await db.user.findUnique({ where: { id: compte.id } })).toBeNull();
+
+      // LA TRACE SURVIT AU COMPTE (RG15, RG26) : elle porte l'administrateur,
+      // pas le supprimé, et garde l'adresse — tout ce qu'il en restera.
+      const trace = await db.journalAudit.findFirstOrThrow({
+        where: { action: 'compte.supprime', cible_id: compte.id },
+      });
+
+      expect(trace.details).toMatchObject({ email: compte.email, role: 'commercial' });
+
+      await db.journalAudit.deleteMany({ where: { cible_type: 'user', cible_id: compte.id } });
+    });
+
+    /**
+     * LE TEST QUI COMPTE : un commercial qui a travaillé ne se supprime pas.
+     * `Commission.commercial` porte `onDelete: Restrict` — sans ce refus
+     * explicite, l'écran produirait une erreur 500 que rien n'explique, et
+     * l'historique serait à la merci d'un clic.
+     */
+    it('refuse de supprimer un compte qui porte des commissions — il se suspend', async () => {
+      const admin = await connecte(ADMIN);
+      const compte = await compteJetable(admin, 'commercial');
+
+      const ville = await db.ville.findFirstOrThrow();
+      const etablissement = await db.etablissement.create({
+        data: {
+          nom: `École Suppression ${Date.now()}`,
+          slug: `ecole-suppression-${Date.now()}`,
+          ville_id: ville.id,
+          type: 'primaire',
+        },
+      });
+
+      const facture = await db.facture.create({
+        data: {
+          etablissement_id: etablissement.id,
+          numero: `T${Date.now()}`.slice(0, 20),
+          objet: 'Facture de test',
+          montant_ht: 100,
+          tva: 20,
+          total_ttc: 120,
+        },
+      });
+
+      const commission = await db.commission.create({
+        data: {
+          facture_id: facture.id,
+          commercial_id: compte.id,
+          taux_pct: 8,
+          montant_mad: 8,
+        },
+      });
+
+      const refus = await admin.delete(`/admin/comptes/${compte.id}`).expect(409);
+
+      expect(refus.body.code).toBe(ERROR_CODES.CONFLIT_METIER);
+      expect(refus.body.message).toContain('commissions');
+      expect(refus.body.message).toContain('suspend');
+
+      // Le compte est toujours là, et c'est bien le but.
+      expect(await db.user.findUnique({ where: { id: compte.id } })).not.toBeNull();
+
+      await db.commission.delete({ where: { id: commission.id } });
+      await db.facture.delete({ where: { id: facture.id } });
+      await db.etablissement.delete({ where: { id: etablissement.id } });
+      await nettoyer(compte.id);
+    });
+
+    it('n’est ouvert à aucun compte non administrateur (RG25)', async () => {
+      const ecole = await connecte('contact@almassira.ma');
+
+      await ecole.patch('/admin/comptes/1').send({ nom: 'Pris' }).expect(403);
+      await ecole.patch('/admin/comptes/1/statut').send({ suspendu: true }).expect(403);
+      await ecole.delete('/admin/comptes/1').expect(403);
     });
   });
 });

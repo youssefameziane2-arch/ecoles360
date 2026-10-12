@@ -1603,3 +1603,236 @@ par la route d'assignation, inchangée. Elle les voit toutes, prises ou non —
 lui cacher les prises lui cacherait ce qu'elle doit arbitrer.
 
 **Statut :** fait.
+
+---
+
+## B-62 — Le paiement à la vue : un modèle qui dormait depuis le premier jour
+
+Construit le 12 octobre 2026, sur demande du client : « *« CA — recherche
+(parents) » … il faut le construire* ».
+
+### Ce qui n'existait pas
+
+`paiements_vue` portait depuis le début son prix unitaire, son plafond
+mensuel, sa période et son compteur. **Aucune ligne de code ne les lisait,
+aucune ne les écrivait.** La troisième formule de l'offre — celle que la page
+d'inscription présente aux écoles à côté de l'abonnement et de l'essai
+gratuit — n'existait donc nulle part ailleurs que sur la maquette.
+
+La colonne « CA — recherche (parents) » de l'écran « Commerciaux » restait
+vide pour cette seule raison, et affichée à zéro elle se lisait comme un
+commercial qui ne vend pas, pas comme une fonctionnalité absente.
+
+### Ce qu'est une vue, et ce qu'elle n'est pas
+
+**La maquette le dit, il n'y avait rien à inventer** : `isAdminFactDetail`
+écrit « facturation selon les vues réelles de **la page profil**, dans la
+limite du plafond ». Une vue est donc un affichage de
+`GET /etablissements/{slug}`, et rien d'autre — l'apparition d'une fiche dans
+une liste de résultats multiplierait la facture par le nombre de parents qui
+ne l'ont même pas ouverte.
+
+**Ce n'est pas la « visite du site » de B-40**, restée en arbitrage. Les deux
+notions se ressemblent et ne servent pas au même usage : l'une facture un
+client, l'autre alimente une statistique.
+
+### Décisions qui méritent d'être retenues
+
+- **Le comptage est sous verrou de ligne**, comme le livrable l'impose
+  (`$transaction` + `SELECT … FOR UPDATE`). Deux parents qui ouvrent la même
+  fiche à la même seconde liraient le même compteur et écriraient la même
+  valeur : une vue facturée pour deux rendues. Pire, le plafond se
+  franchirait — et la RG12 dit « jamais dépassé » ;
+- **le verrou porte sur la ligne du mois, créée avant d'ouvrir la
+  transaction.** Un `SELECT … FOR UPDATE` sans résultat ne verrouille rien :
+  c'est le piège déjà rencontré sur la proposition de fiche (RG27) ;
+- **une ligne par mois, reportée automatiquement.** La contrainte
+  `@@unique([etablissement_id, periode])` impose une ligne par période ; le
+  contrat ne se renouvelle pas par un acte d'administration, il court jusqu'à
+  sa suspension. Attendre qu'un administrateur ouvre la période aurait laissé
+  passer sans les compter les vues du 1er du mois. Le report est idempotent
+  **par la contrainte d'unicité**, pas par une lecture préalable — deux vues
+  simultanées à 00 h 00 tenteraient toutes deux la création ;
+- **le plafond est appliqué une seconde fois à la facturation.** Le comptage
+  le respecte déjà ; le reprendre protège le client du jour où un plafond est
+  abaissé après coup, ou d'un compteur abîmé par une reprise de données ;
+- **le comptage ne peut jamais rompre l'affichage d'une fiche.** Un parent n'a
+  pas à voir une erreur parce qu'une ligne de facturation n'a pas pu s'écrire.
+  La vue est alors perdue pour le comptage, ce qui joue en faveur du client et
+  jamais contre lui ;
+- **une facture de zéro vue est refusée.** Elle ne correspondrait à rien et
+  consommerait un numéro de la séquence légale ;
+- **`plafond_vue_atteint` existe enfin.** Le type était au schéma, le modèle
+  de courriel était écrit, et rien ne le déclenchait. Il part à l'égalité
+  exacte entre compteur et plafond, donc **une seule fois** : l'appel suivant
+  lit un compteur déjà au plafond et sort avant d'écrire. L'école et
+  l'administration sont prévenues toutes les deux — l'une subit le plafond,
+  l'autre peut le relever.
+
+### Ce qui reste à trancher : la RG14 et le paiement à la vue
+
+**Une fiche au paiement à la vue ne peut pas être publiée aujourd'hui.** La
+RG14 subordonne la validation à un *abonnement* encaissé — essai gratuit
+actif, ou facture payée adossée à un abonnement. Un contrat au paiement à la
+vue n'a rien à encaisser *avant* publication : il n'y a aucune vue à facturer
+sur une page que personne ne peut ouvrir.
+
+Les deux lectures se défendent, et **le choix appartient au client** :
+
+| | |
+|---|---|
+| **La RG14 au sens strict** | le paiement à la vue s'ajoute à un abonnement, il ne le remplace pas. Il se vend alors comme une option, et la maquette a tort de le présenter comme une troisième formule. |
+| **La RG14 étendue** | un contrat au paiement à la vue actif vaut abonnement encaissé pour la publication. L'école est engagée et paiera à la consommation — mais la fiche devient publique avant tout règlement, ce que la RG14 interdit précisément. |
+
+En attendant, le chemin existant reste le seul : essai gratuit puis
+abonnement. Les tests empruntent l'essai gratuit pour obtenir une fiche
+publique, sans trancher.
+
+**Statut :** construit (comptage, plafond, report mensuel, facturation,
+commission). **La place du paiement à la vue dans la RG14 est à arbitrer.**
+
+---
+
+## B-63 — Le taux de commission devient propre à chaque commercial
+
+Tranché par le client le 12 octobre 2026 : « *Le taux de commission
+devient-il propre à chaque commercial ? **oui*** ».
+
+### Pourquoi la question se posait
+
+Le taux vivait dans `parametres_facturation.commission_pct`, **un seul pour
+tous**, fixé à 8 % le 7 octobre (B-48). L'écran « Commerciaux » de la maquette
+en montre pourtant deux différents — 8 % pour l'un, 10 % pour l'autre.
+
+### Ce qui a été fait
+
+`users.commission_pct DECIMAL(5,2) NULL`, et **le `NULL` est le point** : un
+commercial sans taux propre suit le paramètre global. C'est le comportement
+d'hier, et il reste celui de tous les comptes existants après la migration.
+
+Mettre 8 % en dur dans chaque ligne aurait figé la valeur du jour : changer le
+taux par défaut n'aurait alors plus rien changé pour personne, ce qui est
+l'inverse de ce qu'un paramètre global sert à faire. **Le paramètre global
+n'est plus un taux, c'est un DÉFAUT.**
+
+Trois sources, dans cet ordre : le taux saisi à l'émission, puis celui du
+commercial, puis le paramètre global. Le taux reste **figé sur la commission**
+une fois créée (`taux_pct`) — renégocier plus tard ne réécrit pas ce qui a
+déjà été gagné.
+
+`commissionSurFacture` a été extraite pour cela : il y a désormais **deux
+origines de facture**, l'abonnement et les vues, et la règle est la même pour
+les deux. La laisser en double aurait suffi à ce que l'une dérive — c'est déjà
+arrivé une fois sur le calcul des montants, d'où `montantsFacture`.
+
+### Treizième contradiction de la maquette
+
+L'écran « Commerciaux » annonce que la commission « est **créditée
+automatiquement à l'encaissement, sans validation supplémentaire** ». La RG18
+du livrable dit l'inverse : « commission calculée à la facturation, réglée
+**seulement après validation Direction** ».
+
+**La RG18 l'emporte** — elle vient des livrables, la phrase d'écran est une
+accroche. L'écran a donc été écrit pour dire ce que le code fait, et il montre
+les trois états séparément : à valider, validée, réglée. Les additionner
+masquerait précisément ce que la Direction doit regarder.
+
+**Statut :** fait.
+
+---
+
+## B-64 — Planchers de tarification : le principe est acquis, pas le montant
+
+Tranché le 12 octobre 2026 : « *un commercial peut-il négocier au-dessus
+seulement, jamais en dessous ? **ouii**. Et qui les modifie — **l'admin
+seul*** ».
+
+### Ce que la maquette demandait
+
+La carte « Planchers de tarification » de l'écran « Commerciaux » porte deux
+champs — plancher d'abonnement mensuel, plancher du prix par vue — et sa
+légende : « Minimums imposés aux commerciaux. Au-dessus, ils peuvent ajouter
+des options ou majorer le prix. »
+
+### Deux paramètres, vérifiés au serveur
+
+`plancher_abonnement_mad` et `plancher_vue_mad` rejoignent
+`parametres_facturation`, dont l'écriture est déjà réservée au `superadmin` —
+c'est exactement la portée demandée.
+
+**La borne est vérifiée au serveur, pas seulement à l'écran.** C'est un
+commercial qui saisit ce tarif, et c'est lui que la borne vise : sans elle,
+celui qui veut signer brade l'abonnement, et sa commission en pourcentage ne
+l'en dissuade que mollement — un petit pourcentage de quelque chose vaut mieux
+qu'un gros pourcentage de rien. Un contrôle laissé au navigateur se contourne
+avec la console.
+
+**Au-dessus, rien ne bride.** La borne n'existe que par le bas.
+
+### Semés à zéro, et ce n'est pas un oubli
+
+Le client a confirmé le **principe** du plancher ; il n'en a pas donné le
+**montant**, et la maquette ne l'écrit pas davantage — ses deux champs sont
+vides. Semer 1 800 MAD aurait fixé le prix plancher de l'offre à sa place, et
+le défaut se serait découvert à la recette.
+
+**À zéro, aucune borne n'est appliquée** : c'est le comportement d'hier, et il
+reste celui des bases existantes. La Direction pose les deux valeurs depuis son
+écran le jour où elle les a arrêtées. Même raisonnement que le taux de
+commission avant le 7 octobre.
+
+**Statut :** fait. Les deux montants attendent une décision du client.
+
+---
+
+## B-65 — Modifier et supprimer un compte de personnel
+
+Relevé le 12 octobre 2026 en portant les écrans « Commerciaux » et
+« Secrétariat » sur leurs captures.
+
+### Ce qui manquait
+
+On créait un compte, on pouvait le suspendre et lui refaire un mot de passe.
+**Rien ne permettait de le corriger.** Une faute de frappe dans un nom, une
+ligne directe changée ou un taux renégocié imposaient de créer un second
+compte et d'abandonner le premier — en laissant ses commissions attachées à
+quelqu'un qui n'existe plus. Les deux maquettes portent pourtant un bouton
+« Modifier » et une corbeille.
+
+### La corbeille ne supprime que ce qui n'a rien fait
+
+`Commission`, `Relance`, `PropositionFiche` et `Permission.accordee_par`
+portent `onDelete: Restrict` sur leur auteur. Supprimer le compte ferait
+échouer l'écriture en base — une 500 que rien n'explique — ou, si la
+contrainte venait à sauter, orphelinerait des commissions dues.
+
+**La route refuse donc en 409 et dit quoi faire à la place** : un commercial
+qui a travaillé se *suspend*. Son portefeuille et ses commissions restent
+attachés à quelqu'un, l'écran continue de les montrer, et plus personne ne se
+connecte avec ce compte (RG25). La corbeille ne sert qu'à retirer un compte
+créé par erreur.
+
+### Au passage
+
+- **Une adresse modifiée coupe les sessions.** C'est l'identifiant de
+  connexion : la laisser changer sous une session ouverte laisserait quelqu'un
+  connecté avec une adresse qui n'existe plus, et le vrai titulaire se
+  connecterait en parallèle ;
+- **ni rôle, ni statut, ni mot de passe dans cette route.** Changer le rôle
+  d'un compte en place ferait d'un secrétariat un commercial en gardant ses
+  portées et son rattachement ; il faut créer l'autre compte. Le statut a son
+  geste, le mot de passe le sien — les confondre ferait suspendre quelqu'un en
+  voulant corriger son nom ;
+- **chaque champ réservé à un rôle est refusé ailleurs, pas ignoré.** Le taux
+  posé sur un secrétariat n'aurait aucun effet, mais laisserait croire, en
+  relisant la base, qu'un secrétariat touche des commissions ;
+- **la bascule de statut n'a plus qu'une implémentation.** `SecretariatService`
+  la portait, restreinte au secrétariat ; l'écran « Commerciaux » a le même
+  bouton. En écrire une seconde version aurait laissé l'une des deux oublier
+  la révocation des sessions — le seul geste qui rende la suspension
+  immédiate ;
+- **le journal garde l'avant ET l'après, champ par champ** (RG15, RG26). Un
+  taux de commission qui change déplace de l'argent : le journal doit pouvoir
+  dire lequel s'appliquait le jour d'une facture.
+
+**Statut :** fait.

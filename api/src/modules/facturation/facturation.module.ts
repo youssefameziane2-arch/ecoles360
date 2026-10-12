@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuditService } from '../../common/audit/audit.service';
 import { FacturationService } from './facturation.service';
 import { FacturationLectureService } from './facturation-lecture.service';
+import { PaiementsVueService } from './paiements-vue.service';
 import { ParametresFacturationService } from '../admin/parametres-facturation.service';
 
 /**
@@ -21,9 +22,10 @@ import { ParametresFacturationService } from '../admin/parametres-facturation.se
   providers: [
     FacturationService,
     FacturationLectureService,
+    PaiementsVueService,
     ParametresFacturationService,
     AuditService,
   ],
-  exports: [FacturationService, FacturationLectureService],
+  exports: [FacturationService, FacturationLectureService, PaiementsVueService],
 })
 export class FacturationModule {}

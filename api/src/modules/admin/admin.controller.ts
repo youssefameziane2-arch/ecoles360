@@ -66,6 +66,7 @@ import { OrdrePhotosDto } from '../photos/dto/ordre-photos.dto';
 import { FORMULAIRE_PHOTO, FORMULAIRE_PHOTOS, PHOTOS_PAR_ENVOI } from '../photos/televersement';
 import { BadgesEtablissementDto } from './dto/badges-etablissement.dto';
 import { CreerEtablissementDto } from './dto/creer-etablissement.dto';
+import { ModifierCompteDto } from './dto/modifier-compte.dto';
 import { PorteeSecretariatDto } from './dto/portee-secretariat.dto';
 import { StatutCompteDto } from './dto/statut-compte.dto';
 import { ComptesService } from './comptes.service';
@@ -78,6 +79,8 @@ import { FacturationService } from '../facturation/facturation.service';
 import { FacturationLectureService } from '../facturation/facturation-lecture.service';
 import { OuvrirAbonnementDto } from '../facturation/dto/ouvrir-abonnement.dto';
 import { EmettreFactureDto } from '../facturation/dto/emettre-facture.dto';
+import { OuvrirPaiementVueDto } from '../facturation/dto/ouvrir-paiement-vue.dto';
+import { PaiementsVueService } from '../facturation/paiements-vue.service';
 import { ParametreFacturationDto } from './dto/parametre-facturation.dto';
 import { DecisionPropositionDto } from './dto/decision-proposition.dto';
 import { TransitionStatutEtablissementDto } from './dto/transition-statut-etablissement.dto';
@@ -112,6 +115,7 @@ export class AdminController {
     private readonly crmLecture: CrmLectureService,
     private readonly facturation: FacturationService,
     private readonly facturationLecture: FacturationLectureService,
+    private readonly paiementsVue: PaiementsVueService,
     private readonly audit: AuditLectureService,
     private readonly tableauDeBordService: TableauDeBordAdminService,
     private readonly statistiquesService: StatistiquesAdminService,
@@ -471,6 +475,68 @@ export class AdminController {
     return this.facturation.encaisser(BigInt(id), utilisateur.userId);
   }
 
+  @Get('etablissements/:id/paiements-vue')
+  @ApiOperation({
+    summary: 'Contrats au paiement à la vue, mois par mois (RG12)',
+    description:
+      'Une ligne par période : le mois en cours porte son compteur, les précédents ' +
+      'disent ce qui reste à facturer.',
+  })
+  listerPaiementsVue(@Param('id', ParseIntPipe) id: number) {
+    return this.facturationLecture.paiementsVue(BigInt(id));
+  }
+
+  @Post('etablissements/:id/paiement-vue')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Ouvrir un contrat au paiement à la vue (RG12)',
+    description:
+      'Le prix par vue ne peut pas descendre sous le plancher `plancher_vue_mad`. ' +
+      'Le contrat court de mois en mois jusqu’à sa suspension.',
+  })
+  @ApiResponse({ status: 409, description: 'Un contrat court déjà.' })
+  @ApiResponse({ status: 422, description: 'Prix sous le plancher.' })
+  ouvrirPaiementVue(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: OuvrirPaiementVueDto,
+  ) {
+    return this.paiementsVue.ouvrir(BigInt(id), dto, utilisateur.userId);
+  }
+
+  @Delete('etablissements/:id/paiement-vue')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Suspendre le contrat au paiement à la vue',
+    description:
+      'Le comptage s’arrête ; les vues déjà comptées restent dues et leur facture ' +
+      'reste à émettre.',
+  })
+  @ApiResponse({ status: 404, description: 'Aucun contrat ne court.' })
+  suspendrePaiementVue(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.paiementsVue.suspendre(BigInt(id), utilisateur.userId);
+  }
+
+  @Post('paiements-vue/:id/facture')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Émettre la facture des vues d’une période (RG12, RG18)',
+    description:
+      'Le nombre de vues vient du compteur, borné au plafond — jamais de la requête. ' +
+      'Une commission naît en « à valider » si un commercial a apporté l’affaire.',
+  })
+  @ApiResponse({ status: 409, description: 'Période déjà facturée, ou aucune vue comptée.' })
+  facturerVues(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: EmettreFactureDto,
+  ) {
+    return this.paiementsVue.facturer(BigInt(id), utilisateur.userId, dto.commission_pct);
+  }
+
   @Post('etablissements/:id/essai-gratuit')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
@@ -526,6 +592,56 @@ export class AdminController {
   @ApiResponse({ status: 409, description: 'Un compte existe déjà avec cette adresse.' })
   creerCompte(@Utilisateur() utilisateur: UtilisateurAuthentifie, @Body() dto: CreerCompteDto) {
     return this.comptes.creer(dto, utilisateur.userId);
+  }
+
+  @Patch('comptes/:id')
+  @ApiOperation({
+    summary: 'Modifier un compte de personnel',
+    description:
+      'Nom, adresse, ligne directe, et selon le rôle le taux de commission (commercial) ' +
+      'ou le rattachement (secrétariat). Ni rôle, ni statut, ni mot de passe : chacun a son geste.',
+  })
+  @ApiResponse({ status: 403, description: 'Compte administrateur.' })
+  @ApiResponse({ status: 409, description: 'Un compte existe déjà avec cette adresse.' })
+  @ApiResponse({ status: 422, description: 'Champ réservé à un autre rôle.' })
+  modifierCompte(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ModifierCompteDto,
+  ) {
+    return this.comptes.modifier(BigInt(id), dto, utilisateur.userId);
+  }
+
+  @Patch('comptes/:id/statut')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Suspendre ou réactiver un compte de personnel (RG25)',
+    description: 'La suspension DÉTRUIT les sessions en cours — elle n’attend pas leur expiration.',
+  })
+  @ApiResponse({ status: 403, description: 'Compte administrateur.' })
+  basculerStatutPersonnel(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: StatutCompteDto,
+  ) {
+    return this.comptes.basculerStatut(BigInt(id), dto.suspendu, utilisateur.userId);
+  }
+
+  @Delete('comptes/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Supprimer un compte de personnel créé par erreur',
+    description:
+      'Refusé dès que le compte porte des commissions, des relances, des propositions ou ' +
+      'une fiche : son historique doit rester rattaché à quelqu’un. Il se suspend alors (RG15, RG25).',
+  })
+  @ApiResponse({ status: 403, description: 'Compte administrateur.' })
+  @ApiResponse({ status: 409, description: 'Le compte porte un historique — à suspendre.' })
+  supprimerCompte(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.comptes.supprimer(BigInt(id), utilisateur.userId);
   }
 
   @Post('comptes/:id/mot-de-passe')

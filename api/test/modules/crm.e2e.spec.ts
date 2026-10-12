@@ -77,6 +77,9 @@ describe('CRM commercial (intégration)', () => {
     await referentiels.roles();
     await referentiels.villes();
     await referentiels.niveauxFilieres();
+    // Le taux de commission global : l'écran « Commerciaux » dit quel taux
+    // s'applique à qui, et le défaut vient de ce paramètre (RG18).
+    await referentiels.parametresFacturation();
 
     const demo = moduleRef.get(DemoSeeder);
     const comptes = await demo.comptes();
@@ -371,6 +374,147 @@ describe('CRM commercial (intégration)', () => {
     const ligne = commerciaux.find((c) => c.id === jalal.id.toString());
     expect(ligne?.prospects).toBe(1);
     expect(ligne?.transformes).toBe(0);
+  });
+
+  /**
+   * LES TROIS COLONNES DE CHIFFRE D'AFFAIRES de l'écran `isAdminCommerciaux`,
+   * et la première restait vide pour une raison de fond : elle facture les
+   * vues de la page profil (RG12), que rien ne comptait avant le 12 octobre
+   * 2026. Affichée à zéro, elle se lisait comme un commercial qui ne vend pas
+   * — pas comme une fonctionnalité absente.
+   *
+   * SUR LE HORS TAXE DES FACTURES ÉMISES. C'est la seule base qui rende la
+   * colonne vérifiable : la commission naît à l'émission et se calcule sur ce
+   * même hors taxe, de sorte que `commission ≈ taux × CA`.
+   */
+  it('ventile le chiffre d’affaires par origine, et dit quel taux s’applique', async () => {
+    const admin = await connecte(ADMIN);
+
+    const commercial = await db.user.create({
+      data: {
+        email: `commercial.ca.${Date.now()}@ecoles360.com`,
+        name: 'Commercial CA',
+        passwordHash: 'x'.repeat(60),
+        role_id: (await db.role.findUniqueOrThrow({ where: { code: 'commercial' } })).id,
+      },
+    });
+
+    const ville = await db.ville.findFirstOrThrow();
+    const etablissement = await db.etablissement.create({
+      data: {
+        nom: `École CA ${Date.now()}`,
+        slug: `ecole-ca-${Date.now()}`,
+        ville_id: ville.id,
+        type: 'primaire',
+      },
+    });
+
+    const prospect = await db.prospect.create({
+      data: {
+        etablissement_nom: 'Apport CA',
+        contact_nom: 'Contact',
+        telephone: '06 00 00 00 00',
+        commercial_id: commercial.id,
+        etablissement_id: etablissement.id,
+      },
+    });
+
+    const abonnement = await db.abonnement.create({
+      data: {
+        etablissement_id: etablissement.id,
+        formule: 'mensuel',
+        tarif_mad: 2000,
+        debut: new Date(),
+        echeance: new Date(Date.now() + 30 * 24 * 3600 * 1000),
+      },
+    });
+
+    const vues = await db.paiementVue.create({
+      data: {
+        etablissement_id: etablissement.id,
+        prix_unitaire_mad: 10,
+        plafond_mensuel: 100,
+        periode: '2099-01',
+        compteur_mois_courant: 30,
+      },
+    });
+
+    const suffixe = `${Date.now()}`.slice(-9);
+    const factureAbonnement = await db.facture.create({
+      data: {
+        etablissement_id: etablissement.id,
+        numero: `TA${suffixe}`,
+        objet: 'Abonnement de test',
+        abonnement_id: abonnement.id,
+        montant_ht: 2000,
+        tva: 400,
+        total_ttc: 2400,
+      },
+    });
+
+    const factureVues = await db.facture.create({
+      data: {
+        etablissement_id: etablissement.id,
+        numero: `TV${suffixe}`,
+        objet: 'Vues de test',
+        paiement_vue_id: vues.id,
+        montant_ht: 300,
+        tva: 60,
+        total_ttc: 360,
+      },
+    });
+
+    const lecture = (await admin.get('/admin/commerciaux').expect(200)).body.data as {
+      id: string;
+      commission_pct: number | null;
+      commission_pct_effectif: number;
+      ca_recherche_ht: string;
+      ca_abonnements_ht: string;
+      ca_autres_ht: string;
+      ca_total_ht: string;
+    }[];
+
+    const ligne = lecture.find((c) => c.id === commercial.id.toString());
+
+    expect(Number(ligne?.ca_abonnements_ht)).toBe(2000);
+    expect(Number(ligne?.ca_recherche_ht)).toBe(300);
+    expect(Number(ligne?.ca_total_ht)).toBe(2300);
+    // Aucun sponsoring : la somme des deux colonnes épuise le total, et
+    // l'écran n'a pas d'écart à expliquer.
+    expect(Number(ligne?.ca_autres_ht)).toBe(0);
+
+    /**
+     * SANS TAUX PROPRE, LE COMPTE SUIT LE PARAMÈTRE GLOBAL — et l'écran doit
+     * pouvoir le dire. `commission_pct` nul et `commission_pct_effectif` à la
+     * valeur globale : recopier le global dans la colonne propre aurait fait
+     * croire à un taux négocié.
+     */
+    const global = Number(
+      (await db.parametreFacturation.findUniqueOrThrow({ where: { cle: 'commission_pct' } }))
+        .valeur,
+    );
+
+    expect(ligne?.commission_pct).toBeNull();
+    expect(ligne?.commission_pct_effectif).toBe(global);
+
+    await db.user.update({ where: { id: commercial.id }, data: { commission_pct: 11 } });
+
+    const relu = (await admin.get('/admin/commerciaux').expect(200)).body.data as {
+      id: string;
+      commission_pct: number | null;
+      commission_pct_effectif: number;
+    }[];
+
+    const apres = relu.find((c) => c.id === commercial.id.toString());
+    expect(apres?.commission_pct).toBe(11);
+    expect(apres?.commission_pct_effectif).toBe(11);
+
+    await db.facture.deleteMany({ where: { id: { in: [factureAbonnement.id, factureVues.id] } } });
+    await db.paiementVue.delete({ where: { id: vues.id } });
+    await db.abonnement.delete({ where: { id: abonnement.id } });
+    await db.prospect.delete({ where: { id: prospect.id } });
+    await db.etablissement.delete({ where: { id: etablissement.id } });
+    await db.user.delete({ where: { id: commercial.id } });
   });
 
   // ---------------------------------------------------------------------------

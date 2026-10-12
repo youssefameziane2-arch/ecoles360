@@ -3,6 +3,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import { CrmService } from './crm.service';
 import { CrmLectureService } from './crm-lecture.service';
 import { CrmController } from './crm.controller';
+import { ParametresFacturationService } from '../admin/parametres-facturation.service';
 
 /**
  * CRM commercial d'écoles360 — prospects, relances, commissions (RG17, RG18).
@@ -13,7 +14,11 @@ import { CrmController } from './crm.controller';
  */
 @Module({
   controllers: [CrmController],
-  providers: [CrmService, CrmLectureService, AuditService],
+  // `ParametresFacturationService` est déclaré ici, pas importé depuis
+  // `AdminModule` : celui-ci importe déjà ce module-ci, et le faire dans les
+  // deux sens créerait le cycle que Nest refuse au démarrage. C'est déjà le
+  // choix retenu par `FacturationModule`, pour la même raison.
+  providers: [CrmService, CrmLectureService, ParametresFacturationService, AuditService],
   exports: [CrmService, CrmLectureService],
 })
 export class CrmModule {}

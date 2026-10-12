@@ -82,6 +82,12 @@ model User {
   /// façade.
   telephone                 String?    @db.VarChar(30)
   blog_actif                Boolean    @default(false) // RG27 — blog activable par compte
+  /// Taux de commission propre à ce commercial (RG18).
+  ///
+  /// NUL : il suit le paramètre global `commission_pct`. Y recopier la valeur
+  /// du jour figerait le taux et viderait le paramètre global de son sens.
+  /// Nul pour les autres rôles — eux ne touchent aucune commission.
+  commission_pct            Decimal?   @db.Decimal(5, 2)
   statut                    UserStatut @default(actif)
   derniere_connexion_le     DateTime?  @db.Timestamp(0)
   cree_le                   DateTime   @default(now()) @db.Timestamp(0)

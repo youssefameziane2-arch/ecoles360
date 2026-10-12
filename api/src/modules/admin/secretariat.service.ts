@@ -2,8 +2,8 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { AuditService } from '../../common/audit/audit.service';
 import { AppException, ERROR_CODES } from '../../common/errors';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AuthService } from '../auth/auth.service';
-import { PermissionPortee, RoleCode, UserStatut } from '../../generated/prisma';
+import { ComptesService } from './comptes.service';
+import { PermissionPortee, RoleCode } from '../../generated/prisma';
 
 /**
  * Comptes du secrétariat et portées déléguées — écran `isAdminUsers`.
@@ -24,7 +24,7 @@ export class SecretariatService {
   constructor(
     private readonly db: PrismaService,
     private readonly audit: AuditService,
-    private readonly auth: AuthService,
+    private readonly comptes: ComptesService,
   ) {}
 
   /** Les comptes secrétariat, leur rattachement et leurs portées en cours. */
@@ -98,36 +98,19 @@ export class SecretariatService {
   }
 
   /**
-   * Suspend ou réactive un compte — RG25.
+   * Suspend ou réactive un compte de secrétariat — RG25.
    *
-   * LA SUSPENSION COUPE L'ACCÈS TOUT DE SUITE, elle n'attend pas l'expiration
-   * de la session en cours. C'est la raison d'être des sessions en Redis :
-   * `revoquerSessions` balaie le préfixe du compte et détruit ce qui traîne.
-   * Sans cet appel, un secrétariat suspendu garderait douze heures d'accès à
-   * des fiches, des contacts et des avis.
+   * LA BASCULE ELLE-MÊME EST DANS `ComptesService`, qui la porte pour les deux
+   * écrans : l'un et l'autre ont ce bouton, et la révocation immédiate des
+   * sessions — le seul geste qui rende la suspension effective — ne doit pas
+   * dépendre de celui par lequel on passe.
+   *
+   * CE QUI RESTE ICI EST LA VÉRIFICATION DE LA CIBLE et le renvoi de la liste
+   * entière, que l'écran repose dans son cache sans la redemander.
    */
   async basculerStatut(userId: bigint, suspendu: boolean, adminId: bigint) {
-    const compte = await this.compteSecretariat(userId);
-
-    await this.db.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: userId },
-        data: { statut: suspendu ? UserStatut.suspendu : UserStatut.actif },
-      });
-
-      await this.audit.journaliser(tx, {
-        userId: adminId,
-        roleActeur: RoleCode.superadmin,
-        action: suspendu ? 'secretariat.compte.suspendu' : 'secretariat.compte.reactive',
-        cibleType: 'user',
-        cibleId: userId,
-        details: { compte: compte.email },
-      });
-    });
-
-    if (suspendu) {
-      await this.auth.revoquerSessions(userId);
-    }
+    await this.compteSecretariat(userId);
+    await this.comptes.basculerStatut(userId, suspendu, adminId);
 
     return this.lister();
   }

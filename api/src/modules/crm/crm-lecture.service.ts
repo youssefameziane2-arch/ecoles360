@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CommissionStatut, ProspectStatut, RoleCode } from '../../generated/prisma';
+import { ParametresFacturationService } from '../admin/parametres-facturation.service';
+import { CommissionStatut, ProspectStatut, RoleCode, type Prisma } from '../../generated/prisma';
 
 /** Les six colonnes du pipeline, dans l'ordre où elles se parcourent (RG17). */
 export const COLONNES_PIPELINE = [
@@ -55,7 +56,13 @@ const SELECTION_PROSPECT = {
  */
 @Injectable()
 export class CrmLectureService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    // LE TAUX GLOBAL EST UN DÉFAUT D'AFFICHAGE, pas un calcul : l'écran
+    // « Commerciaux » montre quel taux s'applique à qui, et un compte sans
+    // taux propre suit celui-là.
+    private readonly parametres: ParametresFacturationService,
+  ) {}
 
   /** Le pipeline, colonne par colonne. */
   async pipeline(commercialId: bigint | null) {
@@ -209,51 +216,149 @@ export class CrmLectureService {
    * dossiers du décompte, et de l'argent dû de la liste des choses à payer.
    */
   async commerciaux() {
-    const comptes = await this.db.user.findMany({
-      where: { role: { code: RoleCode.commercial } },
-      orderBy: [{ statut: 'asc' }, { name: 'asc' }],
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        telephone: true,
-        statut: true,
-        cree_le: true,
-      },
-    });
+    const [comptes, tauxGlobal] = await Promise.all([
+      this.db.user.findMany({
+        where: { role: { code: RoleCode.commercial } },
+        orderBy: [{ statut: 'asc' }, { name: 'asc' }],
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          telephone: true,
+          statut: true,
+          commission_pct: true,
+          cree_le: true,
+        },
+      }),
+      this.parametres.entier('commission_pct', 0),
+    ]);
 
     return Promise.all(
       comptes.map(async (compte) => {
-        const [parStatut, commissions, relancesDues] = await Promise.all([
+        const [parStatut, commissions, relancesDues, dossiers] = await Promise.all([
           this.db.prospect.groupBy({
             by: ['statut_pipeline'],
             where: { commercial_id: compte.id },
             _count: true,
           }),
-          this.db.commission.aggregate({
+          this.db.commission.groupBy({
+            by: ['statut'],
             where: { commercial_id: compte.id },
-            _sum: { montant_mad: true },
             _count: true,
+            _sum: { montant_mad: true },
           }),
           this.db.relance.count({
             where: { commercial_id: compte.id, effectuee_le: null, prevue_le: { lte: new Date() } },
+          }),
+          this.db.prospect.findMany({
+            where: { commercial_id: compte.id, etablissement_id: { not: null } },
+            select: { etablissement_id: true },
           }),
         ]);
 
         const compteur = (statut: ProspectStatut) =>
           parStatut.find((l) => l.statut_pipeline === statut)?._count ?? 0;
 
+        const commission = (statut: CommissionStatut) =>
+          commissions.find((l) => l.statut === statut)?._sum.montant_mad ?? 0;
+
+        const aValider = commission(CommissionStatut.a_valider);
+        const validees = commission(CommissionStatut.validee);
+        const reglees = commission(CommissionStatut.reglee);
+
         return {
           ...compte,
+          // NUL QUAND RIEN N'A ÉTÉ NÉGOCIÉ, et l'écran le dit : le compte suit
+          // alors le paramètre global. Recopier la valeur du jour ferait
+          // croire à un taux propre, et changer le défaut n'aurait plus
+          // d'effet sur personne.
+          commission_pct: compte.commission_pct === null ? null : Number(compte.commission_pct),
+          commission_pct_effectif:
+            compte.commission_pct === null ? tauxGlobal : Number(compte.commission_pct),
           prospects: parStatut.reduce((somme, l) => somme + l._count, 0),
           transformes: compteur(ProspectStatut.transforme),
           perdus: compteur(ProspectStatut.perdu),
           relances_dues: relancesDues,
-          commissions: commissions._count,
-          commissions_mad: (commissions._sum.montant_mad ?? 0).toString(),
+          commissions: commissions.reduce((somme, l) => somme + l._count, 0),
+          commissions_mad: (Number(aValider) + Number(validees) + Number(reglees)).toFixed(2),
+          /**
+           * TROIS ÉTATS, PAS UN SEUL TOTAL (RG18 : « commission calculée à la
+           * facturation, réglée seulement après validation Direction »). Les
+           * additionner masquerait ce que la Direction doit encore regarder,
+           * qui est précisément la décision que cet écran prépare.
+           */
+          commissions_a_valider_mad: Number(aValider).toFixed(2),
+          commissions_validees_mad: Number(validees).toFixed(2),
+          commissions_reglees_mad: Number(reglees).toFixed(2),
+          ...(await this.chiffreAffaires(
+            dossiers.map((d) => d.etablissement_id).filter((id): id is bigint => id !== null),
+          )),
         };
       }),
     );
+  }
+
+  /**
+   * Le chiffre d'affaires apporté par un commercial, ventilé par origine —
+   * colonnes « CA — recherche (parents) », « CA — abonnements » et « CA total
+   * généré » de la maquette `isAdminCommerciaux`.
+   *
+   * CES TROIS COLONNES RESTAIENT VIDES, et la première pour une raison de
+   * fond : elle facture les vues de la page profil (RG12), que rien ne
+   * comptait avant le 12 octobre 2026. Les afficher à zéro aurait été lisible
+   * comme un commercial qui ne vend pas, au lieu d'une fonctionnalité absente.
+   *
+   * SUR LE HORS TAXE DES FACTURES ÉMISES, pas sur l'encaissé. C'est la
+   * définition comptable du chiffre d'affaires, et surtout la seule qui rende
+   * la colonne vérifiable : la commission naît à l'émission et se calcule sur
+   * ce même hors taxe, de sorte que `commission ≈ taux × CA`. Compter
+   * l'encaissé aurait affiché une commission due sur un CA qui ne l'explique
+   * pas.
+   *
+   * `autres` EXISTE PARCE QUE LA MAQUETTE N'A QUE DEUX COLONNES mais que le
+   * schéma connaît une troisième origine — le sponsoring. Sans elle, le total
+   * dépasserait la somme des deux colonnes sans que rien ne l'explique, et
+   * l'écart se lirait comme une erreur de calcul.
+   */
+  private async chiffreAffaires(etablissementIds: bigint[]) {
+    if (etablissementIds.length === 0) {
+      return {
+        ca_recherche_ht: '0.00',
+        ca_abonnements_ht: '0.00',
+        ca_autres_ht: '0.00',
+        ca_total_ht: '0.00',
+      };
+    }
+
+    const [recherche, abonnements, total] = await Promise.all([
+      this.db.facture.aggregate({
+        where: { etablissement_id: { in: etablissementIds }, paiement_vue_id: { not: null } },
+        _sum: { montant_ht: true },
+      }),
+      this.db.facture.aggregate({
+        where: { etablissement_id: { in: etablissementIds }, abonnement_id: { not: null } },
+        _sum: { montant_ht: true },
+      }),
+      this.db.facture.aggregate({
+        where: { etablissement_id: { in: etablissementIds } },
+        _sum: { montant_ht: true },
+      }),
+    ]);
+
+    const somme = (valeur: Prisma.Decimal | null) => Number(valeur ?? 0);
+
+    const ca = {
+      recherche: somme(recherche._sum.montant_ht),
+      abonnements: somme(abonnements._sum.montant_ht),
+      total: somme(total._sum.montant_ht),
+    };
+
+    return {
+      ca_recherche_ht: ca.recherche.toFixed(2),
+      ca_abonnements_ht: ca.abonnements.toFixed(2),
+      ca_autres_ht: Math.max(0, ca.total - ca.recherche - ca.abonnements).toFixed(2),
+      ca_total_ht: ca.total.toFixed(2),
+    };
   }
 
   /**
