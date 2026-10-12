@@ -195,3 +195,14 @@ export interface InscriptionIncomplete {
  */
 export const chargerInscriptionsIncompletes = () =>
   apiFetch<InscriptionIncomplete[]>('/crm/inscriptions-incompletes');
+
+/**
+ * `POST /crm/inscriptions-incompletes/:id/prendre`.
+ *
+ * LE PREMIER QUI LA PREND LA GARDE : elle disparaît de la liste des autres
+ * commerciaux et entre dans son portefeuille. Un 409 signifie qu'un collègue
+ * vient de la prendre — l'écran le dit plutôt que de laisser croire à une
+ * panne.
+ */
+export const prendreInscription = (id: string) =>
+  apiFetch<void>(`/crm/inscriptions-incompletes/${id}/prendre`, { method: 'POST' });

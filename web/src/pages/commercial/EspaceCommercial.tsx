@@ -4,12 +4,14 @@ import {
   chargerCommissions,
   chargerIndicateursCrm,
   chargerInscriptionsIncompletes,
+  prendreInscription,
   chargerRelancesDues,
   effectuerRelance,
   LIBELLE_STATUT_PROSPECT,
   type CommissionCrm,
   type StatutCommission,
 } from '@/api/crm';
+import { ApiError } from '@/api/client';
 import { CalendrierRelances, cleLocale } from '@/components/CalendrierRelances';
 import { AvecIdentite, CoquilleEspace } from '@/components/CoquilleEspace';
 import { PipelineCrm } from '@/components/PipelineCrm';
@@ -363,9 +365,32 @@ export function TableauDeBordCommercial() {
  * faire, et finirait par ne plus être lu le jour où il y aurait quelque chose.
  */
 function InscriptionsIncompletes() {
+  const queryClient = useQueryClient();
+  const [message, setMessage] = useState<string | null>(null);
+
   const liste = useQuery({
     queryKey: ['crm', 'inscriptions-incompletes'],
     queryFn: chargerInscriptionsIncompletes,
+  });
+
+  const prendre = useMutation({
+    mutationFn: prendreInscription,
+    onSuccess: () => {
+      setMessage(null);
+      void queryClient.invalidateQueries({ queryKey: ['crm'] });
+    },
+    /**
+     * UN 409 N'EST PAS UNE PANNE : un collègue vient de prendre la ligne.
+     * L'écran le dit et se rafraîchit — elle disparaît alors d'elle-même.
+     */
+    onError: (erreur) => {
+      setMessage(
+        erreur instanceof ApiError && erreur.statut === 409
+          ? 'Un collègue vient de prendre cette inscription.'
+          : 'L’inscription n’a pas pu être prise. Réessayez.',
+      );
+      void queryClient.invalidateQueries({ queryKey: ['crm', 'inscriptions-incompletes'] });
+    },
   });
 
   if (!liste.data?.length) return null;
@@ -389,45 +414,78 @@ function InscriptionsIncompletes() {
         </span>
       </div>
 
-      {liste.data.map((inscription) => (
-        <div
-          key={inscription.id}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            flexWrap: 'wrap',
-            padding: '13px 22px',
-            borderTop: '1px solid #F7EEEF',
-          }}
-        >
-          <span style={{ font: "600 14px/1.3 'Inter', sans-serif", minWidth: 160 }}>
-            {inscription.contact_nom}
-          </span>
-          <span style={{ ...texteDoux, fontSize: 13 }}>
-            commencée {formaterDepuis(inscription.cree_le)}
-          </span>
-          <span style={{ flex: 1 }} />
-          {/*
-            APPELER EST LE SEUL GESTE PROPOSÉ, et c'est voulu : il n'y a rien
-            à saisir ici. Le reste de la demande se recueille au téléphone,
-            puis se complète dans la fiche du prospect, au CRM.
-          */}
-          <a
-            href={lienTelephone(inscription.telephone)}
+      {message && (
+        <p role="alert" style={{ margin: 0, padding: '0 22px 12px', fontSize: 13, color: '#C42B38' }}>
+          {message}
+        </p>
+      )}
+
+      {liste.data.map((inscription) => {
+        const mienne = inscription.commercial !== null;
+
+        return (
+          <div
+            key={inscription.id}
             style={{
-              font: "700 13.5px/1 'Inter', sans-serif",
-              color: '#fff',
-              background: '#E63946',
-              borderRadius: 9,
-              padding: '10px 16px',
-              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+              padding: '13px 22px',
+              borderTop: '1px solid #F7EEEF',
             }}
           >
-            Appeler {inscription.telephone}
-          </a>
-        </div>
-      ))}
+            <span style={{ font: "600 14px/1.3 'Inter', sans-serif", minWidth: 150 }}>
+              {inscription.contact_nom}
+            </span>
+
+            {/*
+              « Non contactée » tant que personne ne l'a prise, « Je m'en
+              occupe » une fois prise. C'est l'état qui compte : un commercial
+              doit savoir d'un coup d'œil si la ligne attend encore quelqu'un.
+            */}
+            <Badge tone={mienne ? 'green' : 'amber'}>
+              {mienne ? 'Je m’en occupe' : 'Non contactée'}
+            </Badge>
+
+            <span style={{ ...texteDoux, fontSize: 13 }}>
+              commencée {formaterDepuis(inscription.cree_le)}
+            </span>
+            <span style={{ flex: 1 }} />
+
+            {/*
+              PRENDRE AVANT D'APPELER. Rien n'y oblige techniquement — le
+              numéro est juste à côté —, mais l'ordre proposé est celui qui
+              évite que deux commerciaux composent le même numéro à la même
+              minute.
+            */}
+            {!mienne && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={prendre.isPending}
+                onClick={() => prendre.mutate(inscription.id)}
+              >
+                Je m’en occupe
+              </Button>
+            )}
+
+            <a
+              href={lienTelephone(inscription.telephone)}
+              style={{
+                font: "700 13.5px/1 'Inter', sans-serif",
+                color: '#fff',
+                background: '#E63946',
+                borderRadius: 9,
+                padding: '10px 16px',
+                textDecoration: 'none',
+              }}
+            >
+              Appeler {inscription.telephone}
+            </a>
+          </div>
+        );
+      })}
     </section>
   );
 }

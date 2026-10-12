@@ -460,6 +460,48 @@ describe('CRM commercial (intégration)', () => {
       await nettoyer(ancienne.id);
     });
 
+    /**
+     * LE PREMIER QUI LA PREND LA GARDE. Sans cette règle, deux commerciaux
+     * appelaient la même personne, qui entendait deux fois le même discours
+     * en dix minutes.
+     */
+    it('disparaît de la liste des autres dès qu’un commercial la prend', async () => {
+      const abandon = await db.prospect.create({
+        data: {
+          ...DEBUT,
+          source: 'formulaire',
+          statut_pipeline: 'nouveau',
+          cree_le: new Date(Date.now() - 3 * 3600 * 1000),
+        },
+      });
+
+      const younes = await connecte('younes.c@ecoles360.com');
+      const karim = await connecte('karim.o@ecoles360.com');
+
+      // Libre : les deux la voient.
+      for (const compte of [younes, karim]) {
+        const avant = await compte.get('/crm/inscriptions-incompletes').expect(200);
+        expect(avant.body.data.map((l: { id: string }) => l.id)).toContain(abandon.id.toString());
+      }
+
+      await younes.post(`/crm/inscriptions-incompletes/${abandon.id}/prendre`).expect(204);
+
+      const chezYounes = await younes.get('/crm/inscriptions-incompletes').expect(200);
+      const chezKarim = await karim.get('/crm/inscriptions-incompletes').expect(200);
+
+      expect(chezYounes.body.data.map((l: { id: string }) => l.id)).toContain(
+        abandon.id.toString(),
+      );
+      expect(chezKarim.body.data.map((l: { id: string }) => l.id)).not.toContain(
+        abandon.id.toString(),
+      );
+
+      // Le second à cliquer l'apprend, il ne vole pas le dossier du premier.
+      await karim.post(`/crm/inscriptions-incompletes/${abandon.id}/prendre`).expect(409);
+
+      await nettoyer(abandon.id);
+    });
+
     async function nettoyer(id: bigint) {
       await db.journalAudit.deleteMany({ where: { cible_type: 'prospect', cible_id: id } });
       await db.prospect.deleteMany({ where: { id } });

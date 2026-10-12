@@ -266,22 +266,36 @@ export class CrmLectureService {
    * fermait l'onglet ne laissait aucune trace. Il avait pourtant fait la
    * moitié du chemin.
    *
-   * VISIBLES PAR TOUS LES COMMERCIAUX, ET C'EST UN ÉCART ASSUMÉ avec le reste
-   * de cet écran, borné au portefeuille de chacun. Une inscription incomplète
-   * n'a PAS DE COMMERCIAL : elle naît sans attribution, comme toute demande
-   * publique (RG17), et la réserver à son titulaire reviendrait à ne la
-   * montrer à personne. Le choix est celui du client : que quelqu'un rappelle,
-   * vite, plutôt que la demande attende une décision d'attribution.
+   * NON PRISES : VISIBLES PAR TOUS. PRISES : PAR LEUR SEUL TITULAIRE. C'est
+   * la règle posée par le client, et elle règle ce que l'affichage
+   * entièrement partagé laissait ouvert — deux commerciaux appelaient la même
+   * personne, qui entendait deux fois le même discours en dix minutes.
+   *
+   * ÉCART ASSUMÉ AVEC LA RG17, qui fait de l'attribution un acte
+   * d'administration, et il ne vaut QUE pour ces lignes-là. Une inscription
+   * abandonnée n'a pas de commercial ; attendre une décision d'attribution lui
+   * ferait perdre ce qui fait son prix — un rappel pendant que la démarche est
+   * encore fraîche. L'administration garde la main et peut réattribuer.
+   *
+   * `commercialId` NUL SIGNIFIE « ADMINISTRATION », comme partout dans ce
+   * service : elle les voit toutes, prises ou non. Ne lui montrer que les
+   * libres lui cacherait précisément ce qu'elle doit arbitrer.
    *
    * CELLES DE LA DERNIÈRE HEURE SONT ÉCARTÉES. Une inscription se termine le
    * plus souvent dans la minute ; appeler quelqu'un qui est encore en train de
    * remplir le second écran est le meilleur moyen de lui faire abandonner.
    */
-  async inscriptionsIncompletes() {
+  async inscriptionsIncompletes(commercialId: bigint | null) {
     const ilYAUneHeure = new Date(Date.now() - 3_600_000);
 
     return this.db.prospect.findMany({
-      where: { complete_le: null, cree_le: { lt: ilYAUneHeure } },
+      where: {
+        complete_le: null,
+        cree_le: { lt: ilYAUneHeure },
+        ...(commercialId === null
+          ? {}
+          : { OR: [{ commercial_id: null }, { commercial_id: commercialId }] }),
+      },
       // Les plus anciennes d'abord : ce sont celles qu'on risque de perdre.
       orderBy: { cree_le: 'asc' },
       take: 50,

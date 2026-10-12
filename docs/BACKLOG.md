@@ -1585,5 +1585,21 @@ Sept tests ajoutés. Vérifié au navigateur : formulaire replié au chargement,
 étape 1 réduite à trois champs, étape 2 conforme aux captures, et le prospect
 incomplet apparaissant sur le tableau de bord du commercial.
 
-**Statut :** fait. **À confirmer :** la visibilité partagée des inscriptions
-incomplètes entre commerciaux, qui s'écarte de la RG17.
+### Tranché le 12 octobre 2026 : la revendication
+
+Le client a réglé la question laissée ouverte. **Non prise : visible par tous.
+Prise : par son seul titulaire.** Un bouton « Je m'en occupe » attribue la
+ligne au premier qui la prend ; elle disparaît alors de la liste des autres et
+entre dans son portefeuille.
+
+Le second à cliquer reçoit un **409**, pas un écrasement : il doit l'apprendre,
+pas voler le dossier du premier. La condition est dans le `WHERE` de
+l'`updateMany`, et pas seulement dans le test de lecture — entre les deux, un
+collègue peut avoir pris la ligne.
+
+L'écart à la RG17 demeure, mais il est désormais BORNÉ : il ne vaut que pour
+ces lignes-là, qui n'ont pas de commercial, et l'administration garde la main
+par la route d'assignation, inchangée. Elle les voit toutes, prises ou non —
+lui cacher les prises lui cacherait ce qu'elle doit arbitrer.
+
+**Statut :** fait.

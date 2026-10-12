@@ -136,6 +136,79 @@ export class CrmService {
   }
 
   /**
+   * Un commercial prend une inscription incomplète à son compte.
+   *
+   * LE PREMIER QUI LA PREND LA GARDE, et elle disparaît aussitôt de la liste
+   * des autres. C'est la règle que le client a posée, et elle règle ce que
+   * l'affichage partagé laissait ouvert : sans elle, deux commerciaux
+   * appelaient la même personne, et celle-ci entendait deux fois le même
+   * discours en dix minutes.
+   *
+   * C'EST UN ÉCART ASSUMÉ AVEC LA RG17, qui fait de l'attribution un acte
+   * d'administration. Il ne vaut QUE pour ces lignes-là : une inscription
+   * abandonnée n'a pas de commercial, et attendre une décision d'attribution
+   * lui ferait perdre ce qui fait son prix — un rappel pendant que la démarche
+   * est encore fraîche. L'administration garde la main : elle peut réattribuer
+   * par la route d'assignation, qui, elle, n'a pas changé.
+   *
+   * REFUSE EN 409 PLUTÔT QUE D'ÉCRASER. Deux commerciaux qui cliquent à la
+   * même seconde : le second doit l'apprendre, pas voler le dossier du
+   * premier.
+   */
+  async prendreInscription(prospectId: bigint, commercialId: bigint) {
+    const prospect = await this.db.prospect.findUnique({
+      where: { id: prospectId },
+      select: { id: true, contact_nom: true, commercial_id: true, complete_le: true },
+    });
+
+    if (!prospect || prospect.complete_le !== null) {
+      throw new AppException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.RESSOURCE_INTROUVABLE,
+        "Cette inscription n'existe pas, ou elle a été complétée entre-temps.",
+      );
+    }
+
+    if (prospect.commercial_id !== null && prospect.commercial_id !== commercialId) {
+      throw new AppException(
+        HttpStatus.CONFLICT,
+        ERROR_CODES.CONFLIT_METIER,
+        'Un autre commercial vient de prendre cette inscription.',
+      );
+    }
+
+    await this.db.$transaction(async (tx) => {
+      /**
+       * LA CONDITION EST DANS LE `WHERE`, pas seulement dans le test
+       * ci-dessus. Entre la lecture et l'écriture, un autre commercial peut
+       * avoir pris la ligne ; `updateMany` sur `commercial_id: null` ne
+       * touchera alors rien, et c'est le résultat voulu.
+       */
+      const prise = await tx.prospect.updateMany({
+        where: { id: prospectId, commercial_id: null },
+        data: { commercial_id: commercialId },
+      });
+
+      if (prise.count === 0) {
+        throw new AppException(
+          HttpStatus.CONFLICT,
+          ERROR_CODES.CONFLIT_METIER,
+          'Un autre commercial vient de prendre cette inscription.',
+        );
+      }
+
+      await this.audit.journaliser(tx, {
+        userId: commercialId,
+        roleActeur: RoleCode.commercial,
+        action: 'inscription.prise',
+        cibleType: 'prospect',
+        cibleId: prospectId,
+        details: { contact_nom: prospect.contact_nom },
+      });
+    });
+  }
+
+  /**
    * Programme ou enregistre une relance — RG17.
    *
    * `prevue_le` SANS `effectuee_le` est une relance À FAIRE ; les deux
