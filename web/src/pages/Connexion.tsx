@@ -523,14 +523,18 @@ function LogoGoogle() {
  * ni `https://…`. Le double slash initial est refusé explicitement : le
  * navigateur le lit comme une URL absolue à protocole implicite.
  *
- * À défaut de destination demandée, chacun atterrit chez lui : un Super Admin
- * sur la vue d'ensemble du back-office, un commercial dans son espace, les autres (établissement
- * et secrétariat) dans l'espace établissement. Un commercial envoyé sur
- * `/espace` serait refusé par la garde juste après une connexion réussie.
+ * À défaut de destination demandée, chacun atterrit chez lui : l'administration
+ * et le secrétariat dans le back-office, un commercial dans son espace, un
+ * établissement dans le sien. Un commercial envoyé sur `/espace` serait refusé
+ * par la garde juste après une connexion réussie.
+ *
+ * LE SECRÉTARIAT A CHANGÉ DE DESTINATION le 13 octobre 2026. Il atterrissait
+ * dans l'espace établissement, borné à l'école à laquelle il était rattaché ;
+ * il est le personnel du SITE, et travaille désormais dans le back-office.
  */
 function destinationSure(retour: string | null, role: string): string {
   if (!retour || !retour.startsWith('/') || retour.startsWith('//')) {
-    if (role === 'superadmin') return '/admin';
+    if (role === 'superadmin' || role === 'secretariat') return '/admin';
     if (role === 'commercial') return '/commercial';
     return '/espace';
   }

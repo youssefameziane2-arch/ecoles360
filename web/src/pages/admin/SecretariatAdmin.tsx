@@ -4,7 +4,6 @@ import { ApiError } from '@/api/client';
 import {
   basculerPortee,
   basculerStatutCompte,
-  chargerEtablissementsAdmin,
   chargerSecretariat,
   EFFET_PORTEE,
   LIBELLE_PORTEE,
@@ -64,6 +63,12 @@ function initiales(nom: string): string {
  * jour — mais seul le seeder savait les poser. Un administrateur n'avait aucun
  * moyen de voir qui accédait à quoi, ni de le changer.
  *
+ * LE SECRÉTARIAT EST LE PERSONNEL DU SITE, pas celui d'une école — décision du
+ * client du 13 octobre 2026. Le RATTACHEMENT a disparu de cet écran avec la
+ * colonne qui le portait : une permission vaut désormais pour toutes les
+ * fiches, et le dire au singulier aurait fait accorder bien plus large qu'on
+ * ne le croyait.
+ *
  * UNE PORTÉE COCHÉE OUVRE UN ÉCRAN, ET L'ÉCRAN LE DIT. Chaque bascule porte sa
  * conséquence en clair — « lire les demandes de parents et les faire
  * avancer » — plutôt que le seul mot `contacts`. Qui délègue un accès doit
@@ -103,11 +108,6 @@ function Contenu() {
 
   const comptes = useQuery({ queryKey: cle, queryFn: chargerSecretariat });
 
-  const etablissements = useQuery({
-    queryKey: ['admin', 'etablissements'],
-    queryFn: () => chargerEtablissementsAdmin({}),
-  });
-
   const echec = (erreur: unknown) =>
     setMessage({
       tone: 'error',
@@ -144,11 +144,7 @@ function Contenu() {
       if (filtre !== 'tous' && compte.statut !== filtre) return false;
       if (!terme) return true;
 
-      return (
-        compte.name.toLowerCase().includes(terme) ||
-        compte.email.toLowerCase().includes(terme) ||
-        (compte.etablissementRattache?.nom.toLowerCase().includes(terme) ?? false)
-      );
+      return compte.name.toLowerCase().includes(terme) || compte.email.toLowerCase().includes(terme);
     });
   }, [comptes.data, filtre, recherche]);
 
@@ -174,19 +170,13 @@ function Contenu() {
       >
         <div style={{ ...texteDoux, fontSize: 13.5, maxWidth: 620 }}>
           Gérez les comptes du <strong style={{ color: '#1A1A1A' }}>secrétariat</strong> et leurs
-          permissions déléguées (fiches, demandes de contact, modération des avis, relecture du
-          blog). Les établissements et les commerciaux se gèrent sur leurs pages dédiées.
+          permissions déléguées. Chacune vaut pour{' '}
+          <strong style={{ color: '#1A1A1A' }}>tout le site</strong> : le secrétariat travaille pour
+          écoles360, pas pour un établissement en particulier. Les établissements et les commerciaux
+          se gèrent sur leurs pages dédiées.
         </div>
 
-        {/*
-          LA LISTE DES ÉTABLISSEMENTS N'EST CHARGÉE QUE POUR CE FORMULAIRE, et
-          sans filtre de statut : un secrétariat se rattache aussi bien à une
-          fiche encore en attente qu'à une fiche publiée.
-        */}
-        <CreationCompte
-          role="secretariat"
-          etablissements={(etablissements.data ?? []).map((e) => ({ id: e.id, nom: e.nom }))}
-        />
+        <CreationCompte role="secretariat" />
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -289,7 +279,6 @@ function Contenu() {
         <LigneCompte
           key={compte.id}
           compte={compte}
-          etablissements={(etablissements.data ?? []).map((e) => ({ id: e.id, nom: e.nom }))}
           enCours={ecriture.isPending}
           onAction={(operation) => ecriture.mutate(operation)}
           onFait={(texte) => {
@@ -313,14 +302,12 @@ function Contenu() {
 
 function LigneCompte({
   compte,
-  etablissements,
   enCours,
   onAction,
   onFait,
   onEchec,
 }: {
   compte: CompteSecretariat;
-  etablissements: { id: string; nom: string }[];
   enCours: boolean;
   onAction: (operation: () => Promise<CompteSecretariat[]>) => void;
   onFait: (texte: string) => void;
@@ -381,12 +368,12 @@ function LigneCompte({
         <Badge tone="navy">Secrétariat</Badge>
 
         {/*
-          LE RATTACHEMENT EST LA PREMIÈRE CHOSE À VÉRIFIER. Les portées disent
-          QUE CE QU'ON PEUT FAIRE ; c'est le rattachement qui dit SUR QUELLE
-          FICHE. Un compte sans rattachement n'accède à rien — le signaler
-          vaut mieux que de l'afficher comme les autres.
+          CE QU'OUVRE CE COMPTE, EN UN CHIFFRE. Le rattachement occupait cette
+          place et disait SUR QUELLE FICHE ; il n'y en a plus qu'une réponse
+          possible — toutes. Reste la seule question utile : combien de
+          permissions, et donc combien d'écrans.
         */}
-        <div style={{ minWidth: 130 }}>
+        <div style={{ minWidth: 110 }}>
           <div
             style={{
               fontSize: 11,
@@ -395,15 +382,17 @@ function LigneCompte({
               letterSpacing: '.04em',
             }}
           >
-            Rattachement
+            Permissions
           </div>
           <div
             style={{
               font: "600 12.5px/1.3 'Inter', sans-serif",
-              color: compte.etablissementRattache ? '#3A424E' : '#B57708',
+              color: compte.portees.length > 0 ? '#3A424E' : '#B57708',
             }}
           >
-            {compte.etablissementRattache?.nom ?? 'Aucun — n’accède à rien'}
+            {compte.portees.length > 0
+              ? `${compte.portees.length} sur ${PORTEES.length}`
+              : 'Aucune — n’accède à rien'}
           </div>
         </div>
 
@@ -527,7 +516,6 @@ function LigneCompte({
       {edition && (
         <Edition
           compte={compte}
-          etablissements={etablissements}
           onFait={(texte) => {
             setEdition(false);
             onFait(texte);
@@ -589,8 +577,8 @@ function LigneCompte({
         </div>
 
         <div style={{ fontSize: 11.5, color: '#9AA3AF', lineHeight: 1.5, marginTop: 10 }}>
-          Compte créé le {formaterDate(compte.cree_le)}. Une portée n’ouvre que son écran, et
-          toujours sur la seule fiche rattachée (RG05).
+          Compte créé le {formaterDate(compte.cree_le)}. Une permission n’ouvre que son écran, mais
+          elle l’ouvre sur <strong>toutes les fiches du site</strong> (RG05).
         </div>
       </div>
     </div>
@@ -600,26 +588,18 @@ function LigneCompte({
 /** Le formulaire du bouton « Modifier ». */
 function Edition({
   compte,
-  etablissements,
   onFait,
   onEchec,
 }: {
   compte: CompteSecretariat;
-  etablissements: { id: string; nom: string }[];
   onFait: (texte: string) => void;
   onEchec: (erreur: unknown) => void;
 }) {
   const [nom, setNom] = useState(compte.name);
   const [email, setEmail] = useState(compte.email);
-  const [rattachement, setRattachement] = useState(compte.etablissementRattache?.id ?? '');
 
   const enregistrement = useMutation({
-    mutationFn: () =>
-      modifierCompte(compte.id, {
-        nom: nom.trim(),
-        email: email.trim(),
-        etablissement_id: rattachement || null,
-      }),
+    mutationFn: () => modifierCompte(compte.id, { nom: nom.trim(), email: email.trim() }),
     onSuccess: () => onFait(`${nom.trim()} est à jour.`),
     onError: onEchec,
   });
@@ -643,40 +623,6 @@ function Edition({
       <Champ label="Nom du titulaire" valeur={nom} onChange={setNom} requis />
       <Champ label="Adresse e-mail" valeur={email} onChange={setEmail} type="email" requis />
 
-      <label style={{ display: 'block' }}>
-        <span
-          style={{
-            display: 'block',
-            font: "600 13px/1.3 'Inter', sans-serif",
-            color: '#3A424E',
-            marginBottom: 6,
-          }}
-        >
-          Établissement rattaché
-        </span>
-        <select
-          value={rattachement}
-          onChange={(evenement) => setRattachement(evenement.target.value)}
-          style={{
-            width: '100%',
-            border: '1px solid #E1E5EA',
-            borderRadius: 10,
-            fontSize: 14,
-            padding: '11px 13px',
-            boxSizing: 'border-box',
-            fontFamily: 'inherit',
-            background: '#fff',
-          }}
-        >
-          <option value="">Aucun — ce compte n’accède à rien</option>
-          {etablissements.map((etablissement) => (
-            <option key={etablissement.id} value={etablissement.id}>
-              {etablissement.nom}
-            </option>
-          ))}
-        </select>
-      </label>
-
       <div style={{ display: 'flex', gap: 8 }}>
         <Button type="submit" size="sm" disabled={enregistrement.isPending}>
           {enregistrement.isPending ? 'Enregistrement…' : 'Enregistrer'}
@@ -685,8 +631,7 @@ function Edition({
 
       <p style={{ ...texteDoux, fontSize: 11.5, gridColumn: '1 / -1', margin: 0 }}>
         Changer l’adresse e-mail <strong>ferme les sessions en cours</strong> : c’est l’identifiant
-        de connexion. Détacher un compte ne lui retire pas ses portées — elles restent accordées,
-        sans fiche sur laquelle s’exercer.
+        de connexion. Le rôle, le statut et le mot de passe ont chacun leur geste.
       </p>
     </form>
   );

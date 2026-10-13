@@ -1,10 +1,17 @@
 import { apiFetch, apiFetchPage } from './client';
 import type { EntreeAudit } from './audit';
 import type { TypeEtablissement } from './etablissements';
-import type { ChampsModifies } from './espace';
+import type { ChampsModifies, DemandeEspace, StatutDemande } from './espace';
 import type { StatutProspect } from './crm';
 
-/** Back-office admin — livrable 11 §3.4. Réservé au Super Admin (RG25). */
+/**
+ * Back-office admin — livrable 11 §3.4.
+ *
+ * RÉSERVÉ AU SUPER ADMIN PAR DÉFAUT (RG25). Les routes que le secrétariat du
+ * site atteint aussi, selon sa portée déléguée (RG05), le disent à leur
+ * endroit : fiches et propositions, modération des avis, demandes de contact,
+ * relecture du blog.
+ */
 
 export type StatutEtablissement = 'en_attente' | 'validee' | 'masquee' | 'suspendue';
 
@@ -330,11 +337,20 @@ export const LIBELLE_PORTEE: Record<PorteeDeleguee, string> = {
   blog: 'Relecture du blog',
 };
 
-/** Ce que chaque portée ouvre réellement — l'écran doit le dire, pas le supposer. */
+/**
+ * Ce que chaque portée ouvre réellement — l'écran doit le dire, pas le
+ * supposer.
+ *
+ * CHACUNE VAUT POUR TOUT LE SITE depuis le 13 octobre 2026, et les libellés le
+ * disent mot pour mot. Ils parlaient auparavant de « la fiche » au singulier,
+ * parce qu'un secrétariat était rattaché à une école ; le client a corrigé le
+ * modèle, et laisser ces textes aurait fait accorder une permission en croyant
+ * en donner une bien plus étroite.
+ */
 export const EFFET_PORTEE: Record<PorteeDeleguee, string> = {
-  fiches: 'Voir et proposer des modifications de la fiche.',
-  contacts: 'Lire les demandes de parents et les faire avancer.',
-  avis: 'Répondre aux avis publiés et les signaler.',
+  fiches: 'Corriger le profil et la galerie de TOUTES les fiches, et décider leurs modifications.',
+  contacts: 'Lire les demandes de parents sur TOUTES les fiches, et les faire avancer.',
+  avis: 'Publier ou rejeter TOUS les avis du site, et traiter les signalements.',
   // Approuver adopte au passage une catégorie inédite (B-50) : cette portée
   // enrichit le référentiel que toute la rédaction se verra proposer.
   blog: 'Relire les articles soumis, les approuver ou les refuser — et adopter leur catégorie.',
@@ -346,7 +362,6 @@ export interface CompteSecretariat {
   email: string;
   statut: 'actif' | 'suspendu';
   cree_le: string;
-  etablissementRattache: { id: string; nom: string; slug: string } | null;
   portees: PorteeDeleguee[];
   accordees: { portee: PorteeDeleguee; accordee_le: string; accordeur: { name: string } }[];
 }
@@ -587,6 +602,29 @@ export const facturerVues = (paiementVueId: string, commission_pct?: number) =>
   });
 
 // ---------------------------------------------------------------------------
+//  Demandes de contact du site — portée `contacts` (RG05, RG09)
+// ---------------------------------------------------------------------------
+
+/**
+ * Une demande de contact, vue depuis le back-office.
+ *
+ * MÊME LIGNE QUE CÔTÉ ÉTABLISSEMENT, avec le nom de l'école en plus : la file
+ * mélange ici toutes les fiches, et sans lui on ne saurait pas qui rappeler.
+ */
+export interface DemandeDuSite extends DemandeEspace {
+  etablissement: { id: string; nom: string; slug: string };
+}
+
+export const chargerDemandesDuSite = (page = 1) =>
+  apiFetchPage<DemandeDuSite>(`/admin/demandes?page=${page}`);
+
+export const avancerDemandeDuSite = (id: string, statut: StatutDemande) =>
+  apiFetch<void>(`/admin/demandes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ statut }),
+  });
+
+// ---------------------------------------------------------------------------
 //  Paramètres de facturation — constantes globales, réservées au superadmin
 // ---------------------------------------------------------------------------
 
@@ -645,8 +683,6 @@ export interface NouveauCompte {
   nom: string;
   role: 'secretariat' | 'commercial';
   telephone?: string;
-  /** Secrétariat seulement — l'API refuse un commercial rattaché. */
-  etablissement_id?: string;
 }
 
 export const creerCompte = (compte: NouveauCompte) =>
@@ -663,8 +699,8 @@ export const reinitialiserMotDePasse = (id: string) =>
  * Ce qu'un compte de personnel laisse corriger — bouton « Modifier ».
  *
  * NI RÔLE NI STATUT NI MOT DE PASSE : chacun a son geste. `null` sur le
- * téléphone, le taux ou le rattachement les retire ; un champ ABSENT n'est
- * pas un champ vidé, et c'est bien un `PATCH`.
+ * téléphone ou le taux les retire ; un champ ABSENT n'est pas un champ vidé,
+ * et c'est bien un `PATCH`.
  */
 export interface ModificationCompte {
   email?: string;
@@ -672,8 +708,6 @@ export interface ModificationCompte {
   telephone?: string | null;
   /** Commercial seulement. `null` ramène le compte au taux global (RG18). */
   commission_pct?: number | null;
-  /** Secrétariat seulement. `null` le détache. */
-  etablissement_id?: string | null;
 }
 
 export const modifierCompte = (id: string, modification: ModificationCompte) =>

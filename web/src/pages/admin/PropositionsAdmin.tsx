@@ -23,7 +23,7 @@ export function PropositionsAdmin() {
 
   return (
     <AvecIdentite
-      role={['superadmin']}
+      role={['superadmin', 'secretariat']}
       rendu={(identite) => (
         <CoquilleEspace
           identite={identite}

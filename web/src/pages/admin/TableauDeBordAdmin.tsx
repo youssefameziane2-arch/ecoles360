@@ -9,7 +9,7 @@ import {
 import { libelleAction, LIBELLE_ROLE_ACTEUR, type EntreeAudit } from '@/api/audit';
 import { LIBELLE_STATUT_PROSPECT } from '@/api/crm';
 import { LIBELLE_TYPE } from '@/api/etablissements';
-import { AvecIdentite, CoquilleEspace } from '@/components/CoquilleEspace';
+import { AvecIdentite, CoquilleEspace, type Identite } from '@/components/CoquilleEspace';
 import { CourbeVues } from '@/components/CourbeVues';
 import { Icon } from '@/ds/composants';
 import { formaterDate, formaterDepuis, formaterMad, formaterNombre, formaterNote } from '@/lib/formats';
@@ -36,17 +36,130 @@ export function TableauDeBordAdmin() {
 
   return (
     <AvecIdentite
-      role={['superadmin']}
-      rendu={(identite) => (
-        <CoquilleEspace
-          identite={identite}
-          titre="Tableau de bord"
-          sousTitre="Vue d’ensemble de la plateforme écoles360"
-        >
-          <Contenu />
-        </CoquilleEspace>
-      )}
+      role={['superadmin', 'secretariat']}
+      rendu={(identite) =>
+        identite.role === 'secretariat' ? (
+          <CoquilleEspace
+            identite={identite}
+            titre="Secrétariat"
+            sousTitre="Ce que vos permissions vous confient sur le site"
+          >
+            <AccueilSecretariat permissions={identite.permissions} />
+          </CoquilleEspace>
+        ) : (
+          <CoquilleEspace
+            identite={identite}
+            titre="Tableau de bord"
+            sousTitre="Vue d’ensemble de la plateforme écoles360"
+          >
+            <Contenu />
+          </CoquilleEspace>
+        )
+      }
     />
+  );
+}
+
+/** Ce qu'une portée ouvre, dit en clair — et non par son seul nom technique. */
+const ECRANS_DELEGUES = [
+  {
+    portee: 'fiches',
+    chemin: '/admin/etablissements',
+    titre: 'Établissements',
+    detail:
+      'Voir et corriger la fiche de n’importe quelle école, gérer sa galerie, et décider les modifications qu’elles proposent (RG20).',
+  },
+  {
+    portee: 'contacts',
+    chemin: '/admin/demandes',
+    titre: 'Demandes de contact',
+    detail:
+      'Lire les demandes des parents sur toutes les fiches, les rappeler, et les faire avancer jusqu’à « traitée » (RG09).',
+  },
+  {
+    portee: 'avis',
+    chemin: '/admin/avis',
+    titre: 'Avis',
+    detail: 'Publier ou rejeter les avis déposés sur le site, et traiter les signalements (RG06).',
+  },
+  {
+    portee: 'blog',
+    chemin: '/admin/blog',
+    titre: 'Blog',
+    detail: 'Relire les articles soumis, les approuver ou les refuser.',
+  },
+] as const;
+
+/**
+ * L'accueil du secrétariat — et non le tableau de bord de l'administration.
+ *
+ * LE TABLEAU DE BORD MONTRE DE L'ARGENT : factures à encaisser, derniers
+ * encaissements, pipeline commercial. Rien de tout cela n'est du traitement de
+ * contenu, et le serveur refuse d'ailleurs ces routes au secrétariat. Le
+ * renvoyer en silence vers un autre écran aurait caché ce qui se passe ; cet
+ * écran-ci lui dit ce qu'il peut faire, et pourquoi.
+ *
+ * UN COMPTE SANS AUCUNE PORTÉE SE CONNECTE ET NE VOIT RIEN (RG05) : c'est
+ * l'état d'un compte qui vient d'être créé, et il faut qu'il le comprenne
+ * plutôt que de croire à une panne.
+ */
+function AccueilSecretariat({ permissions }: { permissions: Identite['permissions'] }) {
+  const accordes = ECRANS_DELEGUES.filter((ecran) => permissions.includes(ecran.portee));
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 820 }}>
+      <p style={{ font: "400 14px/1.6 'Inter', sans-serif", color: '#5A6472', margin: 0 }}>
+        Vous travaillez pour <strong style={{ color: '#1A1A1A' }}>écoles360</strong>, pas pour un
+        établissement en particulier : chaque permission qui vous est confiée vaut pour{' '}
+        <strong style={{ color: '#1A1A1A' }}>toutes les fiches du site</strong>.
+      </p>
+
+      {accordes.length === 0 && (
+        <div
+          style={{
+            background: '#FFF8E8',
+            border: '1px solid #F0D9A8',
+            borderRadius: 14,
+            padding: '18px 20px',
+            font: "400 14px/1.6 'Inter', sans-serif",
+            color: '#8A6212',
+          }}
+        >
+          <strong>Aucune permission ne vous a encore été accordée.</strong> Votre compte est bien
+          actif, mais il n’ouvre aucun écran pour l’instant — l’administration vous confie vos
+          permissions depuis l’écran « Secrétariat ».
+        </div>
+      )}
+
+      {accordes.map((ecran) => (
+        <Link
+          key={ecran.portee}
+          to={ecran.chemin}
+          style={{
+            background: '#fff',
+            border: '1px solid #EAE6DE',
+            borderRadius: 14,
+            padding: '18px 20px',
+            textDecoration: 'none',
+            color: 'inherit',
+            display: 'block',
+          }}
+        >
+          <div style={{ font: "700 15px/1.3 'Inter', sans-serif", color: '#1D3557' }}>
+            {ecran.titre} →
+          </div>
+          <p
+            style={{
+              font: "400 13.5px/1.6 'Inter', sans-serif",
+              color: '#5A6472',
+              margin: '5px 0 0',
+            }}
+          >
+            {ecran.detail}
+          </p>
+        </Link>
+      ))}
+    </div>
   );
 }
 

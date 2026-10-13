@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
-import { chargerPropositionsAdmin } from '@/api/admin';
+import { chargerDemandesDuSite, chargerPropositionsAdmin } from '@/api/admin';
 import { chargerAvisModeration } from '@/api/moderation';
 import { chargerTableauDeBord } from '@/api/espace';
 import { chargerIndicateursCrm } from '@/api/crm';
@@ -28,50 +28,70 @@ interface EntreeNav {
   key: string;
   label: string;
   icone: string;
-  /** Portée exigée — secrétariat seulement (RG05). */
-  portee?: 'fiches' | 'contacts' | 'avis' | 'blog';
   /**
-   * N'APPARAÎT QUE POUR UN SECRÉTARIAT. Les entrées ordinaires s'affichent
-   * pour tous et ne se filtrent par portée QUE pour un secrétariat — c'est ce
-   * qui permet à un établissement de voir sa fiche sans permission. La
-   * relecture du blog est l'inverse : elle n'a de sens que déléguée, et un
-   * établissement ne doit pas y trouver un lien vers le back-office.
+   * Portée exigée — secrétariat seulement (RG05).
+   *
+   * UNE ENTRÉE SANS PORTÉE EST RÉSERVÉE À L'ADMINISTRATION dans le menu du
+   * back-office : c'est la règle inverse de celle de l'espace établissement,
+   * et elle suit le serveur. Le `@Roles` de l'`AdminController` ferme tout au
+   * superadmin, et seules les routes qui portent un `@Scopes` s'ouvrent plus
+   * largement. Montrer au secrétariat une entrée qui lui répondrait 403 serait
+   * lui promettre un écran qu'il ne peut pas ouvrir.
    */
-  reserveeAuSecretariat?: boolean;
+  portee?: 'fiches' | 'contacts' | 'avis' | 'blog';
   /** Source du compteur affiché en pastille. */
   compteur?: 'avis' | 'demandes' | 'propositions' | 'prospects';
 }
 
-/** Navigation de l'espace établissement — ordre et libellés de la maquette. */
+/**
+ * Navigation de l'espace établissement — ordre et libellés de la maquette.
+ *
+ * PLUS AUCUNE PORTÉE ICI : seul un compte établissement y entre, et son
+ * périmètre est fixe (RG25). Les portées ne bornaient que le secrétariat
+ * rattaché, qui a quitté cet espace.
+ */
 const NAV_ETABLISSEMENT: EntreeNav[] = [
   { key: '/espace', label: 'Tableau de bord', icone: 'layout-grid' },
-  { key: '/espace/fiche', label: 'Ma fiche', icone: 'pencil', portee: 'fiches' },
+  { key: '/espace/fiche', label: 'Ma fiche', icone: 'pencil' },
   { key: '/espace/statistiques', label: 'Statistiques', icone: 'bar-chart' },
-  { key: '/espace/avis', label: 'Avis reçus', icone: 'star', portee: 'avis', compteur: 'avis' },
-  { key: '/espace/demandes', label: 'Demandes de contact', icone: 'mail', portee: 'contacts', compteur: 'demandes' },
+  { key: '/espace/avis', label: 'Avis reçus', icone: 'star', compteur: 'avis' },
+  { key: '/espace/demandes', label: 'Demandes de contact', icone: 'mail', compteur: 'demandes' },
   { key: '/espace/blog', label: 'Blog', icone: 'book-open' },
-  {
-    key: '/admin/blog',
-    label: 'Relecture du blog',
-    icone: 'book-open',
-    portee: 'blog',
-    reserveeAuSecretariat: true,
-  },
   { key: '/espace/facturation', label: 'Abonnement & facturation', icone: 'credit-card' },
 ];
 
-/** Navigation du back-office — ordre et libellés de la maquette. */
+/**
+ * Navigation du back-office — ordre et libellés de la maquette.
+ *
+ * LES ENTRÉES PORTANT UNE PORTÉE SONT CELLES QUE LE SECRÉTARIAT PEUT VOIR, et
+ * elles correspondent une à une aux routes serveur qui portent un `@Scopes`.
+ * Les autres restent à l'administration seule : l'argent, les comptes, le CRM,
+ * le journal, la base et les paramètres ne sont pas du traitement de contenu.
+ */
 const NAV_ADMIN: EntreeNav[] = [
   { key: '/admin', label: 'Tableau de bord', icone: 'layout-grid' },
-  { key: '/admin/etablissements', label: 'Établissements', icone: 'building' },
-  { key: '/admin/propositions', label: 'Modifications de fiche', icone: 'pencil', compteur: 'propositions' },
+  { key: '/admin/etablissements', label: 'Établissements', icone: 'building', portee: 'fiches' },
+  {
+    key: '/admin/propositions',
+    label: 'Modifications de fiche',
+    icone: 'pencil',
+    portee: 'fiches',
+    compteur: 'propositions',
+  },
+  {
+    key: '/admin/demandes',
+    label: 'Demandes de contact',
+    icone: 'mail',
+    portee: 'contacts',
+    compteur: 'demandes',
+  },
   { key: '/admin/secretariat', label: 'Secrétariat', icone: 'users' },
   { key: '/admin/commerciaux', label: 'Commerciaux', icone: 'briefcase' },
   { key: '/admin/crm', label: 'CRM Clients', icone: 'flag', compteur: 'prospects' },
   { key: '/admin/facturation', label: 'Abonnement & facturation', icone: 'credit-card' },
   { key: '/admin/sponsorings', label: 'Sponsoring', icone: 'star' },
-  { key: '/admin/avis', label: 'Avis', icone: 'heart', compteur: 'avis' },
-  { key: '/admin/blog', label: 'Blog', icone: 'book-open' },
+  { key: '/admin/avis', label: 'Avis', icone: 'heart', portee: 'avis', compteur: 'avis' },
+  { key: '/admin/blog', label: 'Blog', icone: 'book-open', portee: 'blog' },
   { key: '/admin/contenu', label: 'Contenu du site', icone: 'globe' },
   { key: '/admin/statistiques', label: 'Statistiques', icone: 'bar-chart' },
   { key: '/admin/journal', label: 'Journal d’audit', icone: 'calendar' },
@@ -93,8 +113,13 @@ const NAV_COMMERCIAL: EntreeNav[] = [
 ];
 
 /**
- * Les trois espaces connectés. Le secrétariat n'en a pas en propre : il
- * travaille dans l'espace établissement, filtré par ses portées (RG05).
+ * Les trois espaces connectés.
+ *
+ * LE SECRÉTARIAT TRAVAILLE DANS LE BACK-OFFICE depuis le 13 octobre 2026. Il
+ * occupait l'espace établissement, borné à l'école à laquelle il était
+ * rattaché ; le client a corrigé le modèle — il est le personnel du SITE, et
+ * ses portées valent pour toutes les fiches. Son menu est donc celui de
+ * l'administration, réduit aux entrées que ses portées ouvrent.
  */
 type Espace = 'administration' | 'etablissement' | 'commercial';
 
@@ -102,7 +127,7 @@ const ESPACE_DU_ROLE: Record<Identite['role'], Espace> = {
   superadmin: 'administration',
   commercial: 'commercial',
   etablissement: 'etablissement',
-  secretariat: 'etablissement',
+  secretariat: 'administration',
 };
 
 const NAV_DE_L_ESPACE: Record<Espace, EntreeNav[]> = {
@@ -179,6 +204,19 @@ export function CoquilleEspace({
     enabled: admin || espace === 'commercial',
   });
 
+  /**
+   * La file des demandes du SITE — pastille de l'entrée « Demandes de contact »
+   * du back-office. Réservée aux comptes qui portent `contacts` : la route
+   * répondrait 403 aux autres, et une pastille qui échoue à chaque chargement
+   * ne se remarque que dans la console.
+   */
+  const demandesDuSite = useQuery({
+    queryKey: ['admin', 'demandes'],
+    queryFn: () => chargerDemandesDuSite(),
+    enabled:
+      admin && (identite.role === 'superadmin' || identite.permissions.includes('contacts')),
+  });
+
   const deconnexion = useMutation({
     mutationFn: () => apiFetch<void>('/auth/logout', { method: 'POST' }),
     onSuccess: () => {
@@ -190,18 +228,29 @@ export function CoquilleEspace({
     avis: admin
       ? avisAModerer.data?.filter((avis) => avis.statut === 'en_attente').length
       : undefined,
-    demandes: tableau.data?.dernieres_demandes.filter((d) => d.statut === 'nouvelle').length,
+    // Côté back-office, la pastille compte les demandes NOUVELLES de la
+    // première page seulement : c'est ce que la route rend, et annoncer un
+    // total du site demanderait un décompte que personne n'a encore demandé.
+    demandes: admin
+      ? demandesDuSite.data?.data.filter((demande) => demande.statut === 'nouvelle').length
+      : tableau.data?.dernieres_demandes.filter((d) => d.statut === 'nouvelle').length,
     propositions: propositions.data?.length,
     prospects: prospects.data?.nouveaux,
   } as const;
 
+  /**
+   * LE SECRÉTARIAT NE VOIT QUE CE QUE SES PORTÉES OUVRENT (RG05) — confort
+   * d'interface, pas sécurité : le serveur refuse la route de toute façon.
+   *
+   * L'ADMINISTRATION VOIT TOUT, portées comprises : elle n'en porte aucune, et
+   * son périmètre les englobe. C'est exactement ce que fait `ScopesGuard`, qui
+   * laisse passer un superadmin sans vérifier.
+   */
   const entrees = NAV_DE_L_ESPACE[espace]
-    .filter((entree) => !entree.reserveeAuSecretariat || identite.role === 'secretariat')
     .filter(
       (entree) =>
-        !entree.portee ||
         identite.role !== 'secretariat' ||
-        identite.permissions.includes(entree.portee),
+        (entree.portee !== undefined && identite.permissions.includes(entree.portee)),
     )
     .map((entree) => ({
       key: entree.key,
@@ -226,6 +275,9 @@ export function CoquilleEspace({
           // `commercial` n'existe pas dans les SOURCES du design system, mais le
           // bundle réellement chargé le connaît (« Espace commercial ») : c'est
           // lui qui fait foi à l'exécution — voir CORRECTIFS.md.
+          // Le secrétariat garde son thème propre, même s'il travaille
+          // désormais dans le back-office : c'est ce qui lui dit d'un coup
+          // d'œil qu'il n'est pas l'administration.
           theme={identite.role === 'secretariat' ? 'secretariat' : espace}
           items={entrees}
           activeKey={active}
