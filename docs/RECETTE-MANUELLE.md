@@ -175,22 +175,31 @@ vérifiez qu'il ne voit **pas** les leads de Younes.
 | — **Abonnement** | ouvrez le panneau sous une fiche : choisissez la formule, saisissez un tarif, ouvrez l'abonnement |
 | — **le récapitulatif** | base HT, remise annuelle, total HT, TVA, **total TTC** doivent s'afficher **avant** d'émettre. C'est l'ajout du 9 octobre |
 | — émettre puis encaisser | et vérifier qu'une fiche ne se valide pas sans encaissement (RG14) |
+| — **paiement à la vue** | sur une fiche **publiée**, le panneau propose « Paiement à la vue » : posez un prix et un plafond de 3, ouvrez le contrat |
+| — **le comptage** | ouvrez ensuite la **page profil publique** de cette école quatre ou cinq fois, puis rouvrez le panneau. Le compteur doit s'arrêter à 3 — « jamais dépassé » (RG12) — et la cloche porter une alerte |
+| — **la facture des vues** | « Émettre une facture » n'apparaît qu'une fois des vues comptées, et le montant est celui du compteur, pas un nombre saisi |
 | `/admin/crm` | pipeline en 6 colonnes, relances, attribution des dossiers |
 | `/admin/facturation` | indicateurs, historique, encaissement |
 | `/admin/sponsorings` | campagnes · vérifiez ensuite que les sponsorisés passent en tête de la recherche publique (RG19) |
-| `/admin/commerciaux` | comptes et commissions |
+| `/admin/commerciaux` | carte sombre du CA de l'équipe, **planchers de tarification**, et une carte par commercial |
+| — **le taux par personne** | « Modifier » sur un commercial, posez 10 dans « Taux de commission » : son badge passe à « Commission 10 % » et les autres gardent « 8 % (global) » |
+| — **les planchers** | posez 1 800 dans « Plancher abonnement mensuel », puis essayez d'ouvrir un abonnement à 1 000 : l'API doit refuser. **Remettez 0 ensuite** — aucun montant n'a été arrêté par le client |
+| — **la corbeille** | sur un commercial qui a des commissions, elle doit **refuser en expliquant** qu'il se suspend. Sur un compte créé à l'instant, elle supprime |
 
 ### Administration de la plateforme
 
 | Écran | Ce qu'il faut regarder |
 |---|---|
-| `/admin/secretariat` | **créez un compte** : le mot de passe tiré au sort s'affiche **une seule fois**. Accordez des portées, suspendez, réinitialisez |
+| `/admin/secretariat` | **créez un compte** : le mot de passe tiré au sort s'affiche **une seule fois**. Accordez des portées avec les bascules, suspendez, réinitialisez |
+| — **filtres et recherche** | les pastilles Tous / Actifs / Suspendus portent leur compte, et la recherche filtre sur le nom, l'adresse et le rattachement |
+| — **MDP** | réinitialise le mot de passe et **coupe les sessions** du titulaire (RG25). Le nouveau s'affiche une seule fois |
+| — **Modifier** | corrige nom, adresse et rattachement. Changer l'adresse **ferme les sessions en cours** : c'est l'identifiant de connexion |
 | `/admin/statistiques` | filtres période / ville / type · **cinq indicateurs** · courbe · **Recherches par ville** · vues par type · classement |
 | — **essai à faire** | filtrez sur un type : le taux de transformation peut dépasser 100 %, et la note sous la tuile doit l'expliquer |
 | `/admin/contenu` | pages CMS, FAQ, catégories d'articles |
 | `/admin/journal` | journal d'audit — **en lecture seule** (RG15) |
 | `/admin/base` | explorateur de base : six tables, sans mots de passe ni coordonnées de parents |
-| `/admin/parametres` | TVA, commission (**8 %**), remise annuelle, délai de rappel |
+| `/admin/parametres` | TVA, commission (**8 %**), remise annuelle, délai de rappel, et les **deux planchers** — semés à zéro tant que le client n'a pas arrêté leurs montants |
 
 ### Faire vivre les statistiques
 

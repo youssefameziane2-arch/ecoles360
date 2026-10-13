@@ -72,7 +72,8 @@ export function CreationCompte({
   if (!ouvert) {
     return (
       <Button onClick={() => setOuvert(true)}>
-        + Créer un compte {role === 'secretariat' ? 'de secrétariat' : 'commercial'}
+        {/* Le libellé des deux maquettes, mot pour mot. */}+ Ajouter un{' '}
+        {role === 'secretariat' ? 'secrétaire' : 'commercial'}
       </Button>
     );
   }
