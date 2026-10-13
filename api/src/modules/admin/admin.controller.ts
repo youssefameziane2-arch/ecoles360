@@ -31,7 +31,9 @@ import {
   type EtablissementType,
 } from '../../generated/prisma';
 import type { UtilisateurAuthentifie } from '../auth/session.types';
+import { EspaceService } from '../espace/espace.service';
 import { FicheProposalService } from '../espace/fiche-proposal.service';
+import { TransitionDemandeDto } from '../espace/dto/transition-demande.dto';
 import { AdminEtablissementsService } from './admin-etablissements.service';
 import { ParametresFacturationService } from './parametres-facturation.service';
 import { AuditLectureService } from './audit-lecture.service';
@@ -86,12 +88,26 @@ import { DecisionPropositionDto } from './dto/decision-proposition.dto';
 import { TransitionStatutEtablissementDto } from './dto/transition-statut-etablissement.dto';
 
 /**
- * Back-office admin — établissements et propositions de fiche.
+ * Back-office admin — établissements, propositions de fiche, gouvernance.
  *
- * livrable 11 §3.4. Réservé au Super Admin (RG25) : les autres rôles du
- * back-office (commercial) n'ont pas accès aux établissements, à
- * l'abonnement ni aux propositions — seulement à leurs prospects (hors
- * périmètre de cette passe).
+ * livrable 11 §3.4. RÉSERVÉ AU SUPER ADMIN PAR DÉFAUT (RG25) : le `@Roles` de
+ * la classe ferme tout, et chaque route qui s'ouvre plus largement le dit
+ * elle-même en le surchargeant.
+ *
+ * LE SECRÉTARIAT DU SITE TRAVAILLE ICI depuis le 13 octobre 2026. Il n'est
+ * plus rattaché à une école — décision du client — et ses portées valent donc
+ * pour tout le site : `fiches` ouvre toutes les fiches et la file des
+ * propositions, `avis` toute la modération, `contacts` toutes les demandes,
+ * `blog` la relecture. Les routes correspondantes portent
+ * `@Roles(superadmin, secretariat)` ET `@Scopes(…)` : la première condition
+ * dit QUI peut entrer, la seconde CE QU'IL FAUT PORTER, et aucune ne suffit
+ * seule.
+ *
+ * CE QUI RESTE FERMÉ AU SECRÉTARIAT, et ce n'est pas un oubli : créer ou
+ * supprimer une fiche, changer son statut (RG03, RG14), poser ses badges de
+ * plateforme (RG27), l'abonnement et la facturation, le CRM, les comptes, les
+ * paramètres, le journal d'audit et l'explorateur de base. Ce sont des actes
+ * d'administration de la plateforme, pas du traitement de contenu.
  */
 @ApiTags('admin')
 @Roles(RoleCode.superadmin)
@@ -100,6 +116,9 @@ export class AdminController {
   constructor(
     private readonly etablissements: AdminEtablissementsService,
     private readonly propositions: FicheProposalService,
+    // Les demandes de contact du site entier : la file de traitement (RG09)
+    // n'a qu'une implementation, quel que soit l'ecran par lequel on y entre.
+    private readonly espace: EspaceService,
     private readonly parametresFacturation: ParametresFacturationService,
     private readonly sponsoringsService: SponsoringsService,
     private readonly faqService: FaqService,
@@ -145,12 +164,16 @@ export class AdminController {
   }
 
   @Get('etablissements')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Liste des établissements, filtrable par statut et type' })
   lister(@Query('statut') statut?: EtablissementStatut, @Query('type') type?: EtablissementType) {
     return this.etablissements.lister({ statut, type });
   }
 
   @Get('etablissements/referentiel')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({
     summary: 'Villes, types et caractéristiques — alimente le formulaire de création',
     description: 'Une seule requête : le formulaire ne doit pas s’ouvrir vide puis se remplir.',
@@ -176,6 +199,8 @@ export class AdminController {
   }
 
   @Get('etablissements/:id/photos')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Galerie d’une fiche, dans l’ordre d’affichage' })
   photos(@Param('id', ParseIntPipe) id: number) {
     return this.photosService.lister(BigInt(id));
@@ -196,6 +221,8 @@ export class AdminController {
    * passerait sans broncher.
    */
   @Post('etablissements/:id/photos')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
     FilesInterceptor('photos', PHOTOS_PAR_ENVOI, {
@@ -214,11 +241,13 @@ export class AdminController {
   ) {
     return this.photosService.ajouter(BigInt(id), fichiers, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Put('etablissements/:id/photos/ordre')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({
     summary: 'Réordonner la galerie',
     description: 'La liste envoyée doit contenir toutes les photos de la fiche.',
@@ -231,11 +260,13 @@ export class AdminController {
   ) {
     return this.photosService.reordonner(BigInt(id), dto.ids, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Put('etablissements/:id/photos/:photoId')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: POIDS_MAX_OCTETS } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: FORMULAIRE_PHOTO })
@@ -259,11 +290,13 @@ export class AdminController {
 
     return this.photosService.remplacer(BigInt(id), BigInt(photoId), fichier, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Patch('etablissements/:id/photos/:photoId')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Modifier la légende d’une photo' })
   legenderPhoto(
     @Utilisateur() utilisateur: UtilisateurAuthentifie,
@@ -273,11 +306,13 @@ export class AdminController {
   ) {
     return this.photosService.legender(BigInt(id), BigInt(photoId), dto.alt, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Get('etablissements/:id/profil')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Profil complet d’une fiche, pour l’écran d’édition' })
   profilEtablissement(@Param('id', ParseIntPipe) id: number) {
     return this.etablissements.profil(BigInt(id));
@@ -292,6 +327,8 @@ export class AdminController {
    * qu'elle crée une fiche.
    */
   @Put('etablissements/:id/profil')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Écrire le profil complet d’une fiche — action journalisée (RG15)',
@@ -329,6 +366,8 @@ export class AdminController {
   }
 
   @Delete('etablissements/:id/photos/:photoId')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({
     summary: 'Retirer une photo',
     description: 'Le fichier quitte le volume ; son chemin reste au journal (RG15).',
@@ -340,7 +379,7 @@ export class AdminController {
   ) {
     return this.photosService.supprimer(BigInt(id), BigInt(photoId), {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
@@ -811,7 +850,51 @@ export class AdminController {
     return this.audit.statistiques();
   }
 
+  /**
+   * Les demandes de contact de TOUT LE SITE — portée `contacts` (RG05, RG09).
+   *
+   * CET ÉCRAN N'EXISTE PAS DANS LA MAQUETTE, et il n'avait pas à y être : elle
+   * décrit un secrétariat rattaché à une école, qui lisait les demandes de sa
+   * seule fiche depuis `/mon-espace`. Le client a corrigé ce modèle le
+   * 13 octobre 2026 — le secrétariat est le personnel du site — et la portée
+   * `contacts` n'ouvrait alors plus aucun écran. Sans cette route, elle serait
+   * devenue une case à cocher sans effet.
+   *
+   * LES COORDONNÉES DE PARENTS SONT DES DONNÉES PERSONNELLES (loi 09-08,
+   * RG09) : c'est bien pour cela que la portée existe, et que les comptes qui
+   * ne la portent pas reçoivent 403 ici.
+   */
+  @Get('demandes')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.contacts)
+  @ApiOperation({
+    summary: 'File des demandes de contact, toutes fiches confondues (RG09)',
+    description: 'Les plus récentes d’abord, avec le nom de l’établissement destinataire.',
+  })
+  demandes(@Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number) {
+    return this.espace.demandes(null, page);
+  }
+
+  @Patch('demandes/:id')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.contacts)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Faire avancer une demande — nouvelle → en cours → traitée (RG09)',
+    description: 'Le passage en « traitée » est horodaté et porte qui l’a traitée.',
+  })
+  @ApiResponse({ status: 404, description: 'Demande inconnue.' })
+  avancerDemande(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: TransitionDemandeDto,
+  ) {
+    return this.espace.transitionDemande(null, BigInt(id), utilisateur.userId, dto);
+  }
+
   @Get('avis')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.avis)
   @ApiOperation({
     summary: 'File de modération des avis (RG06)',
     description: 'Les plus anciens d’abord — un avis qui attend ne doit pas se faire doubler.',
@@ -821,6 +904,8 @@ export class AdminController {
   }
 
   @Patch('avis/:id')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.avis)
   @ApiOperation({
     summary: 'Publier ou rejeter un avis',
     description:
@@ -1117,12 +1202,16 @@ export class AdminController {
   }
 
   @Get('propositions-fiche')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'File des modifications de fiche en attente (RG20)' })
   propositionsEnAttente() {
     return this.propositions.listerEnAttente();
   }
 
   @Patch('propositions-fiche/:id')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Décider une proposition',

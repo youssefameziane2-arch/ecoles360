@@ -14,16 +14,14 @@ import {
   Query,
   UploadedFile,
   UploadedFiles,
-  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { PorteeEspace, Roles, Utilisateur } from '../../common/decorators';
-import { PorteeEspaceGuard } from '../../common/guards';
+import { Roles, Utilisateur } from '../../common/decorators';
 import { AppException, ERROR_CODES } from '../../common/errors';
 import { POIDS_MAX_OCTETS, type FichierTeleverse } from '../../common/stockage/stockage.service';
-import { PermissionPortee, RoleCode } from '../../generated/prisma';
+import { RoleCode } from '../../generated/prisma';
 import type { UtilisateurAuthentifie } from '../auth/session.types';
 import { EspaceService } from './espace.service';
 import { FacturationEspaceService } from './facturation-espace.service';
@@ -39,14 +37,15 @@ import { FORMULAIRE_PHOTO, FORMULAIRE_PHOTOS, PHOTOS_PAR_ENVOI } from '../photos
 /**
  * Espace connecté établissement — livrable 11 §3.2.
  *
- * Miroir secrétariat (RG05) : les mêmes routes servent un compte
- * `secretariat` rattaché, filtré par `PorteeEspaceGuard` selon la portée
- * déléguée — pas de duplication de controller sous `/secretariat`, ce qui
- * éviterait deux implémentations à faire diverger.
+ * RÉSERVÉ AU COMPTE ÉTABLISSEMENT DEPUIS LE 13 OCTOBRE 2026. Ces routes ont
+ * longtemps servi aussi un secrétariat RATTACHÉ à une école, filtré par portée
+ * déléguée. Le client a corrigé le contresens : le secrétariat est le personnel
+ * du SITE, il travaille dans le back-office, et ses portées valent pour toutes
+ * les fiches. Il n'a donc plus rien à faire ici — un seul établissement serait
+ * exactement la borne qu'on vient de retirer.
  */
 @ApiTags('mon-espace')
-@Roles(RoleCode.etablissement, RoleCode.secretariat)
-@UseGuards(PorteeEspaceGuard)
+@Roles(RoleCode.etablissement)
 @Controller('mon-espace')
 export class EspaceController {
   constructor(
@@ -62,14 +61,6 @@ export class EspaceController {
     return this.espace.tableauDeBord(this.etablissementIdOuRefuse(utilisateur));
   }
 
-  /**
-   * SANS `@PorteeEspace`, COMME `dashboard` : un secrétariat rattaché lit ces
-   * chiffres quelle que soit sa délégation. Il les lit déjà — le tableau de
-   * bord rend `vues_ce_mois` et `canaux` sans portée — et les lui retirer ici
-   * créerait une règle que la RG05 ne pose pas : ses trois portées (`fiches`,
-   * `contacts`, `avis`) bornent des écritures et des données personnelles,
-   * pas l'audience agrégée de la fiche.
-   */
   @Get('statistiques')
   @ApiOperation({
     summary: 'Statistiques de ma fiche — vues du mois, vues mensuelles, origine des contacts',
@@ -81,7 +72,6 @@ export class EspaceController {
   }
 
   @Get('fiche')
-  @PorteeEspace(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Ma fiche' })
   async fiche(@Utilisateur() utilisateur: UtilisateurAuthentifie) {
     const etablissementId = this.etablissementIdOuRefuse(utilisateur);
@@ -94,7 +84,6 @@ export class EspaceController {
   }
 
   @Post('fiche/propositions')
-  @PorteeEspace(PermissionPortee.fiches)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Proposer une modification de fiche',
@@ -126,14 +115,12 @@ export class EspaceController {
    * journalisé (RG15).
    */
   @Get('fiche/photos')
-  @PorteeEspace(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Ma galerie, dans l’ordre d’affichage' })
   mesPhotos(@Utilisateur() utilisateur: UtilisateurAuthentifie) {
     return this.photos.lister(this.etablissementIdOuRefuse(utilisateur));
   }
 
   @Post('fiche/photos')
-  @PorteeEspace(PermissionPortee.fiches)
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
     FilesInterceptor('photos', PHOTOS_PAR_ENVOI, { limits: { fileSize: POIDS_MAX_OCTETS } }),
@@ -154,7 +141,6 @@ export class EspaceController {
   }
 
   @Put('fiche/photos/ordre')
-  @PorteeEspace(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Réordonner ma galerie — la première sert de vignette' })
   @ApiResponse({ status: 409, description: 'La galerie a changé depuis le chargement.' })
   reordonnerPhotos(
@@ -169,7 +155,6 @@ export class EspaceController {
   }
 
   @Put('fiche/photos/:id')
-  @PorteeEspace(PermissionPortee.fiches)
   @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: POIDS_MAX_OCTETS } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: FORMULAIRE_PHOTO })
@@ -196,7 +181,6 @@ export class EspaceController {
   }
 
   @Patch('fiche/photos/:id')
-  @PorteeEspace(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Modifier la légende d’une photo' })
   legenderPhoto(
     @Utilisateur() utilisateur: UtilisateurAuthentifie,
@@ -212,7 +196,6 @@ export class EspaceController {
   }
 
   @Delete('fiche/photos/:id')
-  @PorteeEspace(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Retirer une photo — son chemin reste au journal (RG15)' })
   supprimerPhoto(
     @Utilisateur() utilisateur: UtilisateurAuthentifie,
@@ -226,7 +209,6 @@ export class EspaceController {
   }
 
   @Delete('fiche/propositions/:id')
-  @PorteeEspace(PermissionPortee.fiches)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Annuler ma proposition en attente' })
   annuler(
@@ -241,7 +223,6 @@ export class EspaceController {
   }
 
   @Get('avis')
-  @PorteeEspace(PermissionPortee.avis)
   @ApiOperation({ summary: 'Avis reçus, tous statuts' })
   avis(
     @Utilisateur() utilisateur: UtilisateurAuthentifie,
@@ -251,7 +232,6 @@ export class EspaceController {
   }
 
   @Post('avis/:id/reponse')
-  @PorteeEspace(PermissionPortee.avis)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Répondre à un avis' })
   @ApiResponse({ status: 204, description: 'Réponse enregistrée.' })
@@ -265,7 +245,6 @@ export class EspaceController {
   }
 
   @Get('demandes')
-  @PorteeEspace(PermissionPortee.contacts)
   @ApiOperation({ summary: 'Demandes de contact reçues' })
   demandes(
     @Utilisateur() utilisateur: UtilisateurAuthentifie,
@@ -275,7 +254,6 @@ export class EspaceController {
   }
 
   @Patch('demandes/:id')
-  @PorteeEspace(PermissionPortee.contacts)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Faire avancer une demande dans le pipeline' })
   transitionDemande(
@@ -291,41 +269,35 @@ export class EspaceController {
     );
   }
 
-  /**
-   * Abonnement et factures — maquette `isEtabCredits`.
-   *
-   * RÉSERVÉ AU COMPTE ÉTABLISSEMENT, PAS AU SECRÉTARIAT. La RG05 ne délègue
-   * que trois portées — `fiches`, `contacts`, `avis` — et la facturation n'en
-   * fait pas partie. Un `@PorteeEspace` ne conviendrait donc pas : il n'existe
-   * aucune portée à exiger. Le `@Roles` de la méthode surcharge celui de la
-   * classe (`getAllAndOverride`), et un secrétariat reçoit 403.
-   *
-   * Ce qui se jouerait autrement : une secrétaire à qui l'on a confié la
-   * boîte de contacts lirait les montants que son école paie.
-   */
+  /** Abonnement et factures — maquette `isEtabCredits`. */
   @Get('facturation')
-  @Roles(RoleCode.etablissement)
   @ApiOperation({
     summary: 'Abonnement courant, essai consommé et historique des factures',
-    description:
-      'Lecture seule : aucune souscription ni paiement sur la plateforme. ' +
-      'Réservé au compte établissement — la facturation n’est pas une portée déléguée (RG05).',
+    description: 'Lecture seule : aucune souscription ni paiement sur la plateforme.',
   })
   @ApiResponse({ status: 200, description: 'Abonnement et factures.' })
-  @ApiResponse({ status: 403, description: 'Compte secrétariat.' })
   facturation(@Utilisateur() utilisateur: UtilisateurAuthentifie) {
     return this.facturationEspace.pourEtablissement(this.etablissementIdOuRefuse(utilisateur));
   }
 
   /**
-   * `PorteeEspaceGuard` a déjà refusé une requête sans établissement rattaché
-   * — ce garde-fou ne devrait jamais se déclencher. Il évite seulement de
-   * propager un `etablissementId` nul plus loin si l'invariant venait à
-   * changer sans que ce controller ne soit relu.
+   * L'ÉTABLISSEMENT VIENT DE LA SESSION, JAMAIS D'UN PARAMÈTRE. C'est ce qui
+   * rend ces routes inattaquables par substitution d'identifiant : il n'y a
+   * rien à substituer.
+   *
+   * C'EST AUSSI LE SEUL CONTRÔLE DEPUIS LE 13 OCTOBRE 2026. `PorteeEspaceGuard`
+   * le faisait avant lui ; il n'existe plus, le secrétariat ayant quitté cet
+   * espace. Un compte établissement sans fiche est une incohérence de données,
+   * pas un droit refusé — le message le dit plutôt que de laisser croire à un
+   * manque de permission.
    */
   private etablissementIdOuRefuse(utilisateur: UtilisateurAuthentifie): bigint {
     if (!utilisateur.etablissementId) {
-      throw new AppException(HttpStatus.FORBIDDEN, ERROR_CODES.ACCES_REFUSE);
+      throw new AppException(
+        HttpStatus.FORBIDDEN,
+        ERROR_CODES.ACCES_REFUSE,
+        "Votre compte n'est propriétaire d'aucune fiche.",
+      );
     }
 
     return utilisateur.etablissementId;
@@ -334,10 +306,10 @@ export class EspaceController {
   /**
    * Qui signe l'écriture au journal.
    *
-   * Le rôle RÉEL de la personne, pas `etablissement` par défaut : un
-   * secrétariat agissant sur portée déléguée (RG05) doit apparaître comme tel
-   * au journal, sinon la trace attribue à l'établissement un geste qu'il n'a
-   * pas fait.
+   * LE RÔLE RÉEL DE LA PERSONNE, jamais une valeur par défaut. Le journal est
+   * figé à l'écriture (RG15) : y inscrire un rôle supposé plutôt que celui de
+   * la session rendrait toute relecture ultérieure fausse, et l'on ne s'en
+   * apercevrait qu'en cherchant qui a fait quoi.
    */
   private acteur(utilisateur: UtilisateurAuthentifie): { userId: bigint; role: RoleCode } {
     return { userId: utilisateur.userId, role: utilisateur.role };

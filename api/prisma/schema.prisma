@@ -73,7 +73,6 @@ model User {
   email                     String     @unique @db.VarChar(160)
   passwordHash              String     @map("password") @db.VarChar(255) // Argon2id (livrable 7 §6)
   role_id                   BigInt     @db.UnsignedBigInt
-  etablissement_rattache_id BigInt?    @db.UnsignedBigInt // obligatoire si role = secretariat (RG25)
   /// Ligne directe, affichée au public pour les COMMERCIAUX uniquement.
   ///
   /// La bannière d'aide du site public annonce « un conseiller vous rappelle »
@@ -92,8 +91,13 @@ model User {
   derniere_connexion_le     DateTime?  @db.Timestamp(0)
   cree_le                   DateTime   @default(now()) @db.Timestamp(0)
 
+  /// AUCUN RATTACHEMENT À UN ÉTABLISSEMENT — décision du client du 13 octobre
+  /// 2026. Le secrétariat est le personnel du SITE : une portée déléguée vaut
+  /// pour TOUTES les fiches, tous les avis, toutes les demandes. La colonne
+  /// `etablissement_rattache_id` qui le bornait à une école a été supprimée.
+  /// Un compte établissement, lui, reste lié par `proprietaire_user_id`, dans
+  /// l'autre sens.
   role                  Role           @relation(fields: [role_id], references: [id], onDelete: Restrict)
-  etablissementRattache Etablissement? @relation("SecretariatRattachement", fields: [etablissement_rattache_id], references: [id], onDelete: SetNull)
 
   // Aucune relation de session : les sessions Passport vivent dans Redis.
   jetonsReinitialisation PasswordResetToken[]
@@ -303,7 +307,6 @@ model Etablissement {
   groupe            GroupeScolaire?       @relation(fields: [groupe_id], references: [id], onDelete: SetNull)
   ville             Ville                 @relation(fields: [ville_id], references: [id], onDelete: Restrict)
   proprietaire      User?                 @relation("Proprietaire", fields: [proprietaire_user_id], references: [id], onDelete: SetNull)
-  secretariat       User[]                @relation("SecretariatRattachement")
   niveaux           EtablissementNiveau[]
   photos            Photo[]
   avis              Avis[]
@@ -807,6 +810,12 @@ model Permission {
 /// la relecture du blog « est un privilège que l'admin peut céder à la
 /// secrétaire lors de l'ajout ». Elle ouvre la décision sur les articles
 /// soumis — et donc, par ricochet, l'adoption d'une catégorie inédite (B-50).
+///
+/// CHAQUE PORTÉE VAUT POUR TOUT LE SITE depuis le 13 octobre 2026 : le
+/// secrétariat est le personnel d'écoles360, pas celui d'une école. `avis`
+/// modère TOUS les avis, `fiches` agit sur TOUTES les fiches, `contacts` lit
+/// TOUTES les demandes. Elles ne bornaient auparavant que la seule fiche
+/// rattachée, colonne depuis supprimée.
 enum PermissionPortee {
   fiches
   contacts

@@ -190,9 +190,12 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
     const apres = await connecte(YASSINE);
     await apres.get('/admin/articles').expect(200);
 
-    // ET RIEN D'AUTRE DU BACK-OFFICE : la portée ouvre le blog, pas `/admin`.
-    await apres.get('/admin/etablissements').expect(403);
+    // ET RIEN QUE LE BLOG : chaque portée ouvre SON écran, pas le back-office
+    // entier. Yassine porte aussi `fiches`, donc `/admin/etablissements` lui
+    // répond — c'est `/admin/secretariat`, qui n'a pas de portée, qui dit si la
+    // frontière tient.
     await apres.get('/admin/secretariat').expect(403);
+    await apres.get('/admin/commerciaux').expect(403);
 
     await admin
       .patch(`/admin/secretariat/${yassineId}/portee`)
@@ -203,7 +206,12 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
     await revoque.get('/admin/articles').expect(403);
   });
 
-  it('rend les comptes avec leur rattachement et leurs portées en cours', async () => {
+  /**
+   * PLUS AUCUN RATTACHEMENT À RENDRE depuis le 13 octobre 2026 : le
+   * secrétariat est le personnel du site. La colonne qui le bornait à une
+   * école a été supprimée, et l'écran ne doit donc plus en parler.
+   */
+  it('rend les comptes avec leurs portées en cours, et sans rattachement', async () => {
     const admin = await connecte(ADMIN);
     const reponse = await admin.get('/admin/secretariat').expect(200);
 
@@ -211,19 +219,20 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
 
     expect(yassine.portees).toEqual(expect.arrayContaining(['fiches', 'contacts']));
     expect(yassine.portees).not.toContain('avis');
-    expect(yassine.etablissementRattache).not.toBeNull();
+    expect(yassine).not.toHaveProperty('etablissementRattache');
   });
 
   /**
    * L'ÉCRAN ET LA GARDE DOIVENT S'ACCORDER. Accorder `avis` doit réellement
-   * ouvrir `/mon-espace/avis`, que Yassine reçoit en 403 aujourd'hui.
+   * ouvrir la file de modération du site, que Yassine reçoit en 403
+   * aujourd'hui.
    */
   it('une portée accordée ouvre la route, révoquée la referme', async () => {
     const admin = await connecte(ADMIN);
     const yassineId = await idDe(YASSINE);
 
     const avant = await connecte(YASSINE);
-    await avant.get('/mon-espace/avis').expect(403);
+    await avant.get('/admin/avis').expect(403);
 
     await admin
       .patch(`/admin/secretariat/${yassineId}/portee`)
@@ -231,7 +240,7 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
       .expect(200);
 
     const pendant = await connecte(YASSINE);
-    await pendant.get('/mon-espace/avis').expect(200);
+    await pendant.get('/admin/avis').expect(200);
 
     await admin
       .patch(`/admin/secretariat/${yassineId}/portee`)
@@ -239,7 +248,7 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
       .expect(200);
 
     const apres = await connecte(YASSINE);
-    await apres.get('/mon-espace/avis').expect(403);
+    await apres.get('/admin/avis').expect(403);
   });
 
   /**
@@ -302,8 +311,10 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
     const admin = await connecte(ADMIN);
     const yassineId = await idDe(YASSINE);
 
+    // `/admin/etablissements` : Yassine porte `fiches`. L'espace établissement
+    // lui est fermé depuis que le secrétariat est le personnel du site.
     const secretaire = await connecte(YASSINE);
-    await secretaire.get('/mon-espace/dashboard').expect(200);
+    await secretaire.get('/admin/etablissements').expect(200);
 
     await admin
       .patch(`/admin/secretariat/${yassineId}/statut`)
@@ -311,7 +322,7 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
       .expect(200);
 
     // Le MÊME agent, avec le MÊME cookie : la session n'existe plus.
-    await secretaire.get('/mon-espace/dashboard').expect(401);
+    await secretaire.get('/admin/etablissements').expect(401);
 
     await admin
       .patch(`/admin/secretariat/${yassineId}/statut`)
@@ -319,7 +330,7 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
       .expect(200);
 
     const reactive = await connecte(YASSINE);
-    await reactive.get('/mon-espace/dashboard').expect(200);
+    await reactive.get('/admin/etablissements').expect(200);
   });
 
   it('journalise l’accord, la révocation et la suspension (RG15)', async () => {
@@ -445,19 +456,27 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
         .expect(422);
     });
 
-    it('refuse de rattacher un commercial à un établissement', async () => {
+    /**
+     * LE RATTACHEMENT N'EXISTE PLUS, pour aucun rôle — le secrétariat est le
+     * personnel du site depuis le 13 octobre 2026. Le champ ayant quitté le
+     * DTO, c'est `forbidNonWhitelisted` qui le refuse : le laisser passer
+     * sans effet aurait été le silence que ce projet évite partout.
+     */
+    it('refuse un rattachement à un établissement, quel que soit le rôle', async () => {
       const admin = await connecte(ADMIN);
       const fiche = await db.etablissement.findFirstOrThrow({ select: { id: true } });
 
-      await admin
-        .post('/admin/comptes')
-        .send({
-          email: jetable(),
-          nom: 'Commercial rattaché',
-          role: 'commercial',
-          etablissement_id: fiche.id.toString(),
-        })
-        .expect(422);
+      for (const role of ['commercial', 'secretariat']) {
+        await admin
+          .post('/admin/comptes')
+          .send({
+            email: jetable(),
+            nom: 'Compte rattaché',
+            role,
+            etablissement_id: fiche.id.toString(),
+          })
+          .expect(422);
+      }
     });
 
     it('refuse un téléphone qui n’est pas marocain', async () => {
@@ -655,9 +674,9 @@ describe('Secrétariat — portées déléguées (intégration)', () => {
 
       expect(refus.body.code).toBe(ERROR_CODES.VALIDATION_ECHOUEE);
 
-      // Et symétriquement : le rattachement n'a de sens que pour un secrétariat.
+      // Et le rattachement n'existe plus pour personne : champ inconnu, 422.
       await admin
-        .patch(`/admin/comptes/${commercial.id}`)
+        .patch(`/admin/comptes/${secretaire.id}`)
         .send({ etablissement_id: '1' })
         .expect(422);
 

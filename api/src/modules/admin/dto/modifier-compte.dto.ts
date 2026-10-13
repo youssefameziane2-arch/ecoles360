@@ -70,12 +70,4 @@ export class ModifierCompteDto {
   @Min(0, { message: 'Le taux de commission ne peut pas être négatif.' })
   @Max(100, { message: 'Le taux de commission ne peut pas dépasser 100 %.' })
   commission_pct?: number | null;
-
-  @ApiPropertyOptional({
-    nullable: true,
-    description: 'Établissement rattaché — secrétariat seulement. `null` le détache.',
-  })
-  @ValidateIf((_, valeur) => valeur !== null && valeur !== undefined)
-  @IsString()
-  etablissement_id?: string | null;
 }

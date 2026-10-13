@@ -125,9 +125,20 @@ export class NotificationsService {
       select: { proprietaire_user_id: true },
     });
 
+    /**
+     * LE SECRÉTARIAT DU SITE EST PRÉVENU AUSSI, et c'est lui qui a changé de
+     * sens le 13 octobre 2026. Il n'est plus rattaché à une école : une
+     * secrétaire qui porte `avis` modère TOUS les avis, et doit donc voir
+     * arriver celui de n'importe quelle fiche. La portée reste le filtre —
+     * celle qui ne porte que `contacts` n'est pas alertée d'un avis, puisque
+     * l'écran qu'elle ouvrirait lui répondrait 403.
+     *
+     * ELLE REÇOIT DONC BEAUCOUP PLUS QU'AVANT, par construction : c'est le
+     * métier du poste. Le filtrage par école n'avait de sens que tant qu'elle
+     * appartenait à une école.
+     */
     const secretariats = await tx.user.findMany({
       where: {
-        etablissement_rattache_id: etablissementId,
         statut: UserStatut.actif,
         role: { code: RoleCode.secretariat },
         permissions: { some: { portee, revoquee_le: null } },

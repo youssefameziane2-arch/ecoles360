@@ -38,7 +38,6 @@ export class SecretariatService {
         email: true,
         statut: true,
         cree_le: true,
-        etablissementRattache: { select: { id: true, nom: true, slug: true } },
         permissions: {
           where: { revoquee_le: null },
           select: { portee: true, accordee_le: true, accordeur: { select: { name: true } } },

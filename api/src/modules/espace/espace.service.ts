@@ -280,9 +280,21 @@ export class EspaceService {
     });
   }
 
-  /** Demandes de contact reçues — file de traitement (RG09). */
-  async demandes(etablissementId: bigint, page = 1): Promise<Page<unknown>> {
-    const where = { etablissement_id: etablissementId };
+  /**
+   * Demandes de contact reçues — file de traitement (RG09).
+   *
+   * `etablissementId` NUL SIGNIFIE « TOUT LE SITE », comme `commercialId` dans
+   * le CRM. C'est le secrétariat du site qui le demande : depuis le 13 octobre
+   * 2026 il n'est plus rattaché à une école, et sa portée `contacts` lui ouvre
+   * toutes les demandes. L'établissement, lui, passe toujours le sien — la
+   * valeur vient de sa session, jamais d'un paramètre.
+   *
+   * LE NOM DE L'ÉCOLE VOYAGE AVEC LA LIGNE. Une file qui mélange les
+   * établissements est illisible sans lui, et le demander fiche par fiche
+   * ferait vingt requêtes pour une page.
+   */
+  async demandes(etablissementId: bigint | null, page = 1): Promise<Page<unknown>> {
+    const where = etablissementId === null ? {} : { etablissement_id: etablissementId };
 
     const [total, lignes] = await this.db.$transaction([
       this.db.demandeContact.count({ where }),
@@ -300,6 +312,7 @@ export class EspaceService {
           statut: true,
           recue_le: true,
           traitee_le: true,
+          etablissement: { select: { id: true, nom: true, slug: true } },
         },
       }),
     ]);
@@ -309,13 +322,22 @@ export class EspaceService {
 
   /** Transition nouvelle → en_cours → traitee (RG09), horodatée à l'arrivée en `traitee`. */
   async transitionDemande(
-    etablissementId: bigint,
+    etablissementId: bigint | null,
     demandeId: bigint,
     traiteePar: bigint,
     dto: TransitionDemandeDto,
   ): Promise<void> {
+    /**
+     * LE 404 EST LA RÈGLE DE LECTURE DU PROJET. Une demande d'une autre école
+     * n'existe pas pour ce compte ; un 403 confirmerait qu'elle existe. Pour
+     * le secrétariat du site, `etablissementId` est nul et la condition
+     * disparaît — il a le droit de les voir toutes.
+     */
     const demande = await this.db.demandeContact.findFirst({
-      where: { id: demandeId, etablissement_id: etablissementId },
+      where: {
+        id: demandeId,
+        ...(etablissementId === null ? {} : { etablissement_id: etablissementId }),
+      },
       select: { id: true },
     });
 

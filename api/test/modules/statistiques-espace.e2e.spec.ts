@@ -163,34 +163,23 @@ describe('Statistiques de l’espace établissement (intégration)', () => {
       expect(reponse.body.code).toBe(ERROR_CODES.NON_AUTHENTIFIE);
     });
 
+    /**
+     * LE SECRÉTARIAT A QUITTÉ CET ESPACE le 13 octobre 2026. Il y lisait les
+     * chiffres de l'école à laquelle il était rattaché ; le client a corrigé
+     * le modèle — il est le personnel du site, et travaille dans le
+     * back-office. Lui laisser une route bornée à un seul établissement
+     * rouvrirait par la bande la borne qu'on vient de retirer.
+     */
     it.each([
       ['un commercial', 'younes.c@ecoles360.com'],
       ['l’administration', 'direction@ecoles360.com'],
+      ['un secrétariat largement doté', 'sara.s@ecoles360.com'],
+      ['un secrétariat partiellement doté', 'yassine.b@ecoles360.com'],
     ])('refuse %s (RG25)', async (_libelle, email) => {
       const compte = await connecte(email);
       const reponse = await compte.get('/mon-espace/statistiques').expect(403);
 
       expect(reponse.body.code).toBe(ERROR_CODES.ACCES_REFUSE);
-    });
-
-    it('sert un secrétariat rattaché, sans portée requise — les chiffres de son établissement', async () => {
-      // Yassine n'a pas la portée `avis` : la route n'en exige aucune, comme
-      // le tableau de bord qui rend déjà ces chiffres au secrétariat.
-      const [etablissement, sara, yassine] = await Promise.all([
-        connecte('contact@almassira.ma'),
-        connecte('sara.s@ecoles360.com'),
-        connecte('yassine.b@ecoles360.com'),
-      ]);
-
-      const [siens, deSara, deYassine] = await Promise.all([
-        lire(etablissement),
-        lire(sara),
-        lire(yassine),
-      ]);
-
-      expect(deSara.total_vues).toBe(siens.total_vues);
-      expect(deYassine.total_vues).toBe(siens.total_vues);
-      expect(deSara.total_contacts).toBe(siens.total_contacts);
     });
 
     it('répond dans l’enveloppe du contrat', async () => {

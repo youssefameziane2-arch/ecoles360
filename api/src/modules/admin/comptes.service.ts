@@ -54,39 +54,6 @@ export class ComptesService {
 
     const role = await this.db.role.findUniqueOrThrow({ where: { code: dto.role } });
 
-    /**
-     * LE RATTACHEMENT N'EST ACCEPTÉ QUE POUR UN SECRÉTARIAT. Posé sur un
-     * commercial, il n'aurait aucun effet — aucune de ses routes ne le lit —
-     * mais laisserait croire, en relisant la base, qu'un commercial « est » à
-     * une école. Le silence serait pire que le refus.
-     */
-    if (dto.etablissement_id && dto.role !== RoleCode.secretariat) {
-      throw new AppException(
-        HttpStatus.UNPROCESSABLE_ENTITY,
-        ERROR_CODES.VALIDATION_ECHOUEE,
-        'Seul un compte de secrétariat se rattache à un établissement.',
-      );
-    }
-
-    let rattachement: bigint | null = null;
-
-    if (dto.etablissement_id) {
-      const etablissement = await this.db.etablissement.findUnique({
-        where: { id: BigInt(dto.etablissement_id) },
-        select: { id: true },
-      });
-
-      if (!etablissement) {
-        throw new AppException(
-          HttpStatus.UNPROCESSABLE_ENTITY,
-          ERROR_CODES.VALIDATION_ECHOUEE,
-          "Cet établissement n'existe pas.",
-        );
-      }
-
-      rattachement = etablissement.id;
-    }
-
     const motDePasse = this.motDePasseTireAuSort();
 
     const compte = await this.db.$transaction(async (tx) => {
@@ -98,7 +65,6 @@ export class ComptesService {
           passwordHash: await hash(motDePasse, { algorithm: Algorithm.Argon2id }),
           statut: UserStatut.actif,
           telephone: dto.telephone?.trim() || null,
-          etablissement_rattache_id: rattachement,
         },
         select: { id: true, email: true, name: true },
       });
@@ -109,12 +75,8 @@ export class ComptesService {
         action: 'compte.cree',
         cibleType: 'user',
         cibleId: cree.id,
-        // Le rôle et le rattachement, jamais le mot de passe.
-        details: {
-          email: cree.email,
-          role: dto.role,
-          etablissement_rattache: rattachement?.toString() ?? null,
-        },
+        // Le rôle, jamais le mot de passe.
+        details: { email: cree.email, role: dto.role },
       });
 
       return cree;
@@ -143,8 +105,7 @@ export class ComptesService {
    * CHAQUE CHAMP RÉSERVÉ À UN RÔLE EST REFUSÉ AILLEURS, pas ignoré. Le taux
    * de commission posé sur un secrétariat n'aurait aucun effet — rien ne le
    * lit — mais laisserait croire, en relisant la base, qu'un secrétariat
-   * touche des commissions. C'est le choix déjà fait pour le rattachement à
-   * la création : le silence serait pire que le refus.
+   * touche des commissions. Le silence serait pire que le refus.
    */
   async modifier(userId: bigint, dto: ModifierCompteDto, adminId: bigint) {
     const compte = await this.db.user.findUnique({
@@ -155,7 +116,6 @@ export class ComptesService {
         name: true,
         telephone: true,
         commission_pct: true,
-        etablissement_rattache_id: true,
         role: { select: { code: true } },
       },
     });
@@ -190,14 +150,6 @@ export class ComptesService {
       );
     }
 
-    if (dto.etablissement_id !== undefined && compte.role.code !== RoleCode.secretariat) {
-      throw new AppException(
-        HttpStatus.UNPROCESSABLE_ENTITY,
-        ERROR_CODES.VALIDATION_ECHOUEE,
-        'Seul un compte de secrétariat se rattache à un établissement.',
-      );
-    }
-
     const email = dto.email?.trim().toLowerCase();
 
     if (email && email !== compte.email) {
@@ -215,35 +167,11 @@ export class ComptesService {
       }
     }
 
-    let rattachement: bigint | null | undefined;
-
-    if (dto.etablissement_id !== undefined) {
-      if (dto.etablissement_id === null) {
-        rattachement = null;
-      } else {
-        const etablissement = await this.db.etablissement.findUnique({
-          where: { id: BigInt(dto.etablissement_id) },
-          select: { id: true },
-        });
-
-        if (!etablissement) {
-          throw new AppException(
-            HttpStatus.UNPROCESSABLE_ENTITY,
-            ERROR_CODES.VALIDATION_ECHOUEE,
-            "Cet établissement n'existe pas.",
-          );
-        }
-
-        rattachement = etablissement.id;
-      }
-    }
-
     const modifications = {
       ...(email !== undefined ? { email } : {}),
       ...(dto.nom !== undefined ? { name: dto.nom.trim() } : {}),
       ...(dto.telephone !== undefined ? { telephone: dto.telephone?.trim() || null } : {}),
       ...(dto.commission_pct !== undefined ? { commission_pct: dto.commission_pct } : {}),
-      ...(rattachement !== undefined ? { etablissement_rattache_id: rattachement } : {}),
     };
 
     if (Object.keys(modifications).length === 0) {
@@ -284,14 +212,6 @@ export class ComptesService {
                   commission_pct: {
                     avant: compte.commission_pct === null ? null : Number(compte.commission_pct),
                     apres: dto.commission_pct,
-                  },
-                }
-              : {}),
-            ...(rattachement !== undefined
-              ? {
-                  etablissement_rattache: {
-                    avant: compte.etablissement_rattache_id?.toString() ?? null,
-                    apres: rattachement?.toString() ?? null,
                   },
                 }
               : {}),
@@ -380,18 +300,21 @@ export class ComptesService {
   /**
    * Supprime un compte de personnel — l'icône corbeille des deux écrans.
    *
-   * ELLE NE SUPPRIME QUE CE QUI N'A RIEN FAIT, et c'est le schéma qui l'impose
-   * autant que la RG15. `Commission`, `Relance` et `PropositionFiche` portent
-   * `onDelete: Restrict` sur leur auteur : effacer le compte ferait échouer
-   * l'écriture en base — une erreur 500 sans explication — ou, si la
-   * contrainte venait à sauter, orphelinerait des commissions dues et des
-   * propositions validées.
+   * ELLE DISTINGUE CE QUI A UNE VALEUR DE CE QUI N'EN A PLUS, et cette
+   * distinction a été corrigée le 13 octobre 2026 : la corbeille refusait
+   * aussi sur une simple RELANCE, si bien qu'un commercial devenait
+   * indestructible dès son premier rappel programmé. Elle ne servait donc
+   * jamais.
    *
-   * ON REFUSE DONC EN 409, EN DISANT QUOI FAIRE À LA PLACE. Un commercial qui
-   * a travaillé se SUSPEND : son portefeuille et ses commissions restent
-   * attachés à quelqu'un, l'écran continue de les montrer, et plus personne ne
-   * se connecte avec ce compte (RG25). La corbeille ne sert qu'à retirer un
-   * compte créé par erreur.
+   * CE QUI RETIENT : commissions (de l'argent dû), propositions de fiche (qui
+   * a publié quoi — RG20), portées accordées (qui a délégué quel accès —
+   * RG15), fiches possédées. On refuse alors en 409 en disant quoi faire à la
+   * place : SUSPENDRE. L'historique reste rattaché à quelqu'un, l'écran
+   * continue de le montrer, et plus personne ne se connecte (RG25).
+   *
+   * CE QUI PART AVEC LE COMPTE : ses relances, qui sont des rappels dans son
+   * agenda et ne sont dues à personne d'autre. Ses prospects, eux, retournent
+   * au pot commun sans être effacés.
    */
   async supprimer(userId: bigint, adminId: bigint): Promise<void> {
     const compte = await this.db.user.findUnique({
@@ -404,6 +327,7 @@ export class ComptesService {
           select: {
             commissions: true,
             relances: true,
+            prospectsAffectes: true,
             propositionsDeposees: true,
             permissionsAccordees: true,
             etablissementsPossedes: true,
@@ -428,19 +352,30 @@ export class ComptesService {
       );
     }
 
-    const attaches = [
+    /**
+     * CE QUI RETIENT VRAIMENT LA SUPPRESSION : de l'argent et des décisions.
+     *
+     * Une COMMISSION est une somme due à quelqu'un, et une PROPOSITION DE
+     * FICHE validée dit qui a publié quoi (RG20). Les effacer avec le compte
+     * ferait disparaître une dette ou l'auteur d'une publication ; le schéma
+     * les protège d'ailleurs par `onDelete: Restrict`, et forcer passerait par
+     * une erreur de base que rien n'expliquerait à l'écran.
+     *
+     * UNE PORTÉE ACCORDÉE retient aussi : `Permission.accordee_par` est en
+     * `Restrict`, et c'est la trace de qui a délégué quel accès (RG15).
+     */
+    const retenues = [
       compte._count.commissions > 0 ? 'des commissions' : null,
-      compte._count.relances > 0 ? 'des relances' : null,
       compte._count.propositionsDeposees > 0 ? 'des propositions de fiche' : null,
-      compte._count.permissionsAccordees > 0 ? 'des portées accordées' : null,
+      compte._count.permissionsAccordees > 0 ? 'des portées qu’il a accordées' : null,
       compte._count.etablissementsPossedes > 0 ? 'des fiches dont il est propriétaire' : null,
     ].filter((element): element is string => element !== null);
 
-    if (attaches.length > 0) {
+    if (retenues.length > 0) {
       throw new AppException(
         HttpStatus.CONFLICT,
         ERROR_CODES.CONFLIT_METIER,
-        `Ce compte porte ${attaches.join(', ')} : il se suspend, il ne se supprime pas. ` +
+        `Ce compte porte ${retenues.join(', ')} : il se suspend, il ne se supprime pas. ` +
           'Son historique doit rester rattaché à quelqu’un.',
       );
     }
@@ -458,9 +393,38 @@ export class ComptesService {
         action: 'compte.supprime',
         cibleType: 'user',
         cibleId: compte.id,
-        details: { email: compte.email, role: compte.role.code },
+        details: {
+          email: compte.email,
+          role: compte.role.code,
+          relances_supprimees: compte._count.relances,
+          prospects_rendus: compte._count.prospectsAffectes,
+        },
       });
 
+      /**
+       * LES RELANCES PARTENT AVEC LEUR COMMERCIAL, et c'est le point qui
+       * débloque l'écran.
+       *
+       * Une relance est un RAPPEL DANS UN AGENDA — « rappeler M. X jeudi à
+       * 11 h ». Elle n'a de sens que pour la personne qui devait la faire ;
+       * une fois le compte parti, elle n'est due à personne et ne peut plus
+       * être faite. La garder aurait obligé à suspendre tout commercial ayant
+       * jamais programmé un appel, c'est-à-dire tous — ce qui rendait la
+       * corbeille inutilisable.
+       *
+       * LE SCHÉMA NE LES EFFACE PAS SEUL : `Relance.commercial` est en
+       * `Restrict`, et c'est bien ainsi — la suppression doit être un geste
+       * explicite, journalisé, pas une cascade silencieuse.
+       */
+      await tx.relance.deleteMany({ where: { commercial_id: compte.id } });
+
+      /**
+       * LES PROSPECTS RETOURNENT AU POT COMMUN. `Prospect.commercial_id` est
+       * en `SetNull` : ils survivent sans titulaire, exactement comme une
+       * inscription non encore prise, et l'administration peut les réattribuer
+       * (RG17). Les effacer ferait disparaître des dossiers en cours parce
+       * qu'un vendeur s'en va.
+       */
       await tx.user.delete({ where: { id: compte.id } });
     });
 

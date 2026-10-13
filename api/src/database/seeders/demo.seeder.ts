@@ -372,14 +372,10 @@ export class DemoSeeder {
     }
 
     // RG25 — un compte secrétariat est TOUJOURS rattaché à un établissement.
-    // Le rattachement se pose ici et non dans `comptes()` : la fiche n'existe
-    // pas encore à ce moment-là. Sans lui, les routes `/mon-espace` refusent
-    // le secrétariat faute d'établissement en session, et l'écran « Vos
-    // fiches » du livrable 13 n'aurait rien à montrer.
-    await this.db.user.updateMany({
-      where: { email: { in: ['sara.s@ecoles360.com', 'yassine.b@ecoles360.com'] } },
-      data: { etablissement_rattache_id: almassira.id },
-    });
+    // AUCUN RATTACHEMENT À SEMER DEPUIS LE 13 OCTOBRE 2026 : le secrétariat
+    // est le personnel du site, et ses portées valent pour toutes les fiches.
+    // Sara et Yassine travaillent donc dans le back-office, pas dans l'espace
+    // d'Al Massira.
 
     await this.caracteristiquesDeLaFiche(almassira.id, [
       [NiveauFiliereCat.niveau, 'Collège'],
