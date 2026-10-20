@@ -1,0 +1,150 @@
+%==============================================================================
+%  Rapport de Projet de Fin d'Année — écoles360
+%
+%  Compilation : pdflatex rapport.tex  (deux fois, pour la table des matières)
+%  Aucune dépendance exotique : tous les paquets utilisés sont ceux d'une
+%  distribution TeX Live ou MiKTeX standard, et d'Overleaf par défaut.
+%
+%  Le document est volontairement en NOIR ET BLANC : aucune couleur n'est
+%  définie, les figures sont tracées en nuances de gris et les captures ont été
+%  prises en niveaux de gris.
+%==============================================================================
+
+\documentclass[11pt,a4paper,oneside]{report}
+
+%------------------------------------------------------------------ Langue ----
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+%------------------------------------------------------------------- Mise en page
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.4cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{emptypage}
+
+%------------------------------------------------------------------- Contenu ---
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+
+%------------------------------------------------------------------- Figures ---
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,shapes.multipart,arrows.meta,calc,fit,backgrounds,chains}
+
+%------------------------------------------------------------------- Liens -----
+\usepackage[hidelinks]{hyperref}
+
+%==============================================================================
+%  Réglages d'aspect — tout en gris, aucune couleur
+%==============================================================================
+
+\usepackage{xcolor}
+\definecolor{gristrait}{gray}{0.45}
+\definecolor{grisfond}{gray}{0.92}
+\definecolor{grisfonce}{gray}{0.25}
+
+\captionsetup{font=small,labelfont=bf,labelsep=endash,justification=centering}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[R]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\titleformat{\chapter}[display]
+  {\normalfont\LARGE\bfseries}
+  {\normalsize\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{26pt}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+%==============================================================================
+%  Commandes du document
+%==============================================================================
+
+% Identité — les seuls champs à renseigner avant remise.
+\newcommand{\NomEtudiant}{AMEZIANE Youssef}
+\newcommand{\NiveauEtude}{3\textsuperscript{e} année}
+\newcommand{\Filiere}{Génie des Systèmes Communicants et Sécurité Informatique (GSCSI)}
+\newcommand{\Entreprise}{J2HB — Fès}
+\newcommand{\EncadrantEcole}{[Nom de l'encadrant ENSAF]}
+\newcommand{\EncadrantEntreprise}{El Amrani Jalal}
+\newcommand{\MembreJury}{[Nom du membre du jury]}
+\newcommand{\DateDebut}{[JJ/MM/AAAA]}
+\newcommand{\DateFin}{[JJ/MM/AAAA]}
+\newcommand{\AnneeUniversitaire}{2026--2027}
+
+% Insertion d'une capture. Si le fichier manque, un cadre légendé le signale et
+% la compilation se poursuit : le rapport reste lisible pendant sa rédaction.
+\newcommand{\capture}[3][0.92]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#2.png}
+      {\fbox{\includegraphics[width=#1\linewidth]{figures/#2}}}
+      {\fbox{\parbox[c][4.2cm][c]{#1\linewidth}{\centering\small\itshape
+        Capture absente : \texttt{figures/#2.png}}}}
+    \caption{#3}
+    \label{fig:#2}
+  \end{figure}%
+}
+
+% Styles TikZ partagés par toutes les figures.
+\tikzset{
+  bloc/.style        = {draw=black, fill=white, rounded corners=2pt,
+                        align=center, inner sep=5pt, font=\small},
+  blocgris/.style    = {bloc, fill=grisfond},
+  acteur/.style      = {align=center, font=\small},
+  cas/.style         = {draw=black, ellipse, align=center, font=\scriptsize,
+                        inner sep=2.5pt, minimum height=0.85cm},
+  classe/.style      = {draw=black, rectangle split, rectangle split parts=2,
+                        align=left, font=\scriptsize, inner sep=3.5pt,
+                        rectangle split part fill={grisfond,white}},
+  etat/.style        = {draw=black, rounded corners=7pt, align=center,
+                        font=\scriptsize, inner sep=4pt, minimum height=0.8cm},
+  action/.style      = {draw=black, rounded corners=3pt, align=center,
+                        font=\scriptsize, inner sep=4pt},
+  decision/.style    = {draw=black, diamond, aspect=2, align=center,
+                        font=\scriptsize, inner sep=1pt},
+  fleche/.style      = {-{Stealth[length=2.4mm]}, draw=black},
+  flechep/.style     = {-{Stealth[length=2.4mm]}, draw=gristrait, dashed},
+  lien/.style        = {draw=black},
+  legende/.style     = {font=\scriptsize, fill=white, inner sep=1.5pt},
+}
+
+%==============================================================================
+
+\begin{document}
+
+\input{chapitres/00-couverture}
+\input{chapitres/01-liminaires}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapitres/02-introduction}
+\input{chapitres/03-organisme}
+\input{chapitres/04-besoins}
+\input{chapitres/05-conception}
+\input{chapitres/06-realisation}
+\input{chapitres/07-validation}
+\input{chapitres/08-conclusion}
+
+\end{document}

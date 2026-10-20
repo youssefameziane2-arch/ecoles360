@@ -1,0 +1,331 @@
+%==============================================================================
+%  Chapitre 5 — Validation, résultats et bilan
+%==============================================================================
+
+\chapter{Validation, résultats et bilan}
+\label{chap:validation}
+
+\section{Stratégie de validation}
+
+Les règles de gestion décrites au chapitre~\ref{chap:besoins} ne valent que si
+elles tiennent à l'exécution. Une relecture de code ne le démontre pas : elle
+dit ce que l'auteur a voulu écrire, pas ce que le programme fait. La validation
+repose donc sur une campagne de tests automatisés, complétée par des
+vérifications manuelles pour ce qu'aucun test ne peut juger.
+
+Trois décisions ont structuré cette campagne.
+
+\paragraph{Des tests d'intégration plutôt que des tests unitaires isolés.}
+Les règles éprouvées ici sont transversales : un refus de publication fait
+intervenir une route, un contrôle d'accès, une transaction et plusieurs tables.
+Vérifier chaque fragment séparément, avec des substituts, aurait prouvé que
+chaque pièce fonctionne sans rien dire de leur assemblage. Les tests montent
+donc l'application entière et l'interrogent par des requêtes HTTP réelles.
+
+\paragraph{Des services réels, et non des substituts en mémoire.} La base de
+données et le serveur de sessions utilisés par les tests sont ceux du produit,
+dans les mêmes versions. Un moteur embarqué plus léger aurait rendu la campagne
+plus rapide, mais n'aurait pas reproduit les comportements qui comptent
+précisément ici : l'isolation transactionnelle, les contraintes d'intégrité et
+les verrous de ligne. Trois invariants dépendent directement de ces verrous — le
+comptage des vues, la numérotation des factures et l'unicité de la proposition
+en attente — et aucun n'aurait été testable autrement.
+
+\paragraph{Des invariants plutôt que des valeurs figées.} La base n'étant pas
+remise à zéro entre deux exécutions, un test qui attendrait un décompte exact
+passerait une fois puis échouerait. Les assertions portent donc sur des
+variations et des propriétés — « ce compteur a augmenté d'une unité », « cette
+fiche n'apparaît pas dans la liste » — et chaque test fabrique lui-même les
+données dont il dépend.
+
+\section{Plan de tests fonctionnels}
+
+Le tableau~\ref{tab:scenarios} présente les scénarios les plus représentatifs
+parmi ceux que couvre la campagne. Il ne s'agit pas d'une liste exhaustive : les
+vingt-quatre suites existantes comptent plusieurs centaines d'assertions.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.9cm}p{4.2cm}X@{}}
+\toprule
+\textbf{ID} & \textbf{Scénario} & \textbf{Comportement attendu} \\
+\midrule
+T01 & Recherche filtrée
+    & Seules les fiches validées remontent ; les sponsorisées précèdent sans
+      évincer (RG03, RG19). \\
+T02 & Fiche non publiée
+    & La ressource répond \emph{introuvable}, jamais \emph{interdit} (RG03). \\
+T03 & Demande de contact
+    & Le dépôt est refusé sans consentement explicite (RG09). \\
+T04 & Modération d'un avis
+    & L'avis naît en attente ; la note moyenne est recalculée à la décision
+      (RG06, RG08). \\
+T05 & Proposition de fiche
+    & L'établissement ne peut pas écrire directement ; une seule proposition
+      reste en attente à la fois (RG20). \\
+T06 & Publication sous condition
+    & La validation est refusée tant que l'abonnement n'est pas encaissé
+      (RG14). \\
+T07 & Plafond de vues
+    & Le compteur s'arrête au plafond et ne le dépasse jamais, y compris sous
+      accès simultanés (RG12). \\
+T08 & Numérotation des factures
+    & Deux émissions successives produisent deux numéros distincts et
+      consécutifs (RG14). \\
+T09 & Permission déléguée
+    & Une permission accordée ouvre l'écran correspondant ; révoquée, elle le
+      referme immédiatement (RG05). \\
+T10 & Périmètre du secrétariat
+    & Les écrans d'administration de la plateforme restent refusés, quelles
+      que soient les permissions accordées (RG25). \\
+T11 & Suspension de compte
+    & La session en cours est détruite sans attendre son expiration (RG25). \\
+T12 & Attribut de plateforme
+    & Une charge utile contenant un attribut réservé est rejetée (RG27). \\
+T13 & Journal d'audit
+    & Aucune route de modification ni de suppression n'existe (RG26). \\
+\bottomrule
+\end{tabularx}
+\caption{Scénarios de validation représentatifs}
+\label{tab:scenarios}
+\end{table}
+
+\section{Résultats des vérifications}
+
+Le tableau~\ref{tab:resultats} présente l'état des vérifications à la date de
+rédaction. Les chiffres proviennent de la dernière exécution complète sur la
+version présentée.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}p{5.0cm}X@{}}
+\toprule
+\textbf{Vérification} & \textbf{Résultat} \\
+\midrule
+Vérification des types
+  & Aucune erreur, sur l'API comme sur l'interface. \\
+Analyse statique
+  & Aucune alerte, seuil fixé à zéro avertissement toléré. \\
+Tests d'intégration
+  & \textbf{451 tests répartis en 24 suites, tous passants}, exécutés contre une
+    base de données et un serveur de sessions réels. \\
+Tests de concurrence
+  & Les trois invariants protégés par verrou sont éprouvés avec des clients
+    distincts, sans annulation de transaction qui masquerait le comportement. \\
+Contrôle manuel
+  & Parcours joués au navigateur avec un compte de chaque rôle, sur les écrans
+    que les tests ne peuvent pas juger : lisibilité, enchaînements, rendu
+    mobile. \\
+\bottomrule
+\end{tabularx}
+\caption{Synthèse des vérifications sur la version présentée}
+\label{tab:resultats}
+\end{table}
+
+Le tableau~\ref{tab:volumes} donne quelques ordres de grandeur du travail
+produit. Ces nombres ne mesurent pas une qualité ; ils situent l'ampleur du
+périmètre couvert.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Élément} & \textbf{Volume} \\
+\midrule
+Entités du modèle de données & 33 \\
+Routes exposées par l'API & 135 \\
+Modules fonctionnels & 18 \\
+Écrans de l'interface & 45 \\
+Suites de tests & 24 \\
+Tests automatisés & 451 \\
+\bottomrule
+\end{tabular}
+\caption{Ordres de grandeur du périmètre réalisé}
+\label{tab:volumes}
+\end{table}
+
+\section{Intégration continue}
+
+La campagne de tests ne vaut que si elle est rejouée. Une chaîne d'intégration
+continue se déclenche donc à chaque proposition de modification : elle démarre
+une base de données et un serveur de sessions neufs, prépare le jeu de données,
+puis exécute l'intégralité des suites ainsi que les vérifications de types et
+d'analyse statique.
+
+Ce dispositif a eu un effet concret sur la méthode de travail. Il rend la
+réponse à la question « est-ce que cela fonctionne encore ? » automatique et
+reproductible, là où elle reposait auparavant sur la mémoire de ce qui avait été
+testé. Il a notamment révélé des défauts qui ne se manifestaient pas sur le
+poste de développement, parce que celui-ci conserve des données d'une exécution
+à l'autre alors que la chaîne repart d'une base vide.
+
+\section{État d'avancement et décisions attendues}
+
+\subsection{Où en est le projet}
+
+Les quarante-cinq écrans prévus par les maquettes se répartissent comme indiqué
+dans le tableau~\ref{tab:avancement}. Un écran est compté \emph{complet}
+lorsqu'il rend tous les blocs de sa maquette et que les actions qu'il propose
+aboutissent ; \emph{partiel} lorsqu'il manque un bloc ou qu'une action attend
+une décision ; \emph{restant} lorsqu'il n'est pas construit.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Périmètre} & \textbf{Complets} & \textbf{Partiels} & \textbf{Restants} \\
+\midrule
+Site public (13)        & 10 & 3 & 0 \\
+Administration (15)     & 13 & 2 & 0 \\
+Espace établissement (7)&  6 & 1 & 0 \\
+Secrétariat (5)         &  5 & 0 & 0 \\
+Espace commercial (5)   &  3 & 1 & 1 \\
+\midrule
+\textbf{Total (45)}     & \textbf{37} & \textbf{7} & \textbf{1} \\
+\bottomrule
+\end{tabular}
+\caption{Avancement des écrans au moment de la rédaction}
+\label{tab:avancement}
+\end{table}
+
+Fonctionnellement, la chaîne complète est opérationnelle : une école peut être
+référencée, qualifiée commercialement, facturée, publiée, trouvée par une
+famille, contactée, évaluée, et tenir sa fiche à jour sous contrôle éditorial.
+Les sept écrans partiels ne le sont pas par manque de travail mais, pour la
+plupart, parce qu'ils attendent une information que seul le client détient.
+
+\subsection{Ce qui reste en attente}
+
+Le tableau~\ref{tab:attente} recense les points ouverts. Ils ont en commun de ne
+pas relever d'un choix technique : décider à la place du client produirait une
+règle qui compile, passe les tests, et ne se découvre qu'à la recette.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.3cm}X@{}}
+\toprule
+\textbf{Point ouvert} & \textbf{Nature de la décision attendue} \\
+\midrule
+Place du paiement à la vue
+  & La RG14 subordonne la publication à un abonnement encaissé ; or un contrat
+    au paiement à la vue n'a rien à encaisser avant publication, puisqu'une
+    page invisible ne génère aucune vue. Soit cette formule s'ajoute à un
+    abonnement, soit elle en tient lieu pour la publication. \\
+\addlinespace[3pt]
+Montants des planchers
+  & Le principe d'un prix plancher est arrêté ; les deux montants ne le sont
+    pas. Ils restent donc à zéro, c'est-à-dire sans borne appliquée. \\
+\addlinespace[3pt]
+Définition d'une « visite »
+  & Session, visiteur unique ou page vue : l'écart est d'un facteur important,
+    et l'indicateur reste absent plutôt que faux. \\
+\addlinespace[3pt]
+Définition du « taux de contact »
+  & Numérateur et dénominateur non définis ; aucun rapport des chiffres de la
+    maquette ne reproduit la valeur qui y figure. \\
+\addlinespace[3pt]
+Envoi de courriel
+  & Le circuit est construit et éteint, faute d'un compte d'envoi. Les
+    notifications restent visibles dans l'application. \\
+\addlinespace[3pt]
+Mentions légales
+  & Raison sociale et identifiants de l'entreprise nécessaires aux pages
+    légales et aux reçus de facturation. \\
+\addlinespace[3pt]
+Statistiques commerciales
+  & L'écran attend la définition des indicateurs attendus par la direction. \\
+\addlinespace[3pt]
+Transfert de dossier
+  & Le passage d'un prospect d'un commercial à un autre n'est défini ni dans
+    les livrables ni dans les maquettes, alors qu'il déplacerait une
+    commission. \\
+\addlinespace[3pt]
+Import du catalogue
+  & L'alimentation initiale depuis un fichier de données publiques attend ce
+    fichier. \\
+\bottomrule
+\end{tabularx}
+\caption{Décisions attendues du client}
+\label{tab:attente}
+\end{table}
+
+\section{Difficultés rencontrées}
+
+\paragraph{Des maquettes qui se contredisent.} Les maquettes livrées
+constituaient la référence des écrans, et c'est à ce titre qu'elles ont été
+lues plutôt qu'approximées de mémoire. Elles se sont toutefois révélées
+contradictoires à plusieurs reprises, et la plus instructive de ces
+contradictions portait sur une règle : l'écran des commerciaux annonçait une
+commission « créditée automatiquement à l'encaissement, sans validation
+supplémentaire », quand le document fonctionnel énonçait l'inverse — calculée à
+la facturation, réglée seulement après validation. La règle issue du livrable a
+prévalu, et l'écran a été rédigé pour dire ce que le programme fait réellement.
+La leçon retenue tient en une phrase : une maquette décrit une apparence, pas un
+contrat.
+
+\paragraph{Un renversement de modèle en cours de route.} La redéfinition du
+secrétariat, décrite au chapitre~\ref{chap:realisation}, est intervenue alors
+que l'ancien modèle était construit et testé. Elle a imposé de défaire un
+rattachement présent dans le schéma, dans les contrôles d'accès, dans les écrans
+et dans une douzaine de tests. L'existence de la campagne automatisée a changé
+la nature de l'exercice : les tests qui ont échoué après la modification ont
+désigné exactement les endroits à reprendre, au lieu qu'il faille les chercher.
+
+\paragraph{Un environnement de développement trompeur.} Une partie des échecs
+intermittents observés pendant plusieurs jours provenait non pas du code mais du
+relais réseau entre le poste de développement et les services conteneurisés, qui
+perdait occasionnellement une connexion au cours d'une exécution longue. Le
+symptôme ressemblait à un défaut applicatif, et c'est la lecture des compteurs
+du serveur de base de données — aucun redémarrage, aucune saturation — qui a
+permis de l'écarter. Déplacer l'exécution des tests à l'intérieur du réseau des
+conteneurs a supprimé le phénomène. L'enseignement dépasse l'anecdote : avant de
+soupçonner son propre code, il faut mesurer.
+
+\paragraph{La tentation de décider à la place du client.} Plusieurs règles
+manquaient, et il aurait été plus rapide d'en inventer une. Le registre des
+décisions a servi de discipline : chaque point manquant y est consigné comme
+ouvert, avec les options possibles et leurs conséquences, plutôt que résolu
+silencieusement dans le code.
+
+\section{Bilan personnel et perspectives}
+
+Ce projet m'a conduit à réaliser seul une application complète destinée à
+l'exploitation, et non un prototype. L'apport principal ne tient pas à la
+découverte de telle ou telle technologie, mais à trois habitudes que l'échelle
+du projet a rendues nécessaires.
+
+La première est de placer les règles à un seul endroit et de les faire vérifier
+par le serveur. La seconde est de considérer qu'une règle non testée n'est pas
+une règle : elle se dégrade silencieusement à la première modification
+ultérieure. La troisième, moins technique, est de distinguer ce que l'on sait
+de ce que l'on suppose — et d'inscrire la seconde catégorie dans un document
+plutôt que dans du code.
+
+Sur le plan de la filière, le projet a donné un terrain d'application concret
+aux notions d'identité, de session, d'autorisation et de protection des données
+personnelles. La différence entre authentification et autorisation, par exemple,
+reste abstraite tant qu'on ne l'a pas vue produire deux refus de natures
+différentes sur la même route.
+
+Les perspectives s'organisent en trois temps. À court terme, la clôture des
+décisions attendues permettrait d'achever les sept écrans partiels. À moyen
+terme, une campagne de mesure de performance sur un catalogue réaliste, ainsi
+qu'une revue de sécurité par un tiers, donneraient au produit les garanties
+qu'une relecture interne ne peut pas fournir. À plus long terme, un rendu côté
+serveur des pages publiques améliorerait le référencement naturel, enjeu direct
+pour un annuaire dont l'audience conditionne la valeur commerciale ; la
+séparation entre l'interface et l'API rend cette évolution possible sans
+toucher au domaine.
+
+\section{Conclusion}
+
+La validation repose sur une campagne de tests d'intégration exécutée contre des
+services réels et rejouée automatiquement, complétée par des contrôles manuels.
+Le produit est fonctionnellement complet sur sa chaîne principale ; ce qui reste
+ouvert relève pour l'essentiel de décisions du client, consignées et non
+devinées.

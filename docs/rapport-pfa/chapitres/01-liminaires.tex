@@ -1,0 +1,159 @@
+%==============================================================================
+%  Remerciements, résumés, tables
+%==============================================================================
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+%------------------------------------------------------------ Remerciements ---
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+\markboth{Remerciements}{Remerciements}
+
+Je tiens d'abord à remercier l'équipe de J2HB pour la confiance qu'elle m'a
+accordée en me confiant la réalisation complète d'une plateforme destinée à
+être exploitée, et non d'un exercice d'école. Les réunions de suivi et les
+démonstrations régulières ont donné à ce travail un cadre exigeant dont j'ai
+beaucoup appris.
+
+Mes remerciements vont ensuite à \EncadrantEntreprise, mon encadrant en
+entreprise, dont les arbitrages successifs sur les règles métier ont façonné le
+produit autant que le code, ainsi qu'à \EncadrantEcole, mon encadrant
+pédagogique, pour son accompagnement tout au long de ce projet.
+
+Je remercie également le corps enseignant de l'École Nationale des Sciences
+Appliquées de Fès, et particulièrement celui de la filière Génie des Systèmes
+Communicants et Sécurité Informatique, pour une formation dont j'ai mesuré
+l'utilité à chaque décision d'architecture prise pendant ce stage.
+
+J'exprime enfin ma gratitude aux membres du jury, qui ont accepté de consacrer
+de leur temps à l'évaluation de ce travail.
+
+%------------------------------------------------------------------ Résumé ----
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\markboth{Résumé}{Résumé}
+
+Ce projet de fin d'année, mené durant un stage chez J2HB à Fès, porte sur la
+conception et le développement d'\textit{ecoles360.com}, un annuaire en ligne
+des établissements scolaires privés au Maroc. L'entreprise exploitait déjà un
+annuaire des auto-écoles ; le projet reprend ce modèle économique — consultation
+libre pour le public, visibilité payante pour les professionnels référencés — et
+l'applique au secteur de l'enseignement privé.
+
+Le site public permet aux parents de rechercher un établissement par ville, par
+type et par critères pédagogiques, de consulter une fiche détaillée, de déposer
+un avis et de prendre contact par téléphone ou par WhatsApp. Trois espaces
+connectés complètent ce parcours : un espace pour les établissements, un
+back-office d'administration et un espace commercial, auxquels s'ajoute un
+secrétariat doté de permissions déléguées révocables.
+
+La solution est construite autour d'une interface \textit{React} et d'une API
+\textit{NestJS} séparées, avec \textit{Prisma} pour l'accès à une base
+\textit{MySQL} et \textit{Redis} pour les sessions. Vingt-sept règles de gestion
+issues des livrables fonctionnels structurent le domaine ; elles sont appliquées
+côté serveur et couvertes par une campagne de tests d'intégration exécutée
+contre de véritables services, puis rejouée à chaque proposition de
+modification par une chaîne d'intégration continue.
+
+Le rapport présente le contexte du stage, l'analyse des besoins, la conception
+appuyée sur une modélisation UML et relationnelle, la réalisation des différents
+espaces, puis la démarche de validation, l'état d'avancement et les décisions
+encore attendues.
+
+\vspace{0.6cm}
+\noindent\textbf{Mots-clés :} annuaire en ligne, enseignement privé, plateforme
+web, API REST, UML, contrôle d'accès par rôles et permissions, tests
+d'intégration, intégration continue.
+
+%----------------------------------------------------------------- Abstract ---
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{Abstract}
+
+This final-year project was carried out during an internship at J2HB in Fez. It
+covers the design and development of \textit{ecoles360.com}, an online directory
+of private schools in Morocco. The company already operated a driving-school
+directory; the project applies the same business model — free access for the
+public, paid visibility for listed professionals — to the private education
+sector.
+
+The public website lets parents search for a school by city, type and
+educational criteria, browse a detailed profile, post a review and reach the
+school by phone or WhatsApp. Four signed-in areas complete the product: one for
+schools, a back-office for administration, a sales workspace, and a site
+secretariat whose delegated permissions can be revoked at any time.
+
+The solution is built on a \textit{React} front end and a separate
+\textit{NestJS} API, with \textit{Prisma} accessing a \textit{MySQL} database
+and \textit{Redis} holding sessions. Twenty-seven business rules taken from the
+functional specifications shape the domain; they are enforced server-side and
+covered by an integration test suite running against real services, replayed on
+every proposed change by a continuous integration pipeline.
+
+The report presents the internship context, requirements analysis, UML and
+relational design, the implementation of each workspace, then the validation
+approach, current progress and the decisions still awaited.
+
+\vspace{0.6cm}
+\noindent\textbf{Keywords:} online directory, private education, web platform,
+REST API, UML, role and permission based access control, integration testing,
+continuous integration.
+
+%------------------------------------------------------------------- Tables ---
+\cleardoublepage
+\tableofcontents
+\markboth{Table des matières}{Table des matières}
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Table des figures}
+\listoffigures
+\markboth{Table des figures}{Table des figures}
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\listoftables
+\markboth{Liste des tableaux}{Liste des tableaux}
+
+%------------------------------------------------------------ Abréviations ----
+\cleardoublepage
+\chapter*{Liste des abréviations}
+\addcontentsline{toc}{chapter}{Liste des abréviations}
+\markboth{Liste des abréviations}{Liste des abréviations}
+
+\begin{longtable}{@{}p{2.6cm}p{11.5cm}@{}}
+\toprule
+\textbf{Sigle} & \textbf{Signification} \\
+\midrule
+\endhead
+API    & \textit{Application Programming Interface} : interface de programmation applicative \\
+CI     & \textit{Continuous Integration} : intégration continue \\
+CRM    & \textit{Customer Relationship Management} : gestion de la relation client \\
+CRUD   & \textit{Create, Read, Update, Delete} : créer, lire, modifier, supprimer \\
+CSRF   & \textit{Cross-Site Request Forgery} : falsification de requête inter-sites \\
+CSS    & \textit{Cascading Style Sheets} : feuilles de style en cascade \\
+DTO    & \textit{Data Transfer Object} : objet de transfert de données \\
+ENSAF  & École Nationale des Sciences Appliquées de Fès \\
+GSCSI  & Génie des Systèmes Communicants et Sécurité Informatique \\
+HT     & Hors taxes \\
+HTTP   & \textit{HyperText Transfer Protocol} \\
+HTTPS  & HTTP transporté sur une connexion chiffrée par TLS \\
+JSON   & \textit{JavaScript Object Notation} \\
+MAD    & Dirham marocain (code ISO~4217) \\
+ORM    & \textit{Object-Relational Mapping} : correspondance objet-relationnel \\
+PFA    & Projet de Fin d'Année \\
+RBAC   & \textit{Role-Based Access Control} : contrôle d'accès fondé sur les rôles \\
+RG     & Règle de gestion \\
+SEO    & \textit{Search Engine Optimization} : référencement naturel \\
+SGBD   & Système de gestion de base de données \\
+SMTP   & \textit{Simple Mail Transfer Protocol} \\
+SQL    & \textit{Structured Query Language} \\
+TLS    & \textit{Transport Layer Security} \\
+TTC    & Toutes taxes comprises \\
+TVA    & Taxe sur la valeur ajoutée \\
+UML    & \textit{Unified Modeling Language} \\
+USMBA  & Université Sidi Mohamed Ben Abdellah \\
+\bottomrule
+\end{longtable}
+
+\cleardoublepage

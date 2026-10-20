@@ -1,0 +1,145 @@
+%==============================================================================
+%  Chapitre 1 — Présentation de l'organisme d'accueil
+%==============================================================================
+
+\chapter{Présentation de l'organisme d'accueil}
+
+\section{Introduction}
+
+Ce chapitre décrit l'environnement dans lequel le projet a été mené. Il présente
+l'entreprise qui m'a accueilli, l'activité dont ce projet prolonge l'expérience,
+le cadre pédagogique de ce stage et, enfin, le périmètre exact de ma
+contribution.
+
+\section{Présentation de J2HB}
+
+Le stage s'est déroulé chez J2HB, entreprise établie à Fès dont l'activité
+relève du marketing digital. Son métier consiste à concevoir et exploiter des
+supports en ligne qui donnent de la visibilité aux professionnels d'un secteur
+donné et les mettent en relation avec leur clientèle. L'entreprise ne vend donc
+pas un logiciel à ses clients : elle exploite une audience et en valorise
+l'accès auprès des professionnels qu'elle référence.
+
+Son activité historique se situe dans le domaine de l'auto-école, avec des
+outils de préparation au permis de conduire et des programmes de gestion
+destinés aux établissements du secteur~\cite{j2hb}. Cette connaissance du
+terrain explique la forme prise par ses supports : des annuaires sectoriels
+plutôt que des sites vitrines isolés.
+
+\subsection{L'annuaire des auto-écoles : le modèle de départ}
+
+Avant ce projet, J2HB éditait déjà un annuaire en ligne des auto-écoles. Le
+principe d'un tel annuaire est double. Pour le public, il rassemble en un seul
+endroit des établissements qu'il faudrait autrement chercher un par un, et
+permet de les comparer puis de les contacter. Pour l'entreprise, il constitue un
+actif marketing : l'audience ainsi captée se monnaie auprès des professionnels
+référencés, sous forme de mise en avant ou d'abonnement.
+
+Ce modèle a servi de point de départ à \textit{ecoles360.com}. Il ne s'agissait
+pas de dupliquer un site, mais de transposer un mécanisme éprouvé vers un
+secteur dont les objets métier diffèrent sensiblement. Le
+tableau~\ref{tab:transposition} met en regard les deux domaines.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}XX@{}}
+\toprule
+\textbf{Notion} & \textbf{Annuaire des auto-écoles} & \textbf{ecoles360.com} \\
+\midrule
+Entité référencée
+  & Auto-école
+  & Établissement scolaire privé \\
+\addlinespace[2pt]
+Offre présentée
+  & Forfaits de formation au permis
+  & Cycles, filières, langues, activités et budget annuel \\
+\addlinespace[2pt]
+Recherche du public
+  & Par ville
+  & Par ville, par type d'établissement et par critères pédagogiques \\
+\addlinespace[2pt]
+Prise de contact
+  & Appel de l'établissement
+  & Appel, messagerie instantanée ou formulaire de demande \\
+\addlinespace[2pt]
+Avis du public
+  & Non structuré
+  & Avis modérés, note moyenne recalculée, réponse de l'établissement \\
+\addlinespace[2pt]
+Valeur pour le professionnel
+  & Visibilité auprès des candidats au permis
+  & Visibilité auprès des familles en recherche d'école \\
+\addlinespace[2pt]
+Source de revenus
+  & Visibilité des professionnels référencés
+  & Abonnement mensuel ou annuel, paiement à la vue, mise en avant sponsorisée \\
+\bottomrule
+\end{tabularx}
+\caption{Transposition du modèle de l'annuaire d'auto-écoles à l'enseignement privé}
+\label{tab:transposition}
+\end{table}
+
+La différence la plus lourde de conséquences ne se lit pas dans ce tableau : une
+auto-école se décrit par un petit nombre d'attributs homogènes, tandis qu'un
+établissement scolaire peut couvrir plusieurs cycles, ouvrir des filières
+différentes selon les niveaux et appartenir à un groupe scolaire. Le modèle de
+données s'en trouve nettement plus riche, et le chapitre~\ref{chap:conception}
+y revient.
+
+\subsection{Organisation et encadrement}
+
+L'encadrement en entreprise a été assuré par \EncadrantEntreprise, qui a tenu
+le rôle de porteur fonctionnel : définition du périmètre, arbitrage des règles
+de gestion et validation des écrans livrés. L'encadrement pédagogique est assuré
+par \EncadrantEcole.
+
+Le suivi s'est organisé autour de démonstrations régulières du produit en cours
+de construction. Ce mode de travail a eu une conséquence directe sur la méthode :
+plusieurs règles métier n'ont pas été fixées au début du projet mais tranchées
+en cours de route, à la vue d'un écran. Le chapitre~\ref{chap:validation}
+revient sur la façon dont ces arbitrages ont été tracés, et sur ceux qui restent
+attendus.
+
+\section{Cadre pédagogique}
+
+Ce travail s'inscrit dans le projet de fin d'année de la filière Génie des
+Systèmes Communicants et Sécurité Informatique de l'École Nationale des Sciences
+Appliquées de Fès, composante de l'Université Sidi Mohamed Ben
+Abdellah~\cite{ensaf}.
+
+Le sujet se prête particulièrement à cette filière. Une plateforme servant un
+public anonyme et quatre catégories d'utilisateurs connectés oblige à traiter
+concrètement l'authentification, la gestion de session, le contrôle d'accès et
+la protection des données personnelles — notions abordées en cours, mais dont la
+mise en œuvre sur un produit destiné à l'exploitation soulève des questions que
+l'exercice académique ne pose pas. La présence de données personnelles de
+familles, soumises à la loi marocaine 09-08 relative à la protection des
+personnes physiques à l'égard du traitement des données à caractère
+personnel~\cite{loi0908}, a notamment imposé des choix explicites de
+conservation et de purge.
+
+\section{Mission et contribution personnelle}
+
+Ma mission a porté sur la réalisation complète de la plateforme. Elle comprend
+l'interface publique et les quatre espaces connectés, l'API qui les alimente, le
+modèle de données, les mécanismes d'authentification et d'autorisation, la
+campagne de tests et la chaîne d'intégration continue qui l'exécute.
+
+Les maquettes de l'ensemble des écrans ont été fournies par l'entreprise, de
+même que les documents fonctionnels définissant les règles de gestion. Mon
+travail a consisté à les traduire en une application, ce qui a supposé d'en
+relever les contradictions et de les faire trancher plutôt que de choisir à la
+place du client : ce point est développé au chapitre~\ref{chap:validation}.
+
+Pour que cette contribution soit lisible, le rapport la présente par couches —
+les interfaces, les traitements métier, le modèle de données et les mécanismes
+de protection — plutôt que comme une succession d'écrans. Une capture montre ce
+qu'un utilisateur voit ; elle ne dit rien de la règle qui s'applique derrière.
+
+\section{Conclusion}
+
+J2HB apportait à ce projet un modèle économique éprouvé et une connaissance des
+annuaires sectoriels ; le secteur de l'enseignement privé y ajoutait une
+richesse fonctionnelle propre. Le chapitre suivant traduit ce cadre en acteurs,
+en besoins et en règles de gestion opposables.

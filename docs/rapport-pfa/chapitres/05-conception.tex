@@ -1,0 +1,692 @@
+%==============================================================================
+%  Chapitre 3 — Conception et choix techniques
+%==============================================================================
+
+\chapter{Conception et choix techniques}
+\label{chap:conception}
+
+\section{Organisation de la solution}
+
+L'application est découpée en deux projets distincts, servis au même domaine :
+une interface web et une API. Ce découpage n'est pas une coquetterie
+d'architecture ; il résulte d'une exigence précise, formulée au
+chapitre~\ref{chap:besoins}. Les règles de gestion doivent être vérifiées côté
+serveur, et un seul endroit doit les porter. En logeant toute la logique métier
+derrière une API, l'interface devient ce qu'elle doit être : une présentation
+qui demande, affiche et n'autorise rien.
+
+L'interface est construite avec \textit{React} et assemblée par
+\textit{Vite}. Elle ne contient aucune règle de gestion : lorsqu'elle masque un
+bouton, c'est par confort, et le serveur refuserait l'opération de toute façon.
+L'API repose sur \textit{NestJS}, dont l'organisation en modules correspond aux
+domaines fonctionnels — établissements, avis, demandes de contact, espace
+établissement, administration, suivi commercial, facturation, contenu
+éditorial. L'accès aux données passe par \textit{Prisma}, qui établit la
+correspondance entre les modèles applicatifs et une base \textit{MySQL}. Les
+sessions, enfin, sont conservées dans \textit{Redis} plutôt qu'en base, pour une
+raison développée en section~\ref{sec:securiteconception}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+
+\node[blocgris, text width=12cm] (ui)
+  {\textbf{Interface web} \\[1pt]
+   \scriptsize Site public · espace établissement · secrétariat · commercial · administration};
+
+\node[bloc, text width=12cm, below=of ui] (api)
+  {\textbf{API applicative} \\[1pt]
+   \scriptsize Routes, règles de gestion, sessions, autorisations et journalisation};
+
+\node[bloc, text width=5.6cm, below=of api, xshift=-3.2cm] (orm)
+  {\textbf{Couche d'accès aux données} \\[1pt]
+   \scriptsize Modèles et requêtes typées};
+
+\node[bloc, text width=5.6cm, below=of api, xshift=3.2cm] (sessions)
+  {\textbf{Magasin de sessions} \\[1pt]
+   \scriptsize Sessions révocables, limitation de débit};
+
+\node[blocgris, text width=5.6cm, below=of orm] (bd)
+  {\textbf{Base de données relationnelle} \\[1pt]
+   \scriptsize Comptes, établissements, avis, factures, journal};
+
+\node[blocgris, text width=5.6cm, below=of sessions] (cache)
+  {\textbf{Serveur clé-valeur} \\[1pt]
+   \scriptsize État de session, en mémoire};
+
+\draw[fleche] (ui) -- node[legende, right] {\scriptsize HTTPS, format JSON} (api);
+\draw[fleche] (api.south) ++(-3.2,0) -- (orm.north);
+\draw[fleche] (api.south) ++(3.2,0) -- (sessions.north);
+\draw[fleche] (orm) -- node[legende, right] {\scriptsize SQL} (bd);
+\draw[fleche] (sessions) -- (cache);
+
+\end{tikzpicture}
+\caption{Vue d'ensemble de l'architecture et de la persistance}
+\label{fig:architecture}
+\end{figure}
+
+L'ensemble est exécuté par des conteneurs décrits dans un fichier de
+composition : l'API, la base de données et le serveur de sessions démarrent
+ensemble, dans des versions identiques sur le poste de développement et sur
+l'intégration continue. Ce point a une conséquence pratique importante,
+exposée au chapitre~\ref{chap:validation} : les tests s'exécutent contre de
+véritables services, et non contre des substituts en mémoire.
+
+\subsection{Contrat d'échange entre l'interface et l'API}
+
+Toutes les réponses de l'API partagent une même enveloppe, composée des données
+demandées, de métadonnées et de liens de pagination. Les erreurs partagent de
+même une forme unique : un code machine stable, un message en français
+directement affichable, et un objet de détails. L'interface n'a donc jamais à
+reformuler un message d'erreur, ce qui éviterait difficilement les
+divergences de formulation entre écrans.
+
+Deux conventions complètent ce contrat. Les identifiants, stockés en base sur
+des entiers larges, circulent sous forme de chaînes de caractères : les convertir
+en nombres au passage les tronquerait silencieusement au-delà d'un certain seuil.
+Les montants obéissent à la même règle, pour que les centimes ne se perdent pas
+dans une conversion en nombre flottant.
+
+\section{Modélisation des données}
+
+Le schéma relationnel compte trente-trois entités et une trentaine
+d'énumérations. Le tableau~\ref{tab:entites} regroupe les principales par
+domaine fonctionnel.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}X@{}}
+\toprule
+\textbf{Domaine} & \textbf{Entités principales et rôle} \\
+\midrule
+Comptes et droits
+  & \textit{Utilisateur}, \textit{Rôle}, \textit{Permission} : un rôle unique
+    par compte, et des permissions unitaires déléguées au secrétariat, datées
+    à l'octroi comme à la révocation. \\
+\addlinespace[3pt]
+Catalogue
+  & \textit{Ville}, \textit{Établissement}, \textit{GroupeScolaire},
+    \textit{NiveauFiliere}, \textit{Photo} : la fiche, sa localisation, ses
+    caractéristiques pédagogiques et sa galerie. \\
+\addlinespace[3pt]
+Relation au public
+  & \textit{Avis}, \textit{Signalement}, \textit{DemandeContact},
+    \textit{Evenement} : les retours des familles, leur modération et la
+    mesure de l'audience. \\
+\addlinespace[3pt]
+Validation éditoriale
+  & \textit{PropositionFiche} : la modification déposée par un établissement,
+    en attente d'une décision de l'administration. \\
+\addlinespace[3pt]
+Commercial
+  & \textit{Prospect}, \textit{Relance}, \textit{Commission} : le pipeline, son
+    historique et la rémunération des apporteurs d'affaires. \\
+\addlinespace[3pt]
+Facturation
+  & \textit{Abonnement}, \textit{PaiementVue}, \textit{Facture},
+    \textit{Sponsoring}, \textit{ParametreFacturation} : les formules vendues,
+    les pièces comptables et les constantes de l'entreprise. \\
+\addlinespace[3pt]
+Contenu
+  & \textit{Article}, \textit{CategorieArticle}, \textit{FaqItem},
+    \textit{PageCms} : le blog, la foire aux questions et les pages
+    éditoriales. \\
+\addlinespace[3pt]
+Gouvernance
+  & \textit{Notification}, \textit{JournalAudit} : l'information des acteurs et
+    la mémoire des décisions prises. \\
+\bottomrule
+\end{tabularx}
+\caption{Entités du modèle de données, par domaine fonctionnel}
+\label{tab:entites}
+\end{table}
+
+\subsection{Schéma relationnel}
+
+La figure~\ref{fig:schemabd} présente les tables centrales du schéma et leurs
+clés étrangères. Seules les colonnes significatives sont indiquées ; les
+entités de contenu éditorial et de gouvernance, sans lien structurant avec le
+reste, en sont écartées pour la lisibilité.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    tbl/.style = {draw=black, align=left, font=\scriptsize, inner sep=4pt,
+                  rectangle split, rectangle split parts=2,
+                  rectangle split part fill={grisfond,white}, text width=3.3cm},
+    node distance = 9mm and 12mm]
+
+\node[tbl] (ville)
+  {\textbf{villes}
+   \nodepart{two}
+   \underline{id}\\ nom, slug\\ region};
+
+\node[tbl, right=24mm of ville] (etab)
+  {\textbf{etablissements}
+   \nodepart{two}
+   \underline{id}\\ \textit{ville\_id}, \textit{groupe\_id}\\
+   \textit{proprietaire\_user\_id}\\ nom, slug, type\\ statut, note\_moy\\
+   sponsorise, verifie};
+
+\node[tbl, right=24mm of etab] (users)
+  {\textbf{users}
+   \nodepart{two}
+   \underline{id}\\ \textit{role\_id}\\ email, password\\ statut\\
+   commission\_pct};
+
+\node[tbl, below=of ville] (groupe)
+  {\textbf{groupes\_scolaires}
+   \nodepart{two}
+   \underline{id}\\ nom, slug};
+
+\node[tbl, below=of etab] (photos)
+  {\textbf{photos}
+   \nodepart{two}
+   \underline{id}\\ \textit{etablissement\_id}\\ chemin, ordre};
+
+\node[tbl, below=of users] (perm)
+  {\textbf{permissions}
+   \nodepart{two}
+   \underline{id}\\ \textit{user\_id}\\ portee\\ accordee\_le\\ revoquee\_le};
+
+\node[tbl, below=of groupe] (avis)
+  {\textbf{avis}
+   \nodepart{two}
+   \underline{id}\\ \textit{etablissement\_id}\\ note, statut\\ reponse};
+
+\node[tbl, below=of photos] (demandes)
+  {\textbf{demandes\_contact}
+   \nodepart{two}
+   \underline{id}\\ \textit{etablissement\_id}\\ parent\_nom, tel\\ statut, canal};
+
+\node[tbl, below=of perm] (prospects)
+  {\textbf{prospects}
+   \nodepart{two}
+   \underline{id}\\ \textit{etablissement\_id}\\ \textit{commercial\_id}\\
+   statut\_pipeline};
+
+\node[tbl, below=of avis] (abo)
+  {\textbf{abonnements}
+   \nodepart{two}
+   \underline{id}\\ \textit{etablissement\_id}\\ formule, tarif\_mad\\
+   debut, echeance};
+
+\node[tbl, below=of demandes] (factures)
+  {\textbf{factures}
+   \nodepart{two}
+   \underline{id}\\ \textit{etablissement\_id}\\ \textit{abonnement\_id}\\
+   \textit{paiement\_vue\_id}\\ numero, total\_ttc\\ statut\_paiement};
+
+\node[tbl, below=of prospects] (comm)
+  {\textbf{commissions}
+   \nodepart{two}
+   \underline{id}\\ \textit{facture\_id}\\ \textit{commercial\_id}\\
+   taux\_pct, montant};
+
+\node[tbl, left=14mm of abo] (pv)
+  {\textbf{paiements\_vue}
+   \nodepart{two}
+   \underline{id}\\ \textit{etablissement\_id}\\ prix\_unitaire\\
+   plafond\_mensuel\\ compteur};
+
+% --- Relations ---------------------------------------------------------------
+\draw[fleche] (etab) -- node[legende, above] {1,n} (ville);
+\draw[fleche] (groupe) -- (etab);
+\draw[fleche] (photos) -- (etab);
+\draw[fleche] (avis) -- (etab.south west);
+\draw[fleche] (demandes) -- (etab.south);
+\draw[fleche] (etab) -- node[legende, above] {0,1} (users);
+\draw[fleche] (perm) -- (users);
+\draw[fleche] (prospects) -- (users.south);
+\draw[fleche] (abo) -- (avis);
+\draw[fleche] (factures) -- (demandes);
+\draw[fleche] (factures) -- (abo);
+\draw[fleche] (comm) -- (factures);
+\draw[fleche] (comm) -- (prospects);
+\draw[fleche] (pv) -- (abo);
+
+\end{tikzpicture}
+\caption{Schéma relationnel simplifié : tables centrales et clés étrangères}
+\label{fig:schemabd}
+\end{figure}
+
+Trois choix du schéma méritent un mot. D'abord, le propriétaire d'un
+établissement reste facultatif : une fiche existe et peut être publiée avant
+qu'un compte ne la revendique, ce qui permet de constituer le catalogue sans
+attendre les écoles. Ensuite, une facture peut se rattacher à un abonnement ou à
+un contrat de paiement à la vue, jamais aux deux : son origine est exclusive.
+Enfin, les photos ne sont pas stockées en base ; seul leur chemin l'est, le
+fichier résidant sur un volume dédié.
+
+\section{Modélisation UML}
+
+Les diagrammes de cette section sont dérivés du schéma relationnel et des règles
+de gestion. Le diagramme de cas d'utilisation figure au chapitre précédent
+(figure~\ref{fig:casusage}).
+
+\subsection{Diagramme de classes}
+
+La figure~\ref{fig:classes} présente une vue simplifiée des classes métier. Les
+entités de contenu éditorial, de notification et d'audit en sont absentes : elles
+ne participent pas aux associations structurantes et alourdiraient la lecture.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=10mm and 14mm]
+
+\node[classe, text width=3.1cm] (ville)
+  {\textbf{Ville}
+   \nodepart{two} nom : chaîne\\ slug : chaîne\\ région : chaîne};
+
+\node[classe, text width=3.6cm, right=22mm of ville] (etab)
+  {\textbf{Établissement}
+   \nodepart{two} nom, slug : chaîne\\ type : TypeÉtab\\ statut : Statut\\
+   noteMoy : décimal\\ sponsorisé : booléen};
+
+\node[classe, text width=3.2cm, right=22mm of etab] (user)
+  {\textbf{Utilisateur}
+   \nodepart{two} email : chaîne\\ empreinte : chaîne\\ rôle : Rôle\\
+   statut : Statut};
+
+\node[classe, text width=3.1cm, below=of ville] (photo)
+  {\textbf{Photo}
+   \nodepart{two} chemin : chaîne\\ ordre : entier};
+
+\node[classe, text width=3.6cm, below=of etab] (avis)
+  {\textbf{Avis}
+   \nodepart{two} note : 1..5\\ texte : chaîne\\ statut : StatutAvis\\
+   réponse : chaîne};
+
+\node[classe, text width=3.2cm, below=of user] (perm)
+  {\textbf{Permission}
+   \nodepart{two} portée : Portée\\ accordéeLe : date\\ révoquéeLe : date};
+
+\node[classe, text width=3.1cm, below=of photo] (demande)
+  {\textbf{DemandeContact}
+   \nodepart{two} parentNom : chaîne\\ parentTel : chaîne\\ canal : Canal\\
+   statut : Statut};
+
+\node[classe, text width=3.6cm, below=of avis] (abo)
+  {\textbf{Abonnement}
+   \nodepart{two} formule : Formule\\ tarifMad : décimal\\ remisePct : décimal\\
+   début, échéance : date};
+
+\node[classe, text width=3.2cm, below=of perm] (prospect)
+  {\textbf{Prospect}
+   \nodepart{two} contactNom : chaîne\\ statutPipeline\\ formuleVisée};
+
+\node[classe, text width=3.6cm, below=of abo] (facture)
+  {\textbf{Facture}
+   \nodepart{two} numéro : F2026-NNNNNN\\ montantHt : décimal\\
+   tva, totalTtc : décimal\\ statutPaiement};
+
+\node[classe, text width=3.2cm, below=of prospect] (commission)
+  {\textbf{Commission}
+   \nodepart{two} tauxPct : décimal\\ montantMad : décimal\\ statut};
+
+\node[classe, text width=3.1cm, below=of demande] (pv)
+  {\textbf{PaiementVue}
+   \nodepart{two} prixUnitaire : décimal\\ plafondMensuel : entier\\
+   compteur : entier\\ période : AAAA-MM};
+
+% --- Associations ------------------------------------------------------------
+\draw[lien] (ville) -- node[legende, above] {1} node[legende, below] {0..*} (etab);
+\draw[lien] (etab) -- node[legende, above] {0..1} node[legende, below] {possède} (user);
+\draw[lien] (etab) -- node[legende, right] {0..*} (avis);
+\draw[lien] (etab.south west) -- node[legende, left] {0..*} (photo.north east);
+\draw[lien] (etab.south west) .. controls +(-1.6,-2.6) .. node[legende, left] {0..*} (demande.north east);
+\draw[lien] (user) -- node[legende, right] {0..*} (perm);
+\draw[lien] (user.south east) .. controls +(1.5,-3.4) .. node[legende, right] {0..*} (prospect.north east);
+\draw[lien] (avis) -- (abo);
+\draw[lien] (abo) -- node[legende, right] {0..*} (facture);
+\draw[lien] (facture) -- node[legende, above] {0..1} (commission);
+\draw[lien] (prospect) -- (commission);
+\draw[lien] (demande) -- (pv);
+\draw[lien] (pv) -- node[legende, above] {0..*} (abo);
+
+\end{tikzpicture}
+\caption{Diagramme de classes simplifié : principales entités métier}
+\label{fig:classes}
+\end{figure}
+
+\subsection{Diagramme de séquence : recherche et prise de contact}
+
+La figure~\ref{fig:seqrecherche} décrit le parcours principal du public. Deux
+points s'y lisent. D'abord, la recherche est tracée côté serveur plutôt que
+déclarée par le navigateur : le nombre de résultats qui alimente les
+statistiques est celui que la base vient de rendre, et non un chiffre fourni par
+le client. Ensuite, l'affichage d'une fiche déclenche un comptage qui n'est pas
+attendu par le visiteur : la page s'affiche, et l'écriture se fait en parallèle.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+
+% Le compteur sert de nom de nœud : une abscisse comme 3.4 donnerait un nom
+% contenant un point, que TikZ lirait comme un ancrage s'il fallait y renvoyer.
+\def\lifespan{10.6}
+\foreach \x/\nom [count=\i] in
+  {0/{Parent}, 3.4/{Interface web}, 7.6/{API}, 11.4/{Base de données}} {
+  \node[bloc, minimum width=2.1cm] (col\i) at (\x,0) {\nom};
+  \draw[dashed, gristrait] (\x,-0.45) -- (\x,-\lifespan);
+}
+
+\draw[fleche] (0,-1.1) -- node[legende, above] {choisit ville et type} (3.4,-1.1);
+\draw[fleche] (3.4,-1.9) -- node[legende, above] {requête de recherche} (7.6,-1.9);
+\draw[fleche] (7.6,-2.7) -- node[legende, above] {fiches validées, triées} (11.4,-2.7);
+\draw[flechep] (11.4,-3.5) -- node[legende, above] {jeu de résultats} (7.6,-3.5);
+\draw[fleche] (7.6,-4.3) -- node[legende, above] {trace la recherche} (11.4,-4.3);
+\draw[flechep] (7.6,-5.1) -- node[legende, above] {liste paginée} (3.4,-5.1);
+\draw[flechep] (3.4,-5.9) -- node[legende, above] {résultats affichés} (0,-5.9);
+
+\draw[fleche] (0,-6.9) -- node[legende, above] {ouvre une fiche} (3.4,-6.9);
+\draw[fleche] (3.4,-7.6) -- node[legende, above] {demande la fiche} (7.6,-7.6);
+\draw[fleche] (7.6,-8.3) -- node[legende, above] {lit, puis compte la vue} (11.4,-8.3);
+\draw[flechep] (7.6,-9.0) -- node[legende, above] {fiche complète} (3.4,-9.0);
+\draw[fleche] (0,-9.9) -- node[legende, above] {appelle ou écrit} (3.4,-9.9);
+\draw[fleche] (3.4,-10.4) -- node[legende, above] {enregistre l'interaction} (7.6,-10.4);
+
+\end{tikzpicture}
+\caption{Séquence : recherche d'un établissement et prise de contact}
+\label{fig:seqrecherche}
+\end{figure}
+
+\subsection{Diagramme de séquence : authentification et autorisation}
+
+La figure~\ref{fig:seqauth} détaille l'ouverture d'une session puis l'accès à
+une ressource protégée. L'enchaînement de trois contrôles distincts y est
+visible : l'existence d'une session valide, le rôle du compte, puis la
+permission exigée par la route. Un refus à l'un quelconque de ces trois niveaux
+interrompt le traitement avant que la moindre donnée métier ne soit lue.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+
+\def\lifespan{9.8}
+\foreach \x/\nom [count=\i] in
+  {0/{Utilisateur}, 3.6/{API}, 7.8/{Sessions}, 11.4/{Base de données}} {
+  \node[bloc, minimum width=2.1cm] (ligne\i) at (\x,0) {\nom};
+  \draw[dashed, gristrait] (\x,-0.45) -- (\x,-\lifespan);
+}
+
+\draw[fleche] (0,-1.1) -- node[legende, above] {adresse et mot de passe} (3.6,-1.1);
+\draw[fleche] (3.6,-1.9) -- node[legende, above] {lit le compte} (11.4,-1.9);
+\draw[flechep] (11.4,-2.6) -- node[legende, above] {empreinte enregistrée} (3.6,-2.6);
+\node[legende, anchor=west, align=left] at (3.8,-3.25)
+  {vérifie l'empreinte (Argon2id),\\ en temps constant};
+\draw[fleche] (3.6,-4.0) -- node[legende, above] {ouvre la session} (7.8,-4.0);
+\draw[flechep] (3.6,-4.8) -- node[legende, above] {cookie HttpOnly + jeton anti-CSRF} (0,-4.8);
+
+\draw[fleche] (0,-5.8) -- node[legende, above] {requête protégée} (3.6,-5.8);
+\draw[fleche] (3.6,-6.5) -- node[legende, above] {résout la session} (7.8,-6.5);
+\draw[flechep] (7.8,-7.1) -- node[legende, above] {identité, rôle, permissions} (3.6,-7.1);
+\node[legende, anchor=west, align=left] at (3.8,-7.75)
+  {session valide ? rôle autorisé ? permission portée ?};
+\draw[fleche] (3.6,-8.6) -- node[legende, above] {lit la donnée demandée} (11.4,-8.6);
+\draw[flechep] (3.6,-9.3) -- node[legende, above] {réponse, ou refus motivé} (0,-9.3);
+
+\end{tikzpicture}
+\caption{Séquence : connexion puis accès à une ressource protégée}
+\label{fig:seqauth}
+\end{figure}
+
+\subsection{Diagramme d'activité : publication d'un établissement}
+
+La publication d'une fiche croise deux règles. La RG20 veut que l'établissement
+propose et que l'administration publie ; la RG14 subordonne la mise en ligne à
+un encaissement. La figure~\ref{fig:activite} montre l'enchaînement obtenu, et
+notamment le fait qu'un essai gratuit lève la condition financière sans qu'aucune
+facture ne soit émise.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm, font=\scriptsize]
+
+\coordinate (debut) at (0,0);
+\fill (debut) circle (2.2mm);
+\node[action, below=8mm of debut, text width=4.0cm] (depot)
+  {L'établissement dépose sa demande de référencement};
+\node[action, below=of depot, text width=4.0cm] (verif)
+  {Le commercial qualifie la demande et consigne ses relances};
+\node[action, below=of verif, text width=4.0cm] (fiche)
+  {L'administration crée la fiche, en attente de validation};
+\node[decision, below=of fiche, text width=2.1cm] (formule)
+  {Formule retenue ?};
+
+\node[action, below left=11mm and 16mm of formule, text width=3.3cm] (essai)
+  {Activer l'essai gratuit (RG13)};
+\node[action, below right=11mm and 16mm of formule, text width=3.3cm] (abo)
+  {Ouvrir l'abonnement au tarif négocié};
+\node[action, below=of abo, text width=3.3cm] (fact)
+  {Émettre la facture, puis l'encaisser};
+
+\node[decision, below=22mm of formule, text width=2.3cm] (encaisse)
+  {Condition RG14 levée ?};
+
+\node[action, below left=11mm and 10mm of encaisse, text width=3.3cm] (refus)
+  {La fiche reste invisible du public};
+\node[action, below right=11mm and 10mm of encaisse, text width=3.3cm] (publie)
+  {Valider la fiche : elle devient publique};
+
+\coordinate (fin) at ($(publie.south) + (0,-9mm)$);
+\fill (fin) circle (2.2mm);
+\draw[black] (fin) circle (3.4mm);
+
+\draw[fleche] (debut) -- (depot);
+\draw[fleche] (depot) -- (verif);
+\draw[fleche] (verif) -- (fiche);
+\draw[fleche] (fiche) -- (formule);
+\draw[fleche] (formule) -| node[legende, above left] {essai} (essai);
+\draw[fleche] (formule) -| node[legende, above right] {payante} (abo);
+\draw[fleche] (abo) -- (fact);
+\draw[fleche] (essai) |- (encaisse.west);
+\draw[fleche] (fact) |- (encaisse.east);
+\draw[fleche] (encaisse) -| node[legende, above left] {non} (refus);
+\draw[fleche] (encaisse) -| node[legende, above right] {oui} (publie);
+\draw[fleche] (publie) -- (fin);
+
+\end{tikzpicture}
+\caption{Activité : de la demande de référencement à la publication d'une fiche}
+\label{fig:activite}
+\end{figure}
+
+\subsection{Diagrammes d'états}
+
+Deux objets suivent un cycle de vie explicite, dont chaque transition est
+réservée à un rôle précis. La figure~\ref{fig:etatfiche} présente les états
+d'une fiche, la figure~\ref{fig:etatavis} ceux d'un avis. Dans les deux cas,
+seuls les états publics sont visibles du visiteur : partout ailleurs, la
+ressource répond \emph{introuvable}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=16mm, font=\scriptsize]
+
+\coordinate (dep) at (0,0);
+\fill (dep) circle (1.9mm);
+\node[etat, right=10mm of dep, text width=1.9cm] (attente) {En attente};
+\node[etat, right=of attente, text width=1.9cm] (validee) {Publiée};
+\node[etat, above right=9mm and 16mm of validee, text width=2.2cm] (masquee) {En mise à jour};
+\node[etat, below right=9mm and 16mm of validee, text width=2.2cm] (suspendue) {Suspendue};
+
+\draw[fleche] (dep) -- (attente);
+\draw[fleche] (attente) -- node[legende, above] {validation} (validee);
+\draw[fleche] (validee) -- node[legende, above left] {mise à jour} (masquee);
+\draw[fleche] (validee) -- node[legende, below left] {sanction} (suspendue);
+\draw[fleche] (masquee) to[bend right=22] node[legende, above right] {retour en ligne} (validee);
+\draw[fleche] (suspendue) to[bend left=22] node[legende, below right] {réactivation} (validee);
+
+\end{tikzpicture}
+\caption{États d'une fiche d'établissement}
+\label{fig:etatfiche}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=17mm, font=\scriptsize]
+
+\coordinate (dep) at (0,0);
+\fill (dep) circle (1.9mm);
+\node[etat, right=10mm of dep, text width=2.0cm] (att) {En attente};
+\node[etat, right=of att, text width=2.0cm] (pub) {Publié};
+\node[etat, right=of pub, text width=2.0cm] (sig) {Signalé};
+\node[etat, below=12mm of pub, text width=2.0cm] (rej) {Rejeté};
+
+\draw[fleche] (dep) -- node[legende, above] {dépôt} (att);
+\draw[fleche] (att) -- node[legende, above] {approbation} (pub);
+\draw[fleche] (pub) -- node[legende, above] {signalement} (sig);
+\draw[fleche] (sig) to[bend right=26] node[legende, above] {maintien} (pub);
+\draw[fleche] (att) -- node[legende, below left] {refus motivé} (rej);
+\draw[fleche] (sig) |- node[legende, below right] {retrait motivé} (rej);
+
+\end{tikzpicture}
+\caption{États d'un avis déposé par une famille}
+\label{fig:etatavis}
+\end{figure}
+
+\subsection{Diagramme de déploiement}
+
+La figure~\ref{fig:deploiement} situe les éléments d'exécution. L'interface et
+l'API sont servies derrière le même domaine, ce qui évite d'exposer les cookies
+de session à une configuration inter-domaines.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=12mm and 16mm]
+
+\node[bloc, text width=3.4cm] (poste)
+  {\textbf{\scriptsize $\ll$ device $\gg$}\\ \textbf{Poste du visiteur}\\[1pt]
+   \scriptsize Navigateur, ordinateur ou téléphone};
+
+\node[bloc, text width=4.2cm, right=24mm of poste] (serveur)
+  {\textbf{\scriptsize $\ll$ execution environment $\gg$}\\
+   \textbf{Serveur applicatif}\\[1pt]
+   \scriptsize Conteneur de l'interface web\\ Conteneur de l'API};
+
+\node[blocgris, text width=3.4cm, right=22mm of serveur] (bd)
+  {\textbf{\scriptsize $\ll$ database $\gg$}\\ \textbf{Base relationnelle}\\[1pt]
+   \scriptsize Comptes, fiches, avis, factures, journal};
+
+\node[blocgris, text width=3.4cm, below=of bd] (redis)
+  {\textbf{\scriptsize $\ll$ device $\gg$}\\ \textbf{Serveur de sessions}\\[1pt]
+   \scriptsize Sessions révocables};
+
+\node[bloc, text width=3.4cm, below=of serveur] (volume)
+  {\textbf{\scriptsize $\ll$ device $\gg$}\\ \textbf{Volume de médias}\\[1pt]
+   \scriptsize Photos des fiches};
+
+\node[bloc, text width=3.4cm, below=of poste] (smtp)
+  {\textbf{\scriptsize $\ll$ service $\gg$}\\ \textbf{Relais de courriel}\\[1pt]
+   \scriptsize Notifications sortantes};
+
+\draw[fleche] (poste) -- node[legende, above] {\scriptsize HTTPS} (serveur);
+\draw[fleche] (serveur) -- node[legende, above] {\scriptsize SQL} (bd);
+\draw[fleche] (serveur) -- (redis);
+\draw[fleche] (serveur) -- (volume);
+\draw[fleche] (serveur) -- node[legende, above] {\scriptsize SMTP} (smtp);
+
+\end{tikzpicture}
+\caption{Déploiement de la plateforme}
+\label{fig:deploiement}
+\end{figure}
+
+\section{Choix des technologies}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}
+\toprule
+\textbf{Technologie} & \textbf{Usage dans le projet et motif du choix} \\
+\midrule
+React, Vite
+  & Composition des écrans et rendu de l'interface. La construction par
+    composants correspondait aux maquettes livrées, elles-mêmes assemblées à
+    partir d'un ensemble de composants réutilisables. \\
+\addlinespace[3pt]
+TypeScript
+  & Typage de l'interface comme de l'API. Un type partagé entre les deux
+    projets évite que l'écran et le serveur ne divergent silencieusement sur
+    la forme d'une réponse. \\
+\addlinespace[3pt]
+NestJS
+  & Structuration de l'API en modules, en contrôleurs et en services. Son
+    système d'intercepteurs et de gardes permet d'appliquer l'enveloppe de
+    réponse et les contrôles d'accès de façon transversale, sans les répéter
+    dans chaque route. \\
+\addlinespace[3pt]
+Prisma
+  & Accès typé aux données et description du schéma en un fichier unique.
+    Le typage généré propage une erreur de schéma jusqu'à la compilation,
+    plutôt qu'à l'exécution. \\
+\addlinespace[3pt]
+MySQL
+  & Persistance. Le choix relève du contexte : c'est le moteur déjà exploité
+    par l'entreprise. Les garanties transactionnelles y étaient indispensables
+    pour les compteurs et la numérotation des factures. \\
+\addlinespace[3pt]
+Redis
+  & Stockage des sessions et limitation de débit. Une session en mémoire se
+    révoque immédiatement, ce qu'exige la RG25. \\
+\addlinespace[3pt]
+Jest, Supertest
+  & Tests d'intégration exécutés contre l'application complète, services
+    réels compris. \\
+\addlinespace[3pt]
+Docker
+  & Exécution identique du poste de développement à l'intégration continue :
+    mêmes versions de base de données et de serveur de sessions. \\
+\bottomrule
+\end{tabularx}
+\caption{Technologies retenues et motifs}
+\label{tab:technologies}
+\end{table}
+
+Le choix de séparer l'interface et l'API en deux projets a fait l'objet d'une
+discussion avec l'entreprise. Une application unique rendant les pages côté
+serveur aurait été plus compacte. La séparation a été retenue pour deux raisons :
+elle permet de faire évoluer l'interface sans toucher au domaine, et elle rend
+l'API réutilisable par d'autres consommateurs — une application mobile, ou le
+rendu serveur envisagé ultérieurement.
+
+\section{Conception de la sécurité}
+\label{sec:securiteconception}
+
+La protection des espaces connectés distingue trois questions, traitées
+séparément parce qu'elles n'ont pas les mêmes réponses.
+
+\paragraph{Qui êtes-vous ?} L'authentification repose sur un couple adresse et
+mot de passe. Le mot de passe n'est jamais conservé : seule une empreinte
+calculée par une fonction de dérivation lente est stockée, et la comparaison
+s'effectue en temps constant pour ne pas livrer d'information par la durée de
+la réponse.
+
+\paragraph{Votre session est-elle toujours valable ?} La session est conservée
+côté serveur, dans un magasin en mémoire, et le navigateur ne détient qu'un
+cookie inaccessible au script de page. Ce choix est dicté par la RG25 : une
+suspension de compte ou une réinitialisation de mot de passe doit couper l'accès
+\emph{immédiatement}. Un jeton autoporteur, valable jusqu'à son expiration,
+n'aurait pas permis cette révocation ; il aurait fallu lui adjoindre une liste
+de révocation, c'est-à-dire reconstituer un magasin de sessions.
+
+\paragraph{Avez-vous le droit de faire ceci ?} L'autorisation se décompose en
+deux niveaux. Le rôle du compte détermine l'espace auquel il accède ; les
+permissions déléguées déterminent, à l'intérieur du back-office, les écrans que
+le secrétariat peut ouvrir. Ces deux contrôles s'appliquent à chaque requête,
+indépendamment de ce que l'interface affiche.
+
+À ces trois niveaux s'ajoute une quatrième ligne, souvent négligée : la
+validation des données reçues. Toute charge utile est vérifiée contre une
+description explicite des champs attendus, et un champ non déclaré fait échouer
+la requête plutôt que d'être ignoré. C'est ce mécanisme qui écarte, par
+construction, toute tentative d'un client de modifier un attribut de plateforme
+comme le caractère sponsorisé ou vérifié d'une fiche — ce qu'exige la RG27.
+
+\section{Conclusion}
+
+La conception sépare une interface sans pouvoir d'une API qui porte seule les
+règles, s'appuie sur un modèle relationnel de trente-trois entités, et place les
+contrôles d'accès sur le chemin de chaque requête. Le chapitre suivant décrit la
+réalisation qui en découle.

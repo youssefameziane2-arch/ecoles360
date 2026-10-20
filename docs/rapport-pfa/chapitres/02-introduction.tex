@@ -1,0 +1,59 @@
+%==============================================================================
+%  Introduction générale
+%==============================================================================
+
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{Introduction générale}
+
+Choisir une école pour son enfant est une décision que les familles marocaines
+préparent longtemps à l'avance, et qui repose sur des informations difficiles à
+rassembler. Le niveau scolaire proposé, les langues d'enseignement, les
+filières ouvertes au lycée, les activités périscolaires, le quartier et le
+budget annuel se trouvent dispersés entre des pages d'établissements inégalement
+tenues, des groupes de discussion et le bouche-à-oreille. Comparer suppose alors
+de reconstituer soi-même, établissement par établissement, ce qu'aucune source
+ne présente côte à côte.
+
+Le projet \textit{ecoles360.com} répond à cette dispersion en réunissant les
+établissements scolaires privés du pays dans un annuaire unique. Les parents y
+cherchent gratuitement, sans compte ni abonnement, selon la ville, le type
+d'établissement et des critères pédagogiques ; ils consultent une fiche
+détaillée, lisent les avis d'autres familles et joignent l'école directement,
+par téléphone ou par messagerie. Les établissements, de leur côté, disposent
+d'un espace pour tenir leur fiche à jour, suivre les demandes reçues et répondre
+aux avis publiés.
+
+Le projet s'inscrit dans la continuité d'une réalisation antérieure de J2HB,
+entreprise de marketing digital établie à Fès, qui exploite déjà un annuaire des
+auto-écoles. Le modèle économique y est le même : l'accès du public reste
+gratuit, et ce sont les professionnels référencés qui financent leur visibilité.
+Ce qui change tient au secteur et, par conséquent, à la nature de l'information
+à structurer : une école se décrit par des cycles, des filières, des langues et
+un budget annuel, là où une auto-école se décrit par des forfaits.
+
+C'est dans ce cadre que s'est déroulé mon projet de fin d'année, dans la filière
+Génie des Systèmes Communicants et Sécurité Informatique de l'École Nationale
+des Sciences Appliquées de Fès. J'ai assuré la réalisation complète de la
+plateforme : l'interface publique, les trois espaces connectés, l'API qui les
+sert, le modèle de données et les mécanismes de contrôle d'accès. La question
+qui a guidé le travail peut se formuler ainsi : \emph{comment concevoir une
+plateforme de mise en relation dont le parcours public reste simple, alors que
+les traitements internes qui l'alimentent font intervenir quatre rôles aux
+responsabilités distinctes et une vingtaine de règles de gestion opposables ?}
+
+Cette tension entre simplicité apparente et complexité métier a orienté deux
+choix structurants, exposés dans ce rapport. Le premier est la séparation nette
+entre l'interface et l'API : les règles de gestion vivent du côté serveur, où
+elles sont vérifiées à chaque requête, et l'interface n'en est que l'expression.
+Le second est l'écriture d'une campagne de tests d'intégration exécutée contre
+une véritable base de données et un véritable serveur de sessions, puis rejouée
+automatiquement à chaque modification proposée.
+
+Le document comporte cinq chapitres. Le premier situe le stage et l'organisme
+d'accueil. Le deuxième traduit le sujet en acteurs, en besoins et en règles de
+gestion. Le troisième expose la conception, appuyée sur une modélisation UML et
+sur le schéma relationnel. Le quatrième décrit la réalisation, espace par
+espace, et les mécanismes de sécurité qui la traversent. Le cinquième présente
+la démarche de validation, les résultats obtenus, l'état d'avancement et les
+décisions encore attendues du client.
