@@ -1,16 +1,12 @@
 %==============================================================================
-%  Rapport de Projet de Fin d'Année — écoles360
+%  Rapport de stage — écoles360
 %
 %  Compilation : pdflatex rapport.tex  (deux fois, pour la table des matières)
-%  Aucune dépendance exotique : tous les paquets utilisés sont ceux d'une
-%  distribution TeX Live ou MiKTeX standard, et d'Overleaf par défaut.
-%
-%  Le document est volontairement en NOIR ET BLANC : aucune couleur n'est
-%  définie, les figures sont tracées en nuances de gris et les captures ont été
-%  prises en niveaux de gris.
+%  Tous les paquets utilisés sont ceux d'une distribution TeX Live ou MiKTeX
+%  standard, et d'Overleaf par défaut.
 %==============================================================================
 
-\documentclass[11pt,a4paper,oneside]{report}
+\documentclass[12pt,a4paper,oneside]{report}
 
 %------------------------------------------------------------------ Langue ----
 \usepackage[T1]{fontenc}
@@ -19,88 +15,135 @@
 \usepackage{lmodern}
 \usepackage{microtype}
 
-%------------------------------------------------------------------- Mise en page
-\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.4cm]{geometry}
+%------------------------------------------------------------- Mise en page ---
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.7cm,right=2.4cm]{geometry}
 \usepackage{setspace}
 \onehalfspacing
 \usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage{emptypage}
 
-%------------------------------------------------------------------- Contenu ---
+%----------------------------------------------------------------- Contenu ----
 \usepackage{graphicx}
-\usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{tabularx}
+\usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{float}
 
-%------------------------------------------------------------------- Figures ---
+%----------------------------------------------------------------- Figures ----
+\usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{positioning,shapes.geometric,shapes.multipart,arrows.meta,calc,fit,backgrounds,chains}
+\usetikzlibrary{positioning,shapes.geometric,shapes.multipart,arrows.meta,calc,
+                fit,backgrounds,chains,decorations.pathreplacing}
 
-%------------------------------------------------------------------- Liens -----
+%------------------------------------------------------------------- Liens ----
 \usepackage[hidelinks]{hyperref}
 
 %==============================================================================
-%  Réglages d'aspect — tout en gris, aucune couleur
+%  Palette — celle du design system du produit, reprise à l'identique
+%  (voir le chapitre « Conception », section identité visuelle).
 %==============================================================================
 
-\usepackage{xcolor}
-\definecolor{gristrait}{gray}{0.45}
-\definecolor{grisfond}{gray}{0.92}
-\definecolor{grisfonce}{gray}{0.25}
+\definecolor{e360navy}{HTML}{1D3557}      % structure, panneaux sombres
+\definecolor{e360navydark}{HTML}{15233A}  % surface la plus sombre
+\definecolor{e360navytint}{HTML}{E7EDF5}  % fond de pastille
+\definecolor{e360red}{HTML}{E63946}       % accent : action, lien clé
+\definecolor{e360redtint}{HTML}{FDE8EA}
+\definecolor{e360green}{HTML}{2E9E5B}     % succès, WhatsApp
+\definecolor{e360greentint}{HTML}{E6F4EC}
+\definecolor{e360amber}{HTML}{E9A23B}     % alertes, étoiles
+\definecolor{e360ambertint}{HTML}{FCF1DE}
+\definecolor{e360ink}{HTML}{1A1A1A}       % texte principal
+\definecolor{e360grey}{HTML}{5A6472}      % texte secondaire
+\definecolor{e360line}{HTML}{E1E5EA}      % filets
+\definecolor{e360bg}{HTML}{F5F6F8}        % fond d'application
 
-\captionsetup{font=small,labelfont=bf,labelsep=endash,justification=centering}
+%==============================================================================
+%  Réglages d'aspect
+%==============================================================================
 
+% Légendes : « Figure 3.1 : Libellé », centrées, comme les figures elles-mêmes.
+\DeclareCaptionLabelSeparator{deuxpoints}{~: }
+\captionsetup{font=small,labelfont=bf,labelsep=deuxpoints,
+              justification=centering,singlelinecheck=false}
+\captionsetup[figure]{position=below}
+\captionsetup[table]{position=above}
+
+% Numéro de page en bas, au centre, sur toutes les pages.
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\nouppercase{\leftmark}}
-\fancyhead[R]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
 
 \fancypagestyle{plain}{%
   \fancyhf{}%
-  \fancyhead[R]{\small\thepage}%
+  \fancyfoot[C]{\thepage}%
   \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
 }
 
-\titleformat{\chapter}[display]
-  {\normalfont\LARGE\bfseries}
-  {\normalsize\MakeUppercase{\chaptertitlename}\ \thechapter}
-  {8pt}{\LARGE}
-\titlespacing*{\chapter}{0pt}{0pt}{26pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=4pt}
 
-\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
-\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+% Filets de tableaux : les tableaux du rapport sont entièrement encadrés.
+\renewcommand{\arraystretch}{1.25}
+\setlength{\arrayrulewidth}{0.4pt}
+
+%==============================================================================
+%  Identité — les seuls champs à renseigner avant remise
+%==============================================================================
+
+\newcommand{\NomEtudiant}{M. Youssef AMEZIANE}
+\newcommand{\NatureStage}{Stage d'Application}
+\newcommand{\NiveauEtude}{Elève Ingénieur en 2\textsuperscript{ème} année}
+\newcommand{\Filiere}{Génie des Systèmes Communicants et Sécurité Informatique}
+\newcommand{\Entreprise}{J2HB — Fès}
+\newcommand{\SujetStage}{Conception et développement d'un annuaire digital
+  des établissements scolaires privés}
+\newcommand{\NomDuSite}{ecoles360.com}
+\newcommand{\PeriodeStage}{du 15/06 au 15/09}
+\newcommand{\EncadrantEcole}{M. Mohammed MOUTAIB}
+\newcommand{\EncadrantEntreprise}{M. Jalal EL AMRANI}
+\newcommand{\MembreJury}{M. Zakariae ELOUAZZANI}
 
 %==============================================================================
 %  Commandes du document
 %==============================================================================
 
-% Identité — les seuls champs à renseigner avant remise.
-\newcommand{\NomEtudiant}{AMEZIANE Youssef}
-\newcommand{\NiveauEtude}{3\textsuperscript{e} année}
-\newcommand{\Filiere}{Génie des Systèmes Communicants et Sécurité Informatique (GSCSI)}
-\newcommand{\Entreprise}{J2HB — Fès}
-\newcommand{\EncadrantEcole}{[Nom de l'encadrant ENSAF]}
-\newcommand{\EncadrantEntreprise}{El Amrani Jalal}
-\newcommand{\MembreJury}{[Nom du membre du jury]}
-\newcommand{\DateDebut}{[JJ/MM/AAAA]}
-\newcommand{\DateFin}{[JJ/MM/AAAA]}
-\newcommand{\AnneeUniversitaire}{2026--2027}
+% Page de titre de chapitre : le titre seul, centré, puis le contenu page
+% suivante. Le compteur de chapitre est incrémenté par \refstepcounter, ce qui
+% remet à zéro les compteurs de figures, de tableaux et de sections.
+\newcommand{\chapitre}[1]{%
+  \clearpage
+  \refstepcounter{chapter}%
+  \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}%
+  \thispagestyle{plain}%
+  \null\vfill
+  {\centering\huge\bfseries Chapitre \thechapter{} : #1\par}
+  \vfill\null
+  \clearpage
+}
+
+% Ouverture et clôture de chapitre : quelques lignes en gras, sans titre,
+% et sans entrer dans la numérotation des sections.
+\newcommand{\ouverture}[1]{%
+  \par\noindent\textbf{#1}\par\vspace{0.7\baselineskip}%
+}
+\newcommand{\cloture}[1]{%
+  \par\vspace{0.9\baselineskip}\noindent\textbf{#1}\par%
+}
 
 % Insertion d'une capture. Si le fichier manque, un cadre légendé le signale et
-% la compilation se poursuit : le rapport reste lisible pendant sa rédaction.
-\newcommand{\capture}[3][0.92]{%
+% la compilation se poursuit.
+\newcommand{\capture}[3][0.95]{%
   \begin{figure}[H]
     \centering
     \IfFileExists{figures/#2.png}
       {\fbox{\includegraphics[width=#1\linewidth]{figures/#2}}}
       {\fbox{\parbox[c][4.2cm][c]{#1\linewidth}{\centering\small\itshape
-        Capture absente : \texttt{figures/#2.png}}}}
+        Capture absente : figures/#2.png}}}
     \caption{#3}
     \label{fig:#2}
   \end{figure}%
@@ -108,25 +151,30 @@
 
 % Styles TikZ partagés par toutes les figures.
 \tikzset{
-  bloc/.style        = {draw=black, fill=white, rounded corners=2pt,
+  bloc/.style        = {draw=e360navy, fill=white, rounded corners=3pt,
                         align=center, inner sep=5pt, font=\small},
-  blocgris/.style    = {bloc, fill=grisfond},
+  blocnavy/.style    = {bloc, fill=e360navy, text=white, draw=e360navydark},
+  blocteinte/.style  = {bloc, fill=e360navytint},
+  blocrouge/.style   = {bloc, fill=e360redtint, draw=e360red},
+  blocvert/.style    = {bloc, fill=e360greentint, draw=e360green},
   acteur/.style      = {align=center, font=\small},
-  cas/.style         = {draw=black, ellipse, align=center, font=\scriptsize,
-                        inner sep=2.5pt, minimum height=0.85cm},
-  classe/.style      = {draw=black, rectangle split, rectangle split parts=2,
+  cas/.style         = {draw=e360navy, fill=white, ellipse, align=center,
+                        font=\scriptsize, inner sep=2.5pt, minimum height=0.85cm},
+  classe/.style      = {draw=e360navy, rectangle split, rectangle split parts=2,
                         align=left, font=\scriptsize, inner sep=3.5pt,
-                        rectangle split part fill={grisfond,white}},
-  etat/.style        = {draw=black, rounded corners=7pt, align=center,
-                        font=\scriptsize, inner sep=4pt, minimum height=0.8cm},
-  action/.style      = {draw=black, rounded corners=3pt, align=center,
-                        font=\scriptsize, inner sep=4pt},
-  decision/.style    = {draw=black, diamond, aspect=2, align=center,
-                        font=\scriptsize, inner sep=1pt},
-  fleche/.style      = {-{Stealth[length=2.4mm]}, draw=black},
-  flechep/.style     = {-{Stealth[length=2.4mm]}, draw=gristrait, dashed},
-  lien/.style        = {draw=black},
-  legende/.style     = {font=\scriptsize, fill=white, inner sep=1.5pt},
+                        rectangle split part fill={e360navytint,white}},
+  etat/.style        = {draw=e360navy, fill=white, rounded corners=7pt,
+                        align=center, font=\scriptsize, inner sep=4pt,
+                        minimum height=0.8cm},
+  action/.style      = {draw=e360navy, fill=white, rounded corners=3pt,
+                        align=center, font=\scriptsize, inner sep=4pt},
+  decision/.style    = {draw=e360amber, fill=e360ambertint, diamond, aspect=2,
+                        align=center, font=\scriptsize, inner sep=1pt},
+  fleche/.style      = {-{Stealth[length=2.4mm]}, draw=e360navy},
+  flechep/.style     = {-{Stealth[length=2.4mm]}, draw=e360grey, dashed},
+  lien/.style        = {draw=e360navy},
+  legende/.style     = {font=\scriptsize, fill=white, inner sep=1.5pt,
+                        text=e360grey},
 }
 
 %==============================================================================

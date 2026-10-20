@@ -2,8 +2,15 @@
 %  Chapitre 2 — Problématique et analyse des besoins
 %==============================================================================
 
-\chapter{Problématique et analyse des besoins}
+\chapitre{Problématique et analyse des besoins}
 \label{chap:besoins}
+
+\ouverture{Ce chapitre traduit le sujet en exigences vérifiables. Il part de la
+tension propre à une plateforme de mise en relation, dont la face publique doit
+rester simple alors que sa face interne outille des processus nombreux. Il
+identifie ensuite les cinq catégories d'utilisateurs et leurs responsabilités,
+recense les besoins fonctionnels et non fonctionnels, puis expose les règles de
+gestion qui constituent le contrat du domaine.}
 
 \section{Contexte et problématique}
 
@@ -60,41 +67,37 @@ authentifiée. Le tableau~\ref{tab:acteurs} résume leurs responsabilités.
 
 \begin{table}[H]
 \centering
+\caption{Acteurs de la plateforme et périmètre de chacun}
+\label{tab:acteurs}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}
-\toprule
+\begin{tabularx}{\linewidth}{|p{3.4cm}|X|}
+\hline
 \textbf{Acteur} & \textbf{Responsabilités principales} \\
-\midrule
+\hline
 Parent, visiteur
   & Rechercher et comparer des établissements, consulter une fiche, déposer
     une demande de contact, publier un avis. Aucun compte n'est requis pour
-    chercher ni pour contacter. \\
-\addlinespace[3pt]
+    chercher ni pour contacter. \\ \hline
 Établissement
   & Tenir sa fiche et sa galerie, proposer des modifications soumises à
     validation, répondre aux avis publiés, traiter les demandes reçues et
     consulter sa facturation. Son périmètre est strictement limité à sa propre
-    fiche. \\
-\addlinespace[3pt]
+    fiche. \\ \hline
 Secrétariat du site
   & Personnel de la plateforme chargé du traitement de contenu, dans la limite
     des permissions qui lui sont déléguées : fiches, demandes de contact,
     modération des avis, relecture du blog. Chaque permission vaut pour
-    l'ensemble des établissements. \\
-\addlinespace[3pt]
+    l'ensemble des établissements. \\ \hline
 Commercial
   & Suivre son portefeuille de prospects, programmer et consigner des
     relances, rappeler les inscriptions laissées en cours, et percevoir une
-    commission sur le chiffre d'affaires qu'il apporte. \\
-\addlinespace[3pt]
+    commission sur le chiffre d'affaires qu'il apporte. \\ \hline
 Administration
   & Décider des publications, gérer les comptes et les permissions, piloter
     les abonnements, les factures et le sponsoring, et consulter le journal
     d'audit. Englobe les droits des autres rôles internes. \\
-\bottomrule
+\hline
 \end{tabularx}
-\caption{Acteurs de la plateforme et périmètre de chacun}
-\label{tab:acteurs}
 \end{table}
 
 Le statut du secrétariat mérite une précision, car il a changé en cours de
@@ -117,7 +120,7 @@ secrétariat, tandis que l'inverse n'est pas vrai.
 \begin{tikzpicture}[node distance=5mm]
 
 % --- Frontière du système ----------------------------------------------------
-\node[draw=black, minimum width=8.2cm, minimum height=13.4cm,
+\node[draw=e360navy, minimum width=8.2cm, minimum height=13.4cm,
       anchor=north west] (sys) at (0,0) {};
 \node[anchor=north, font=\small\bfseries] at ([yshift=-3mm]sys.north)
       {Plateforme ecoles360.com};
@@ -193,50 +196,50 @@ chapitre~\ref{chap:realisation} en décrit la réalisation.
 
 \begin{table}[H]
 \centering
-\small
-\begin{tabularx}{\linewidth}{@{}p{0.9cm}p{3.2cm}X@{}}
-\toprule
-\textbf{ID} & \textbf{Fonction} & \textbf{Description} \\
-\midrule
-F01 & Recherche publique
-    & Filtrer par ville, type, niveau, filière, langue, budget et note, avec
-      pagination et tri. \\
-F02 & Consultation
-    & Présenter la fiche complète : description, cycles, tarifs indicatifs,
-      équipements, équipe, galerie, avis et coordonnées. \\
-F03 & Prise de contact
-    & Appel, messagerie instantanée ou formulaire soumis au consentement
-      explicite du parent. \\
-F04 & Avis
-    & Dépôt d'un avis noté, modération avant publication, réponse de
-      l'établissement, recalcul de la note. \\
-F05 & Comptes et sessions
-    & Connexion, déconnexion, réinitialisation de mot de passe, redirection
-      vers l'espace correspondant au rôle. \\
-F06 & Espace établissement
-    & Tenue de la fiche par propositions soumises à validation, galerie,
-      statistiques d'audience, suivi des demandes et de la facturation. \\
-F07 & Inscription
-    & Dépôt d'une demande de référencement en deux étapes, reprise possible,
-      et récupération commerciale des demandes abandonnées. \\
-F08 & Permissions déléguées
-    & Attribution et révocation, à tout moment, des permissions du
-      secrétariat du site. \\
-F09 & Suivi commercial
-    & Pipeline de prospects, attribution des dossiers, relances historisées,
-      commissions. \\
-F10 & Facturation
-    & Abonnements, paiement à la vue plafonné, émission de factures numérotées,
-      encaissement et sponsoring. \\
-F11 & Contenu éditorial
-    & Blog soumis à relecture, foire aux questions réordonnable, pages
-      éditoriales et pied de page administrables. \\
-F12 & Traçabilité
-    & Journal d'audit des actions sensibles, consultable et non modifiable. \\
-\bottomrule
-\end{tabularx}
 \caption{Synthèse des besoins fonctionnels}
 \label{tab:fonctionnels}
+\small
+\begin{tabularx}{\linewidth}{|p{0.9cm}|p{3.2cm}|X|}
+\hline
+\textbf{ID} & \textbf{Fonction} & \textbf{Description} \\
+\hline
+F01 & Recherche publique
+    & Filtrer par ville, type, niveau, filière, langue, budget et note, avec
+      pagination et tri. \\ \hline
+F02 & Consultation
+    & Présenter la fiche complète : description, cycles, tarifs indicatifs,
+      équipements, équipe, galerie, avis et coordonnées. \\ \hline
+F03 & Prise de contact
+    & Appel, messagerie instantanée ou formulaire soumis au consentement
+      explicite du parent. \\ \hline
+F04 & Avis
+    & Dépôt d'un avis noté, modération avant publication, réponse de
+      l'établissement, recalcul de la note. \\ \hline
+F05 & Comptes et sessions
+    & Connexion, déconnexion, réinitialisation de mot de passe, redirection
+      vers l'espace correspondant au rôle. \\ \hline
+F06 & Espace établissement
+    & Tenue de la fiche par propositions soumises à validation, galerie,
+      statistiques d'audience, suivi des demandes et de la facturation. \\ \hline
+F07 & Inscription
+    & Dépôt d'une demande de référencement en deux étapes, reprise possible,
+      et récupération commerciale des demandes abandonnées. \\ \hline
+F08 & Permissions déléguées
+    & Attribution et révocation, à tout moment, des permissions du
+      secrétariat du site. \\ \hline
+F09 & Suivi commercial
+    & Pipeline de prospects, attribution des dossiers, relances historisées,
+      commissions. \\ \hline
+F10 & Facturation
+    & Abonnements, paiement à la vue plafonné, émission de factures numérotées,
+      encaissement et sponsoring. \\ \hline
+F11 & Contenu éditorial
+    & Blog soumis à relecture, foire aux questions réordonnable, pages
+      éditoriales et pied de page administrables. \\ \hline
+F12 & Traçabilité
+    & Journal d'audit des actions sensibles, consultable et non modifiable. \\
+\hline
+\end{tabularx}
 \end{table}
 
 \section{Besoins non fonctionnels}
@@ -271,33 +274,33 @@ directement façonné le modèle de données ou l'architecture.
 
 \begin{table}[H]
 \centering
-\small
-\begin{tabularx}{\linewidth}{@{}p{1.1cm}X@{}}
-\toprule
-\textbf{Règle} & \textbf{Énoncé} \\
-\midrule
-RG01 & Un établissement appartient à une seule ville. \\
-RG02 & Un type unique par établissement, parmi sept types référencés. \\
-RG03 & Seules les fiches validées sont publiques. \\
-RG05 & Permissions du secrétariat déléguées et révocables à tout moment. \\
-RG06 & Un avis naît en attente de modération ; il n'est jamais publié d'emblée. \\
-RG08 & La note moyenne est recalculée à chaque décision de modération. \\
-RG09 & Une demande de contact exige le consentement explicite du parent. \\
-RG11 & Un seul abonnement actif par établissement ; remise si l'année est réglée en une fois. \\
-RG12 & Paiement à la vue plafonné par mois, le plafond n'étant jamais dépassé. \\
-RG13 & Essai gratuit d'un mois, toutes options ouvertes. \\
-RG14 & Aucun tarif public ; une fiche ne se publie pas sans encaissement. \\
-RG15 & Toute action d'administration est journalisée. \\
-RG18 & La commission naît à la facturation et n'est réglée qu'après validation. \\
-RG19 & Les établissements sponsorisés apparaissent en tête, par rotation équitable. \\
-RG20 & L'établissement propose, l'administration publie. \\
-RG25 & Rôles nommés, permissions unitaires, révocation immédiate des sessions. \\
-RG26 & Le journal d'audit est immuable et purgé au bout de trois ans. \\
-RG27 & Les attributs de plateforme ne sont pas modifiables par le client. \\
-\bottomrule
-\end{tabularx}
 \caption{Règles de gestion les plus structurantes}
 \label{tab:regles}
+\small
+\begin{tabularx}{\linewidth}{|p{1.1cm}|X|}
+\hline
+\textbf{Règle} & \textbf{Énoncé} \\
+\hline
+RG01 & Un établissement appartient à une seule ville. \\ \hline
+RG02 & Un type unique par établissement, parmi sept types référencés. \\ \hline
+RG03 & Seules les fiches validées sont publiques. \\ \hline
+RG05 & Permissions du secrétariat déléguées et révocables à tout moment. \\ \hline
+RG06 & Un avis naît en attente de modération ; il n'est jamais publié d'emblée. \\ \hline
+RG08 & La note moyenne est recalculée à chaque décision de modération. \\ \hline
+RG09 & Une demande de contact exige le consentement explicite du parent. \\ \hline
+RG11 & Un seul abonnement actif par établissement ; remise si l'année est réglée en une fois. \\ \hline
+RG12 & Paiement à la vue plafonné par mois, le plafond n'étant jamais dépassé. \\ \hline
+RG13 & Essai gratuit d'un mois, toutes options ouvertes. \\ \hline
+RG14 & Aucun tarif public ; une fiche ne se publie pas sans encaissement. \\ \hline
+RG15 & Toute action d'administration est journalisée. \\ \hline
+RG18 & La commission naît à la facturation et n'est réglée qu'après validation. \\ \hline
+RG19 & Les établissements sponsorisés apparaissent en tête, par rotation équitable. \\ \hline
+RG20 & L'établissement propose, l'administration publie. \\ \hline
+RG25 & Rôles nommés, permissions unitaires, révocation immédiate des sessions. \\ \hline
+RG26 & Le journal d'audit est immuable et purgé au bout de trois ans. \\ \hline
+RG27 & Les attributs de plateforme ne sont pas modifiables par le client. \\
+\hline
+\end{tabularx}
 \end{table}
 
 Deux d'entre elles méritent d'être soulignées, parce qu'elles gouvernent des
@@ -326,9 +329,8 @@ le consentement prévu par la loi 09-08. La demande arrive alors dans l'espace d
 l'établissement et dans la file du secrétariat du site, où elle sera traitée puis
 marquée comme telle.
 
-\section{Conclusion}
-
-L'analyse distingue un parcours public à garder simple et des traitements
-internes à outiller finement, le tout encadré par un jeu de règles de gestion
-opposables. Le chapitre suivant traduit ces besoins en architecture, en modèle de
-données et en diagrammes de conception.
+\cloture{L'analyse distingue un parcours public à garder simple et des
+traitements internes à outiller finement, le tout encadré par vingt-sept règles
+de gestion opposables qui constituent le véritable cahier des charges du
+domaine. Le chapitre suivant ouvre la première phase de réalisation et traduit
+ces besoins en modèle de données, en diagrammes et en identité visuelle.}

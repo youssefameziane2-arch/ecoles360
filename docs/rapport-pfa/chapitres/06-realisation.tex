@@ -1,11 +1,19 @@
 %==============================================================================
-%  Chapitre 4 — Réalisation de la plateforme
+%  Chapitre 4 — Développement et interfaces
 %==============================================================================
 
-\chapter{Réalisation de la plateforme}
+\chapitre{Développement et interfaces}
 \label{chap:realisation}
 
-\section{Démarche de réalisation}
+\ouverture{Le développement constitue la deuxième phase du projet. Mené de bout
+en bout, de l'interface jusqu'à la base de données, il a produit un site public,
+trois espaces connectés et un secrétariat doté de permissions révocables. Ce
+chapitre présente chaque espace sous trois angles — sa structure, son apparence
+et son comportement — puis détaille les mécanismes transversaux qui les
+traversent : authentification, contrôle d'accès, journalisation et validation
+des entrées.}
+
+\section{Organisation du développement}
 
 Le travail s'est organisé par parcours plutôt que par couche technique.
 Construire d'abord toute la base de données, puis toute l'API, puis toute
@@ -20,41 +28,58 @@ L'espace établissement et le back-office ont suivi, puisqu'ils alimentent ce
 site. Le suivi commercial et la facturation sont arrivés ensuite, le modèle
 économique ne devenant exploitable qu'une fois le catalogue constitué.
 
-Deux documents ont accompagné ce déroulé et méritent d'être mentionnés, car ils
-ont pesé sur la qualité du résultat. Un inventaire des écrans de la maquette a
-été tenu à jour en continu, avec pour chaque écran son état réel : complet,
-partiel ou absent, et dans les deux derniers cas la raison du manque. Un
-registre des décisions a par ailleurs consigné chaque arbitrage du client, avec
-sa date et son motif. Ce second document s'est révélé indispensable : une règle
-métier décidée oralement et appliquée sans trace redevient, trois semaines plus
-tard, une question ouverte.
+Deux documents ont accompagné ce déroulé. Un inventaire des écrans a été tenu à
+jour en continu, confrontant chaque écran construit à sa maquette, bloc par
+bloc, avec son état réel : complet, partiel ou absent, et dans les deux derniers
+cas la raison du manque. Un registre des décisions a par ailleurs consigné
+chaque arbitrage du client, avec sa date et son motif. Ce second document s'est
+révélé indispensable : une règle métier décidée oralement et appliquée sans
+trace redevient, trois semaines plus tard, une question ouverte.
 
-\section{Site public et recherche}
+\section{Le site public}
 
 Le site public comprend la page d'accueil, la recherche, les fiches détaillées,
 les pages de villes, le blog, la foire aux questions et les pages éditoriales.
 Aucune de ces pages ne demande de compte.
 
-La page d'accueil, présentée en figure~\ref{fig:public-accueil}, organise la
-recherche en deux gestes : le type d'établissement, puis la ville ou le
-quartier. Les critères plus fins — langues, filières, activités, budget — sont
-repliés derrière une recherche avancée, afin que le parcours le plus fréquent
-reste le plus court.
+\subsection{Structure et apparence}
+
+La page d'accueil, présentée en figure~\ref{fig:public-accueil}, applique
+directement les décisions du système de design. La structure suit une
+progression descendante : une bannière qui pose le service, le bloc de recherche
+posé en chevauchement sur cette bannière, une bande d'indicateurs du catalogue,
+puis une sélection d'établissements.
+
+La recherche s'y organise en deux gestes numérotés : le type d'établissement,
+puis la ville ou le quartier. Les critères plus fins — langues, filières,
+activités, budget — sont repliés derrière une recherche avancée, afin que le
+parcours le plus fréquent reste le plus court. Cette hiérarchie est le résultat
+direct des maquettes fonctionnelles : elle place la décision la plus
+discriminante en premier.
 
 \capture{public-accueil}{Page d'accueil : recherche en deux gestes, indicateurs
 du catalogue et sélection d'établissements}
 
-Les résultats, en figure~\ref{fig:public-resultats}, appliquent la RG19 : les
-fiches sponsorisées apparaissent en tête, mais sans jamais évincer un résultat
-pertinent. Une recherche portant sur un type et une ville rend donc tous les
-établissements correspondants, les sponsorisés d'abord, et la rotation entre
-sponsorisés de même niveau évite qu'un seul occupe en permanence la première
-place. Ce point est une exigence de confiance autant qu'une règle technique :
-l'annuaire perdrait sa valeur pour le public s'il se réduisait à un classement
-payant.
+\subsection{La recherche et ses résultats}
 
-\capture{public-resultats}{Résultats de recherche : filtres actifs, mise en
-avant des fiches sponsorisées et moyens de contact directs}
+Les résultats, en figure~\ref{fig:public-resultats}, combinent une liste de
+cartes et une carte géographique. Chaque carte d'établissement porte exactement
+ce qui permet de trancher : le visuel, le nom, la localisation précise au
+quartier, la note moyenne et le nombre d'avis, la fourchette de budget annuel,
+et les boutons de contact direct.
+
+L'écran applique la RG19 : les fiches sponsorisées apparaissent en tête, sans
+jamais évincer un résultat pertinent. Une recherche portant sur un type et une
+ville rend donc tous les établissements correspondants, les sponsorisés
+d'abord, et la rotation entre sponsorisés de même niveau évite qu'un seul
+occupe en permanence la première place. Ce point relève de la confiance autant
+que de la technique : l'annuaire perdrait sa valeur pour le public s'il se
+réduisait à un classement payant.
+
+\capture{public-resultats}{Résultats de recherche : filtres actifs, cartes
+d'établissement et repères géographiques}
+
+\subsection{La fiche d'établissement}
 
 La fiche détaillée, en figure~\ref{fig:public-fiche}, rassemble ce qu'une
 famille cherche à comparer : description, cycles du groupe scolaire, filières,
@@ -65,22 +90,26 @@ fiche incomplète n'offre pas une succession de sections vides.
 \capture{public-fiche}{Fiche d'un établissement : informations pédagogiques,
 avis des familles et prise de contact}
 
+\subsection{L'inscription des établissements}
+
+La page d'inscription, en figure~\ref{fig:public-inscription}, est le point
+d'entrée des écoles. Elle présente les trois formules sans en afficher le prix,
+conformément à la RG14 : le tarif se négocie avec un conseiller et n'est jamais
+public.
+
+Le formulaire y est volontairement découpé en deux temps. La première étape ne
+demande qu'un nom et un numéro ; les informations détaillées ne viennent
+qu'ensuite. Ce découpage répond à un constat : un directeur d'école qui
+abandonne un formulaire de onze champs ne laissait auparavant aucune trace.
+Désormais, une inscription interrompue est enregistrée dès la première étape et
+apparaît dans l'espace commercial, où elle peut être reprise par téléphone. Le
+consentement prévu par la loi 09-08 a donc été déplacé sur cette première
+étape, puisque c'est à ce moment que le numéro est conservé.
+
 \capture{public-inscription}{Page d'inscription : les trois formules de
 visibilité, présentées sans aucun tarif public}
 
-La page d'inscription, en figure~\ref{fig:public-inscription}, est le point
-d'entrée des établissements. Elle présente les trois formules sans en afficher
-le prix, conformément à la RG14 : le tarif se négocie avec un conseiller et
-n'est jamais public. Le formulaire y est volontairement découpé en deux temps.
-La première étape ne demande qu'un nom et un numéro ; les informations
-détaillées ne viennent qu'ensuite. Ce découpage répond à un constat : un
-directeur d'école qui abandonne un formulaire de onze champs ne laissait
-auparavant aucune trace. Désormais, une inscription interrompue est enregistrée
-dès la première étape et apparaît dans l'espace commercial, où elle peut être
-reprise par téléphone. Le consentement prévu par la loi 09-08 a donc été déplacé
-sur cette première étape, puisque c'est à ce moment que le numéro est conservé.
-
-\section{Espace établissement}
+\section{L'espace établissement}
 
 L'espace de l'établissement réunit ce dont une école a besoin pour tenir sa
 présence : un tableau de bord d'audience, l'éditeur de fiche, la galerie, les
@@ -102,37 +131,85 @@ propositions, jamais publiées directement}
 Les photos font exception à ce circuit. Le contrôle existe pour le texte de la
 fiche — tarifs, promesses, effectifs — dont une affirmation fausse engage la
 plateforme. Soumettre une photo de cour de récréation à deux jours d'attente
-aurait découragé la tenue des galeries sans protéger personne ; l'administration
-conserve la possibilité de retirer une image, et toute opération reste
-journalisée.
+aurait découragé la tenue des galeries sans protéger personne ;
+l'administration conserve la possibilité de retirer une image, et toute
+opération reste journalisée.
 
-\section{Back-office d'administration}
+\section{Le back-office d'administration}
 
-Le back-office rassemble les écrans de pilotage. Son tableau de bord, en
-figure~\ref{fig:admin-tableau-de-bord}, présente l'activité récente, les files
-en attente de traitement, l'audience et les derniers encaissements, chaque bloc
-renvoyant vers l'écran qui agit.
+Le back-office rassemble les écrans de pilotage. Il repose sur une structure
+commune à tous ses écrans, décrite ci-dessous, puis se décline par domaine.
+
+\subsection{Une structure unifiée}
+
+Tous les écrans du back-office partagent la même ossature : un panneau latéral
+foncé portant la navigation, un bandeau de titre, et une zone de contenu sur
+fond clair. Cette constance n'est pas qu'esthétique ; elle permet à un
+utilisateur de changer d'écran sans réapprendre où regarder.
+
+Plusieurs éléments transversaux y sont unifiés :
+
+\begin{itemize}
+  \item \textbf{Les boutons d'accès rapide.} Le tableau de bord propose des
+    tuiles d'accès direct vers les écrans qui attendent une action. Elles
+    portent le même libellé que l'entrée de navigation correspondante, afin
+    qu'un même geste porte partout le même nom.
+  \item \textbf{Les compteurs de file.} Chaque entrée de navigation susceptible
+    d'accumuler du travail porte une pastille chiffrée : avis à modérer,
+    modifications de fiche en attente, demandes de contact non traitées,
+    prospects jamais ouverts. Un compteur à zéro n'affiche aucune pastille,
+    afin que la présence d'un chiffre signifie toujours qu'il y a quelque chose
+    à faire.
+  \item \textbf{Les notifications.} Une cloche regroupe les alertes destinées au
+    compte connecté : nouvelle demande, avis en attente, proposition déposée,
+    échéance d'abonnement proche, plafond de vues atteint. La diffusion suit
+    les permissions : un compte qui ne peut pas ouvrir l'écran concerné n'est
+    pas alerté.
+  \item \textbf{Les messages d'erreur.} Toute action refusée affiche le message
+    renvoyé par le serveur, tel quel, dans un bandeau unifié. L'interface ne
+    reformule jamais : un refus de publication indique la marche à suivre
+    — activer l'essai gratuit ou encaisser la facture — plutôt qu'un message
+    générique.
+  \item \textbf{Les états d'écran.} Un indicateur de chargement, un état vide
+    assorti d'une action, et un état d'erreur sont définis pour chaque liste,
+    de sorte qu'aucun écran ne reste blanc sans explication.
+\end{itemize}
+
+\subsection{Le tableau de bord}
+
+Le tableau de bord, en figure~\ref{fig:admin-tableau-de-bord}, constitue la vue
+d'ensemble de la plateforme. Il réunit six blocs : l'activité récente tirée du
+journal, les files à traiter avec leur ancienneté, la courbe d'audience des
+trente derniers jours, le classement des établissements les plus consultés, le
+pipeline commercial et les dernières factures.
+
+Chaque bloc renvoie vers l'écran qui agit plutôt que d'agir lui-même. Ce choix
+est délibéré : l'encaissement d'une facture est une écriture qui débloque la
+publication d'une fiche, avec sa transaction et sa trace ; un second chemin
+depuis un écran de lecture serait un second endroit où la règle pourrait céder.
 
 \capture{admin-tableau-de-bord}{Tableau de bord de l'administration : activité,
-files à traiter, audience et facturation}
+files à traiter, audience, pipeline et facturation}
+
+\subsection{La gestion des établissements}
 
 L'écran des établissements, en figure~\ref{fig:admin-etablissements}, porte les
-décisions de publication. Un point y est significatif : le bouton de validation
-n'aboutit pas tant que la condition de la RG14 n'est pas levée. L'API répond
-alors par un refus explicite indiquant la marche à suivre — activer l'essai
-gratuit ou encaisser la facture — plutôt qu'un message générique. Le même écran
-distingue deux façons de retirer une fiche du site, qu'il aurait été tentant de
-confondre : « en mise à jour » pour une fiche en travaux qui reviendra, et
-« suspendue » pour un retrait jusqu'à réactivation. Les deux produisent le même
-effet pour le public, mais pas la même entrée au journal.
+décisions de publication. Il distingue deux façons de retirer une fiche du site,
+qu'il aurait été tentant de confondre : \og en mise à jour \fg{} pour une fiche
+en travaux qui reviendra, et \og suspendue \fg{} pour un retrait jusqu'à
+réactivation. Les deux produisent le même effet pour le public, mais pas la même
+entrée au journal.
 
 \capture{admin-etablissements}{Administration des établissements : statuts,
 galeries, profils et chaîne de facturation}
 
+\subsection{Le suivi commercial}
+
 Le suivi commercial, en figure~\ref{fig:admin-crm}, présente le pipeline de
-prospection. L'attribution d'un dossier à un commercial y est un acte
-d'administration, et non un libre-service : laisser un vendeur s'attribuer un
-prospect reviendrait à le laisser s'attribuer la commission qui en découlera.
+prospection organisé en six étapes. L'attribution d'un dossier à un commercial y
+est un acte d'administration, et non un libre-service : laisser un vendeur
+s'attribuer un prospect reviendrait à le laisser s'attribuer la commission qui
+en découlera.
 
 \capture{admin-crm}{Suivi commercial : pipeline de prospection et attribution
 des dossiers}
@@ -148,16 +225,28 @@ les déplacer.
 \capture{admin-commerciaux}{Écran des commerciaux : chiffre d'affaires par
 origine, commissions et planchers de tarification}
 
-Le journal d'audit, en figure~\ref{fig:admin-journal}, conserve la trace des
-actions sensibles. Il est en lecture seule, comme l'exige la RG26 : aucune route
-d'écriture ni de suppression n'existe, et le rôle de l'acteur y est figé au
-moment de l'écriture. Un changement de rôle ultérieur ne réécrit donc pas
-l'histoire.
+\subsection{Trafic, statistiques et journal d'audit}
 
-\capture{admin-journal}{Journal d'audit : consultable, filtrable, et dépourvu de
+Deux écrans servent l'observation de la plateforme.
+
+L'écran de statistiques agrège le trafic sur une période choisie, filtrable par
+ville et par type d'établissement : volume de recherches, vues de fiches,
+demandes envoyées, répartition des vues par type et classement des
+établissements les plus consultés. Les traces qui l'alimentent sont écrites
+côté serveur et ne contiennent ni identifiant de visiteur ni adresse réseau :
+elles mesurent une audience, pas des personnes.
+
+Le journal d'audit, en figure~\ref{fig:admin-journal}, conserve la trace des
+actions sensibles : décisions de publication, octrois et révocations de
+permissions, modifications de comptes, émissions et encaissements de factures.
+Il est en lecture seule, comme l'exige la RG26 : aucune route d'écriture ni de
+suppression n'existe, et le rôle de l'acteur y est figé au moment de
+l'écriture. Un changement de rôle ultérieur ne réécrit donc pas l'histoire.
+
+\capture{admin-journal}{Journal d'audit : consultable et filtrable, dépourvu de
 toute route d'écriture}
 
-\section{Secrétariat du site et permissions déléguées}
+\section{Le secrétariat du site et les permissions déléguées}
 
 Le secrétariat constitue la partie la plus remaniée du projet, et celle qui
 illustre le mieux l'effet d'un arbitrage métier sur une architecture.
@@ -182,9 +271,10 @@ l'école destinataire.
 compte de secrétariat portant la permission correspondante}
 
 La même correction a imposé de reformuler les libellés de l'interface. Les
-permissions étaient décrites au singulier — « voir et proposer des modifications
-de \emph{la} fiche » — ce qui, dans le nouveau modèle, aurait conduit un
-administrateur à accorder un accès bien plus large qu'il ne le croyait.
+permissions étaient décrites au singulier — \og voir et proposer des
+modifications de \emph{la} fiche \fg{} — ce qui, dans le nouveau modèle, aurait
+conduit un administrateur à accorder un accès bien plus large qu'il ne le
+croyait.
 
 Deux garde-fous complètent ce dispositif. D'abord, ce que le secrétariat ne
 reçoit pas : créer ou supprimer une fiche, changer son statut, poser un badge de
@@ -195,13 +285,13 @@ auparavant l'administration comme auteur, ce qui aurait attribué à celle-ci un
 geste accompli par une secrétaire. La trace porte désormais le rôle de la
 session.
 
-\section{Espace commercial et chaîne de facturation}
+\section{L'espace commercial et la chaîne de facturation}
 
 L'espace commercial, en figure~\ref{fig:commercial-tableau-de-bord}, donne à
 chaque conseiller son portefeuille, son agenda de relances et ses commissions.
 Il porte aussi les inscriptions laissées en cours, mentionnées plus haut. Leur
-attribution suit une règle simple, arrêtée par le client : tant que personne ne
-l'a prise, une inscription incomplète est visible de tous les commerciaux ; dès
+attribution suit une règle arrêtée par le client : tant que personne ne l'a
+prise, une inscription incomplète est visible de tous les commerciaux ; dès
 qu'un conseiller s'en saisit, elle lui appartient et disparaît de la liste des
 autres. Le second à cliquer reçoit un refus explicite plutôt qu'un écrasement
 silencieux — il doit savoir que le dossier est pris, et non croire l'avoir
@@ -225,7 +315,7 @@ séquence annuelle continue, sans trou ni doublon, et s'obtient donc sous verrou
 plutôt que par une lecture suivie d'une écriture : deux émissions simultanées
 liraient sinon le même numéro.
 
-\section{Authentification et gestion des sessions}
+\section{Authentification, sessions et contrôle d'accès}
 
 \subsection{Protection des mots de passe}
 
@@ -283,9 +373,11 @@ destiné à l'utilisateur. Le code ne change jamais une fois publié, car il
 constitue un contrat ; le message, lui, est rédigé en français et affiché tel
 quel par l'interface, qui ne le reformule pas.
 
-\section{Conclusion}
-
-La réalisation couvre un site public, trois espaces connectés et un secrétariat
-doté de permissions révocables, l'ensemble reposant sur une API qui porte seule
-les règles de gestion. Le chapitre suivant présente la manière dont ces règles
-ont été éprouvées, l'état d'avancement du projet et ce qui reste en attente.
+\cloture{Le développement a produit un site public, trois espaces connectés et
+un secrétariat doté de permissions révocables, l'ensemble reposant sur une
+interface de programmation qui porte seule les règles de gestion. Les choix
+d'apparence y découlent du système de design établi en conception, et les
+mécanismes de sécurité s'appliquent de façon transversale plutôt que route par
+route. Le chapitre suivant présente les deux dernières phases du projet : la
+campagne de tests qui éprouve ces règles, puis le déploiement et l'exploitation
+de la plateforme.}

@@ -30,6 +30,21 @@ const LARGEUR = 1440;
 const HAUTEUR = 900;
 
 /**
+ * Facteur de densité des captures.
+ *
+ * 1,5 ET NON 2, et ce n'est pas un compromis de qualité : à 1,5 une capture
+ * occupe 2160 pixels de large, soit environ 350 points par pouce une fois
+ * posée sur 15 cm dans le rapport — au-delà de ce que l'impression restitue.
+ *
+ * C'EST SURTOUT UNE CONTRAINTE DE LIAISON. Le protocole rend l'image encodée
+ * en base64 dans un message, et au-delà d'une certaine taille la liaison se
+ * ferme : les pages publiques, riches en photographies, dépassaient ce seuil
+ * une fois passées en couleurs. Le symptôme était un arrêt silencieux du
+ * script après la dernière image réussie.
+ */
+const ECHELLE = 1.5;
+
+/**
  * Les écrans du rapport, dans l'ordre où ils y apparaissent.
  *
  * `compte` nul : page publique, aucune session. Sinon le script se connecte
@@ -65,11 +80,34 @@ let socket;
 let numero = 0;
 const attentes = new Map();
 
+/**
+ * UNE COMMANDE SANS RÉPONSE DOIT ÉCHOUER, PAS ATTENDRE. Sans ce délai, une
+ * capture trop lourde pour la liaison laissait le script suspendu
+ * indéfiniment : on ne voyait qu'un arrêt silencieux après la dernière image
+ * réussie, sans savoir laquelle avait échoué ni pourquoi.
+ */
+const DELAI_COMMANDE = 60_000;
+
 function envoyer(method, params = {}, sessionId) {
   const id = ++numero;
 
   return new Promise((resoudre, rejeter) => {
-    attentes.set(id, { resoudre, rejeter });
+    const minuterie = setTimeout(() => {
+      attentes.delete(id);
+      rejeter(new Error(`${method} : aucune réponse après ${DELAI_COMMANDE / 1000} s`));
+    }, DELAI_COMMANDE);
+
+    attentes.set(id, {
+      resoudre: (valeur) => {
+        clearTimeout(minuterie);
+        resoudre(valeur);
+      },
+      rejeter: (erreur) => {
+        clearTimeout(minuterie);
+        rejeter(erreur);
+      },
+    });
+
     socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
   });
 }
@@ -218,7 +256,7 @@ async function capturer(session, ecran) {
     {
       width: LARGEUR,
       height: ecran.hauteur ?? HAUTEUR,
-      deviceScaleFactor: 2,
+      deviceScaleFactor: ECHELLE,
       mobile: false,
     },
     session,
@@ -289,6 +327,17 @@ try {
     else attente.resoudre(message.result);
   });
 
+  // Une liaison coupée doit interrompre les commandes en vol plutôt que les
+  // laisser attendre leur délai une à une.
+  for (const evenement of ['close', 'error']) {
+    socket.addEventListener(evenement, () => {
+      for (const [id, attente] of attentes) {
+        attentes.delete(id);
+        attente.rejeter(new Error(`liaison avec le navigateur ${evenement}`));
+      }
+    });
+  }
+
   await new Promise((resoudre, rejeter) => {
     socket.addEventListener('open', resoudre, { once: true });
     socket.addEventListener('error', rejeter, { once: true });
@@ -300,9 +349,19 @@ try {
   await envoyer('Runtime.enable', {}, session);
   await envoyer('Network.enable', {}, session);
 
-  // LE GRIS, AU NIVEAU DU COMPOSITEUR : aucune règle CSS n'est injectée, donc
-  // aucune mise en page n'est déplacée.
-  await envoyer('Emulation.setEmulatedVisionDeficiency', { type: 'achromatopsia' }, session);
+  /**
+   * EN COULEURS PAR DÉFAUT depuis le 20 octobre 2026, à la demande du client.
+   * Le rapport était d'abord entièrement en noir et blanc ; les captures ont
+   * donc été reprises telles que le navigateur les rend.
+   *
+   * `node capturer.mjs --gris` rétablit les niveaux de gris. La désaturation
+   * se fait alors au niveau du compositeur et non par une règle CSS : un
+   * `filter` posé sur `html` créerait un bloc conteneur et déplacerait tout ce
+   * qui est positionné.
+   */
+  if (process.argv.includes('--gris')) {
+    await envoyer('Emulation.setEmulatedVisionDeficiency', { type: 'achromatopsia' }, session);
+  }
 
   const slug = await slugPublie();
   let connecteComme = null;

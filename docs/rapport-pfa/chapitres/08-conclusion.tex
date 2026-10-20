@@ -2,95 +2,151 @@
 %  Conclusion générale et bibliographie
 %==============================================================================
 
-\chapter*{Conclusion générale}
+\clearpage
+\thispagestyle{plain}
+\null\vfill
+{\centering\huge\bfseries Conclusion générale\par}
+\vfill\null
+\clearpage
+
 \addcontentsline{toc}{chapter}{Conclusion générale}
-\markboth{Conclusion générale}{Conclusion générale}
 
-Ce projet de fin d'année portait sur la conception et la réalisation
-d'\textit{ecoles360.com}, un annuaire en ligne des établissements scolaires
-privés au Maroc, mené durant un stage chez J2HB à Fès. La plateforme réunit un
-parcours public gratuit — recherche, consultation, avis et prise de contact — et
-quatre espaces connectés qui l'alimentent : celui des établissements, le
-back-office d'administration, l'espace commercial et un secrétariat doté de
-permissions déléguées.
+\section*{Conclusion générale}
 
-J'ai assuré la réalisation complète de cette plateforme : l'interface, l'API, le
-modèle de données, les mécanismes d'authentification et d'autorisation, la
-campagne de tests et la chaîne qui l'exécute. Le travail s'est organisé autour
-d'une idée directrice : les vingt-sept règles de gestion issues des livrables
-fonctionnels constituent le produit, et c'est au serveur de les faire respecter.
-L'interface n'en est que l'expression ; lorsqu'elle masque une action, c'est par
-commodité, et le refus serait prononcé de toute façon.
+Ce stage d'application, effectué au sein de la société J2HB à Fès, portait sur
+la conception et le développement d'\textit{ecoles360.com}, un annuaire digital
+des établissements scolaires privés au Maroc. Le point de départ tenait à un
+constat simple : l'information dont une famille a besoin pour choisir une école
+— cycles, filières, langues, localisation précise et budget annuel — demeure
+dispersée entre des sources hétérogènes, et aucune ne la présente de façon
+comparable. L'entreprise, qui exploitait déjà un annuaire des auto-écoles selon
+un modèle éprouvé, souhaitait transposer ce modèle vers un secteur dont les
+objets métier sont sensiblement plus riches. Le travail demandé couvrait
+l'ensemble du cycle de vie de l'application, et non sa seule programmation.
 
-Deux décisions de conception ont porté leurs fruits. La séparation entre
-l'interface et l'API a maintenu un seul endroit où une règle s'écrit, et rend
-possible une évolution ultérieure du rendu sans toucher au domaine. Le choix de
-tester contre des services réels plutôt que contre des substituts a permis
-d'éprouver ce qu'aucun test isolé n'aurait atteint : l'isolation
-transactionnelle, les contraintes d'intégrité et les verrous qui protègent les
-compteurs et la numérotation comptable.
+Le projet s'est déroulé en quatre phases. La \textbf{conception} a commencé par
+l'étude de l'existant et la rédaction des récits utilisateurs, puis a stabilisé
+le modèle de données selon la méthode Merise avant de décrire les comportements
+en UML ; elle s'est poursuivie par les maquettes fonctionnelles, la création de
+l'identité de marque et la constitution d'un système de design de quarante-quatre
+composants, et s'est achevée sur les maquettes haute fidélité. Le
+\textbf{développement} a été mené de bout en bout, autour d'une architecture
+séparant une interface sans pouvoir d'une interface de programmation qui porte
+seule les vingt-sept règles de gestion du domaine. La phase de \textbf{tests} a
+produit une campagne de quatre cent cinquante et un tests d'intégration exécutés
+contre de véritables services et rejoués automatiquement à chaque modification
+proposée. Le \textbf{déploiement}, enfin, repose sur un code versionné, une
+conteneurisation complète, une procédure d'installation documentée pour un
+serveur privé virtuel, et la préparation des éléments techniques nécessaires à
+la déclaration des traitements de données personnelles.
 
-Le bilan technique se lit dans quelques nombres : trente-trois entités, cent
-trente-cinq routes, quarante-cinq écrans dont trente-sept achevés, et quatre
-cent cinquante et un tests automatisés rejoués à chaque modification proposée.
-La chaîne principale du produit est opérationnelle de bout en bout, d'une
-demande de référencement jusqu'à la publication d'une fiche consultée par une
-famille.
-
-Ce qui reste ouvert ne relève pas, pour l'essentiel, du développement. Neuf
-points attendent un arbitrage du client ou une information que lui seul détient :
-la place exacte du paiement à la vue au regard de la règle de publication, les
-montants des planchers de tarification, la définition de deux indicateurs, un
-compte d'envoi de courriel, les mentions légales de l'entreprise et le fichier
-d'alimentation initiale du catalogue. Ils sont consignés plutôt que devinés,
-parce qu'une règle inventée se découvre à la recette — au moment le plus coûteux.
+Le résultat est une plateforme dont la chaîne principale fonctionne de bout en
+bout : un établissement peut être démarché, qualifié, référencé, facturé puis
+publié ; une famille peut le trouver, consulter sa fiche, le contacter et
+l'évaluer ; l'exploitant peut piloter, modérer et conserver la trace de chaque
+décision. Trente-sept des quarante-cinq écrans prévus sont achevés. Les sept
+écrans partiels et le dernier écran restant ne tiennent pas, pour l'essentiel,
+à un travail inabouti : neuf points demeurent ouverts parce qu'ils appellent un
+arbitrage du client ou une information que lui seul détient — la place exacte du
+paiement à la vue au regard de la règle de publication, les montants des
+planchers de tarification, la définition de deux indicateurs, un compte d'envoi
+de courriel, les mentions légales de l'entreprise et le fichier d'alimentation
+initiale du catalogue. Ces points ont été consignés plutôt que devinés, parce
+qu'une règle inventée se découvre à la recette, c'est-à-dire au moment le plus
+coûteux.
 
 Sur le plan personnel, ce stage aura surtout appris la différence entre faire
-fonctionner un programme et en répondre. Un prototype se juge à ce qu'il montre ;
-un produit destiné à l'exploitation se juge à ce qu'il refuse, à ce qu'il trace
-et à ce qu'il laisse vérifier.
+fonctionner un programme et en répondre. Un prototype se juge à ce qu'il
+montre ; un produit destiné à l'exploitation se juge à ce qu'il refuse, à ce
+qu'il trace et à ce qu'il laisse vérifier. Les notions d'authentification, de
+gestion de session, de contrôle d'accès et de protection des données
+personnelles, abordées en formation, ont trouvé ici un terrain d'application où
+chacune a dû produire un comportement observable et testable. Les perspectives
+identifiées — achèvement de la mise en service, campagne de mesure de
+performance, revue de sécurité par un tiers et rendu des pages publiques côté
+serveur pour le référencement naturel — prolongent naturellement ce travail et
+restent possibles sans remettre en cause l'architecture retenue.
 
 %------------------------------------------------------------ Bibliographie ---
-\chapter*{Bibliographie et sources}
-\addcontentsline{toc}{chapter}{Bibliographie et sources}
-\markboth{Bibliographie et sources}{Bibliographie et sources}
+\clearpage
+\chapter*{Bibliographie}
+\addcontentsline{toc}{chapter}{Bibliographie}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{ensaf}
-École Nationale des Sciences Appliquées de Fès, Université Sidi Mohamed Ben
-Abdellah. \emph{Site institutionnel}. \url{https://ensaf.ac.ma/}.
+École Nationale des Sciences Appliquées de Fès. (2026). \emph{Présentation de
+l'établissement et des filières de formation}. Université Sidi Mohamed Ben
+Abdellah. Site web : \url{https://ensaf.ac.ma/}
 
-\bibitem{j2hb}
-J2HB. \emph{Présentation de l'entreprise}.
-\url{https://www.gestionautoecole.com/fr/j2hb}.
+\bibitem{j2hbabout}
+J2HB. (2026). \emph{Présentation de la société : production, importation et
+distribution d'équipements pour les écoles de conduite au Maroc depuis 2003}.
+Site web : \url{https://j2hb.com/about}
+
+\bibitem{j2hbservices}
+J2HB. (2026). \emph{Services et produits : signalétique, documents
+administratifs, équipement des véhicules, formation continue, logiciel de
+gestion et services électroniques}. Site web : \url{https://j2hb.com/services}
+
+\bibitem{autoecoles}
+AutoEcoles.ma. (2026). \emph{Annuaire des auto-écoles au Maroc : recherche par
+ville, avis des candidats et prise de contact}. J2HB. Site web :
+\url{https://autoecoles.ma/}
 
 \bibitem{loi0908}
-Royaume du Maroc. \emph{Loi n\textsuperscript{o} 09-08 relative à la protection
-des personnes physiques à l'égard du traitement des données à caractère
-personnel}. Commission Nationale de contrôle de la protection des Données à
-caractère Personnel (CNDP). \url{https://www.cndp.ma/}.
+Royaume du Maroc. (2009). \emph{Loi n\textsuperscript{o} 09-08 relative à la
+protection des personnes physiques à l'égard du traitement des données à
+caractère personnel}. Bulletin Officiel n\textsuperscript{o} 5714.
 
-\bibitem{livrables}
-J2HB. \emph{Livrables fonctionnels du projet ecoles360} : périmètre, règles de
-gestion RG01 à RG27, contrat d'API et stratégie de tests. Documents internes
-fournis pendant le stage.
+\bibitem{cndp}
+Commission Nationale de contrôle de la protection des Données à caractère
+Personnel. (2026). \emph{Obligations des responsables de traitement et
+procédure de déclaration}. CNDP, Royaume du Maroc. Site web :
+\url{https://www.cndp.ma/}
 
-\bibitem{maquettes}
-J2HB. \emph{Maquettes du site public et des espaces connectés}. Documents
-internes fournis pendant le stage.
+\bibitem{merise}
+Tardieu, H., Rochfeld, A., \& Colletti, R. (2000). \emph{La méthode Merise :
+principes et outils} (2\textsuperscript{e} éd.). Éditions d'Organisation,
+Paris.
 
-\bibitem{nestjs}
-NestJS. \emph{Documentation officielle}. \url{https://docs.nestjs.com/}.
-
-\bibitem{react}
-React. \emph{Documentation officielle}. \url{https://react.dev/}.
-
-\bibitem{prisma}
-Prisma. \emph{Documentation officielle}. \url{https://www.prisma.io/docs}.
+\bibitem{uml}
+Rumbaugh, J., Jacobson, I., \& Booch, G. (2004). \emph{The Unified Modeling
+Language Reference Manual} (2\textsuperscript{e} éd.). Addison-Wesley, Boston.
 
 \bibitem{owasp}
-OWASP Foundation. \emph{Authentication Cheat Sheet} et \emph{Session Management
-Cheat Sheet}. \url{https://cheatsheetseries.owasp.org/}.
+OWASP Foundation. (2025). \emph{Authentication Cheat Sheet et Session
+Management Cheat Sheet}. OWASP Cheat Sheet Series. Site web :
+\url{https://cheatsheetseries.owasp.org/}
+
+\bibitem{nestjs}
+NestJS. (2026). \emph{Documentation officielle : modules, contrôleurs,
+fournisseurs, gardes et intercepteurs}. Site web :
+\url{https://docs.nestjs.com/}
+
+\bibitem{react}
+Meta Open Source. (2026). \emph{React : documentation officielle de la
+bibliothèque d'interfaces utilisateur}. Site web : \url{https://react.dev/}
+
+\bibitem{prisma}
+Prisma. (2026). \emph{Documentation officielle : modélisation du schéma et
+client d'accès typé}. Site web : \url{https://www.prisma.io/docs}
+
+\bibitem{docker}
+Docker Inc. (2026). \emph{Docker documentation : images, conteneurs et
+composition de services}. Site web : \url{https://docs.docker.com/}
+
+\bibitem{git}
+Chacon, S., \& Straub, B. (2014). \emph{Pro Git} (2\textsuperscript{e} éd.).
+Apress. Site web : \url{https://git-scm.com/book/fr/v2}
+
+\bibitem{github}
+GitHub. (2026). \emph{GitHub Actions documentation : workflows d'intégration
+continue et publication d'artefacts}. Site web :
+\url{https://docs.github.com/actions}
+
+\bibitem{figma}
+Figma. (2026). \emph{Figma Help Center : composants, variables et systèmes de
+design}. Site web : \url{https://help.figma.com/}
 
 \end{thebibliography}

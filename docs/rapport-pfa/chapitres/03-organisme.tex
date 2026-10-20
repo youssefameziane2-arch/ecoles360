@@ -2,144 +2,215 @@
 %  Chapitre 1 — Présentation de l'organisme d'accueil
 %==============================================================================
 
-\chapter{Présentation de l'organisme d'accueil}
+\chapitre{Présentation de l'organisme d'accueil}
 
-\section{Introduction}
+\ouverture{Ce premier chapitre situe le projet dans son environnement. Il
+présente la société J2HB, son activité historique dans le secteur de la
+sécurité routière et les produits numériques qu'elle exploite déjà, dont
+l'annuaire des auto-écoles qui a servi de modèle au présent projet. Il précise
+ensuite le cadre pédagogique du stage et le périmètre exact de la mission qui
+m'a été confiée.}
 
-Ce chapitre décrit l'environnement dans lequel le projet a été mené. Il présente
-l'entreprise qui m'a accueilli, l'activité dont ce projet prolonge l'expérience,
-le cadre pédagogique de ce stage et, enfin, le périmètre exact de ma
-contribution.
+\section{Présentation de la société J2HB}
 
-\section{Présentation de J2HB}
+Le stage s'est déroulé au sein de la société \textbf{J2HB}, implantée à Fès, au
+45 avenue Hassan~II, immeuble Wataniya. Créée en 2003, l'entreprise s'est
+spécialisée dans la production, l'importation et la distribution de l'ensemble
+des fournitures et équipements destinés aux écoles de conduite au Maroc, qu'il
+s'agisse du matériel des établissements ou de celui des véhicules
+d'apprentissage~\cite{j2hbabout}.
 
-Le stage s'est déroulé chez J2HB, entreprise établie à Fès dont l'activité
-relève du marketing digital. Son métier consiste à concevoir et exploiter des
-supports en ligne qui donnent de la visibilité aux professionnels d'un secteur
-donné et les mettent en relation avec leur clientèle. L'entreprise ne vend donc
-pas un logiciel à ses clients : elle exploite une audience et en valorise
-l'accès auprès des professionnels qu'elle référence.
+Au-delà de cette activité d'origine, la société conduit des projets et propose
+des solutions visant au développement du secteur de l'enseignement de la
+conduite et, plus largement, de la sécurité routière. L'objectif qu'elle
+affiche est triple : améliorer la formation des nouveaux conducteurs, élever la
+qualité des services et de la gestion des écoles de conduite, et renforcer la
+culture de la sécurité routière dans le pays.
 
-Son activité historique se situe dans le domaine de l'auto-école, avec des
-outils de préparation au permis de conduire et des programmes de gestion
-destinés aux établissements du secteur~\cite{j2hb}. Cette connaissance du
-terrain explique la forme prise par ses supports : des annuaires sectoriels
-plutôt que des sites vitrines isolés.
+\subsection{Activités et gamme de services}
 
-\subsection{L'annuaire des auto-écoles : le modèle de départ}
-
-Avant ce projet, J2HB éditait déjà un annuaire en ligne des auto-écoles. Le
-principe d'un tel annuaire est double. Pour le public, il rassemble en un seul
-endroit des établissements qu'il faudrait autrement chercher un par un, et
-permet de les comparer puis de les contacter. Pour l'entreprise, il constitue un
-actif marketing : l'audience ainsi captée se monnaie auprès des professionnels
-référencés, sous forme de mise en avant ou d'abonnement.
-
-Ce modèle a servi de point de départ à \textit{ecoles360.com}. Il ne s'agissait
-pas de dupliquer un site, mais de transposer un mécanisme éprouvé vers un
-secteur dont les objets métier diffèrent sensiblement. Le
-tableau~\ref{tab:transposition} met en regard les deux domaines.
+L'offre de J2HB couvre aujourd'hui un ensemble cohérent de produits et de
+services, détaillés sur son site institutionnel~\cite{j2hbservices} et repris
+dans le tableau~\ref{tab:servicesj2hb}.
 
 \begin{table}[H]
 \centering
+\caption{Gamme de produits et de services de J2HB}
+\label{tab:servicesj2hb}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.2cm}XX@{}}
-\toprule
+\begin{tabularx}{\linewidth}{|p{4.6cm}|X|}
+\hline
+\textbf{Domaine} & \textbf{Contenu de l'offre} \\
+\hline
+Signalétique et communication
+  & Conception graphique, enseignes et panneaux publicitaires destinés aux
+    établissements. \\
+\hline
+Documents administratifs
+  & Imprimés, carnets et registres réglementaires des écoles de conduite. \\
+\hline
+Équipement des véhicules
+  & Matériel et aménagements spécifiques aux véhicules d'apprentissage. \\
+\hline
+Formation continue
+  & Programmes destinés aux responsables et aux moniteurs d'auto-écoles,
+    ainsi que des programmes de formation au code de la route. \\
+\hline
+Logiciel de gestion
+  & Programme d'administration des écoles de conduite, couvrant les
+    candidats, les sessions et le suivi administratif. \\
+\hline
+Services électroniques
+  & Plateformes en ligne et services numériques associés au secteur. \\
+\hline
+Matériel informatique et bureautique
+  & Équipement des établissements en postes, périphériques et mobilier. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Les produits numériques de l'entreprise}
+
+Trois produits numériques méritent d'être distingués, car ils constituent
+l'expérience sur laquelle s'appuie le présent projet.
+
+\paragraph{Un logiciel de gestion pour les auto-écoles.} Destiné aux
+établissements, il couvre le suivi des candidats, la planification des leçons
+et la gestion administrative quotidienne.
+
+\paragraph{Une application de préparation au code de la route.} Elle s'adresse
+directement aux candidats au permis et prolonge, côté grand public, l'activité
+de formation de l'entreprise.
+
+\paragraph{Un annuaire des auto-écoles.} Exploité à l'échelle nationale, ce site
+référence les écoles de conduite du pays, les présente par ville, affiche les
+avis des candidats et permet de contacter directement
+l'établissement~\cite{autoecoles}. C'est ce produit qui a directement inspiré
+le projet \textit{ecoles360.com}.
+
+\subsection{L'annuaire des auto-écoles : le modèle de départ}
+
+Le fonctionnement de cet annuaire mérite d'être explicité, car il décrit le
+modèle économique que le présent projet transpose. Le site est gratuit et
+ouvert : un candidat au permis y cherche une auto-école dans sa ville, consulte
+les avis déposés par d'autres candidats, compare les offres puis contacte
+l'établissement de son choix. Pour l'entreprise, la valeur réside dans
+l'audience ainsi constituée, qu'elle valorise auprès des professionnels
+référencés sous forme de visibilité.
+
+Ce modèle présente trois caractéristiques que le projet reprend telles quelles :
+l'accès du public est gratuit et sans compte ; aucun tarif n'est affiché
+publiquement, la visibilité se négociant par contrat ; et la mise en relation
+s'arrête au contact direct, la plateforme ne traitant ni réservation ni
+paiement entre le particulier et le professionnel.
+
+Le tableau~\ref{tab:transposition} met en regard les deux domaines et montre où
+se situent les écarts.
+
+\begin{table}[H]
+\centering
+\caption{Transposition du modèle de l'annuaire d'auto-écoles à l'enseignement privé}
+\label{tab:transposition}
+\small
+\begin{tabularx}{\linewidth}{|p{3.0cm}|X|X|}
+\hline
 \textbf{Notion} & \textbf{Annuaire des auto-écoles} & \textbf{ecoles360.com} \\
-\midrule
+\hline
 Entité référencée
   & Auto-école
   & Établissement scolaire privé \\
-\addlinespace[2pt]
+\hline
 Offre présentée
   & Forfaits de formation au permis
   & Cycles, filières, langues, activités et budget annuel \\
-\addlinespace[2pt]
+\hline
 Recherche du public
   & Par ville
-  & Par ville, par type d'établissement et par critères pédagogiques \\
-\addlinespace[2pt]
+  & Par ville, quartier, type d'établissement et critères pédagogiques \\
+\hline
 Prise de contact
   & Appel de l'établissement
   & Appel, messagerie instantanée ou formulaire de demande \\
-\addlinespace[2pt]
+\hline
 Avis du public
-  & Non structuré
+  & Avis des candidats
   & Avis modérés, note moyenne recalculée, réponse de l'établissement \\
-\addlinespace[2pt]
+\hline
 Valeur pour le professionnel
   & Visibilité auprès des candidats au permis
   & Visibilité auprès des familles en recherche d'école \\
-\addlinespace[2pt]
+\hline
 Source de revenus
   & Visibilité des professionnels référencés
-  & Abonnement mensuel ou annuel, paiement à la vue, mise en avant sponsorisée \\
-\bottomrule
+  & Abonnement, paiement à la vue, mise en avant sponsorisée \\
+\hline
 \end{tabularx}
-\caption{Transposition du modèle de l'annuaire d'auto-écoles à l'enseignement privé}
-\label{tab:transposition}
 \end{table}
 
-La différence la plus lourde de conséquences ne se lit pas dans ce tableau : une
-auto-école se décrit par un petit nombre d'attributs homogènes, tandis qu'un
-établissement scolaire peut couvrir plusieurs cycles, ouvrir des filières
-différentes selon les niveaux et appartenir à un groupe scolaire. Le modèle de
-données s'en trouve nettement plus riche, et le chapitre~\ref{chap:conception}
-y revient.
+La différence la plus lourde de conséquences n'apparaît pas dans ce tableau.
+Une auto-école constitue une entité simple ; un établissement scolaire peut
+couvrir plusieurs cycles — crèche, primaire, collège, lycée — appartenir à un
+groupe scolaire et ouvrir des filières distinctes selon les niveaux. Le modèle
+de données en est sensiblement plus riche, et le chapitre~\ref{chap:conception}
+y revient en détail.
 
 \subsection{Organisation et encadrement}
 
-L'encadrement en entreprise a été assuré par \EncadrantEntreprise, qui a tenu
-le rôle de porteur fonctionnel : définition du périmètre, arbitrage des règles
-de gestion et validation des écrans livrés. L'encadrement pédagogique est assuré
-par \EncadrantEcole.
+L'encadrement du stage a été assuré par \EncadrantEntreprise, qui a tenu le rôle
+de porteur fonctionnel : définition du périmètre, arbitrage des règles de
+gestion et validation des écrans livrés. Le suivi technique a été assuré par
+MM. Mohamed ESSLASSI et Saad CHAIB, informaticiens de la société, notamment sur
+les choix d'architecture et les questions de mise en production.
 
-Le suivi s'est organisé autour de démonstrations régulières du produit en cours
-de construction. Ce mode de travail a eu une conséquence directe sur la méthode :
-plusieurs règles métier n'ont pas été fixées au début du projet mais tranchées
-en cours de route, à la vue d'un écran. Le chapitre~\ref{chap:validation}
-revient sur la façon dont ces arbitrages ont été tracés, et sur ceux qui restent
-attendus.
+Le travail s'est organisé autour de démonstrations régulières du produit en
+cours de construction. Ce mode de suivi a eu une conséquence directe sur la
+méthode : plusieurs règles métier n'ont pas été arrêtées au lancement du projet,
+mais tranchées en cours de route, à la vue d'un écran.
 
-\section{Cadre pédagogique}
+\section{Cadre pédagogique du stage}
 
-Ce travail s'inscrit dans le projet de fin d'année de la filière Génie des
-Systèmes Communicants et Sécurité Informatique de l'École Nationale des Sciences
+Ce travail s'inscrit dans le \NatureStage{} de la filière Génie des Systèmes
+Communicants et Sécurité Informatique de l'École Nationale des Sciences
 Appliquées de Fès, composante de l'Université Sidi Mohamed Ben
 Abdellah~\cite{ensaf}.
 
 Le sujet se prête particulièrement à cette filière. Une plateforme servant un
 public anonyme et quatre catégories d'utilisateurs connectés oblige à traiter
 concrètement l'authentification, la gestion de session, le contrôle d'accès et
-la protection des données personnelles — notions abordées en cours, mais dont la
-mise en œuvre sur un produit destiné à l'exploitation soulève des questions que
-l'exercice académique ne pose pas. La présence de données personnelles de
-familles, soumises à la loi marocaine 09-08 relative à la protection des
-personnes physiques à l'égard du traitement des données à caractère
-personnel~\cite{loi0908}, a notamment imposé des choix explicites de
-conservation et de purge.
+la protection des données personnelles. Ces notions sont abordées en cours,
+mais leur mise en œuvre sur un produit destiné à l'exploitation soulève des
+questions que l'exercice académique ne pose pas : que répondre à une requête
+portant sur une ressource que l'on n'a pas le droit de voir, comment révoquer
+un accès immédiatement, ou combien de temps conserver le numéro de téléphone
+d'un parent.
+
+Ce dernier point n'est d'ailleurs pas théorique. La collecte de coordonnées de
+familles place la plateforme dans le champ de la loi marocaine 09-08 relative à
+la protection des personnes physiques à l'égard du traitement des données à
+caractère personnel~\cite{loi0908}, ce qui a imposé des choix explicites de
+consentement, de conservation et de purge.
 
 \section{Mission et contribution personnelle}
 
-Ma mission a porté sur la réalisation complète de la plateforme. Elle comprend
-l'interface publique et les quatre espaces connectés, l'API qui les alimente, le
-modèle de données, les mécanismes d'authentification et d'autorisation, la
-campagne de tests et la chaîne d'intégration continue qui l'exécute.
+La mission qui m'a été confiée porte sur la réalisation complète de la
+plateforme. Elle couvre les quatre phases énoncées en introduction : la
+conception, le développement de bout en bout, la campagne de tests et le
+déploiement.
 
-Les maquettes de l'ensemble des écrans ont été fournies par l'entreprise, de
-même que les documents fonctionnels définissant les règles de gestion. Mon
-travail a consisté à les traduire en une application, ce qui a supposé d'en
-relever les contradictions et de les faire trancher plutôt que de choisir à la
-place du client : ce point est développé au chapitre~\ref{chap:validation}.
+Les documents fonctionnels définissant le périmètre et les règles de gestion
+ont été fournis par l'entreprise, de même que les orientations attendues pour
+chaque écran. La conception détaillée — modélisation des données, diagrammes,
+maquettes, identité visuelle et système de design — ainsi que l'intégralité de
+la réalisation technique relèvent de mon travail.
 
-Pour que cette contribution soit lisible, le rapport la présente par couches —
-les interfaces, les traitements métier, le modèle de données et les mécanismes
-de protection — plutôt que comme une succession d'écrans. Une capture montre ce
-qu'un utilisateur voit ; elle ne dit rien de la règle qui s'applique derrière.
+Une part de la mission a consisté à relever les contradictions entre les
+documents reçus et à les faire trancher, plutôt qu'à décider à la place du
+client. Le chapitre~\ref{chap:validation} revient sur ce point, qui s'est
+révélé plus structurant que prévu.
 
-\section{Conclusion}
-
-J2HB apportait à ce projet un modèle économique éprouvé et une connaissance des
-annuaires sectoriels ; le secteur de l'enseignement privé y ajoutait une
-richesse fonctionnelle propre. Le chapitre suivant traduit ce cadre en acteurs,
-en besoins et en règles de gestion opposables.
+\cloture{La société J2HB apportait à ce projet un modèle économique éprouvé par
+son annuaire des auto-écoles, une connaissance fine des annuaires sectoriels et
+un socle technique déjà en exploitation. Le secteur de l'enseignement privé y
+ajoutait une richesse fonctionnelle propre, qui interdisait de simplement
+dupliquer l'existant. Le chapitre suivant traduit ce cadre en acteurs, en
+besoins et en règles de gestion opposables.}

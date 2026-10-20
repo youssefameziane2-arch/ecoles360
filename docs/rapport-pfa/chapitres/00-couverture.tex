@@ -1,91 +1,106 @@
 %==============================================================================
-%  Page de garde
+%  Page de garde — reprise du modèle officiel fourni par l'école
 %==============================================================================
 
 \begin{titlepage}
 \thispagestyle{empty}
+\setstretch{1.1}
+
+%--------------------------------------------------------- Bandeau d'en-tête --
+% Le bandeau reprend celui du modèle : logo de l'université à gauche, puis les
+% intitulés de l'université et de l'école.
+%
+% LES LIGNES EN ARABE ET EN TIFINAGH NE SONT PAS REPRODUITES ICI : pdfLaTeX ne
+% sait pas les composer sans une chaîne de polices supplémentaire. Pour obtenir
+% le bandeau exact du modèle Word, l'exporter en image depuis celui-ci et la
+% déposer dans figures/entete-ensaf.png : elle sera alors utilisée telle quelle.
+
+\IfFileExists{figures/entete-ensaf.png}{%
+  \noindent\includegraphics[width=\linewidth]{figures/entete-ensaf}%
+}{%
+  \noindent
+  \begin{minipage}[c]{0.16\linewidth}
+    \IfFileExists{figures/logo-usmba.png}
+      {\includegraphics[height=2.1cm]{figures/logo-usmba}}{}
+  \end{minipage}%
+  \begin{minipage}[c]{0.83\linewidth}
+    \centering\footnotesize
+    \textsc{Université Sidi Mohamed Ben Abdellah}\\[2pt]
+    \textsc{École Nationale des Sciences Appliquées de Fès}
+  \end{minipage}
+}
+
+\vspace{2pt}
+\noindent\rule{\linewidth}{0.8pt}
+
+\vspace{1.4cm}
+
+%---------------------------------------------------------------- Corps ------
 \centering
-\setstretch{1.15}
 
-\vspace*{0.4cm}
-
-% Les deux logos sont facultatifs : sans les fichiers, la ligne reste vide et
-% la compilation se poursuit.
-\begin{minipage}[c]{0.45\linewidth}
-  \centering
-  \IfFileExists{figures/logo-ensaf.png}
-    {\includegraphics[height=2.2cm]{figures/logo-ensaf}}{}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.45\linewidth}
-  \centering
-  \IfFileExists{figures/logo-usmba.png}
-    {\includegraphics[height=2.2cm]{figures/logo-usmba}}{}
-\end{minipage}
+{\Huge\bfseries \NatureStage\par}
 
 \vspace{0.9cm}
 
-{\Huge\bfseries Rapport de PFA\par}
-
-\vspace{0.5cm}
-
-{\Large Projet de Fin d'Année\par}
-
-\vspace{0.25cm}
-
-{\large \NiveauEtude\par}
+{\Large \NiveauEtude\par}
 
 \vspace{0.7cm}
 
-{\large Filière : \Filiere\par}
-
-\vspace{1.0cm}
-
-{\large Stage réalisé au sein de\par}
-
-\vspace{0.3cm}
-
-{\LARGE\bfseries \Entreprise\par}
-
-\vspace{1.0cm}
-
-\rule{0.78\linewidth}{0.5pt}
-
-\vspace{0.5cm}
-
-{\large Sujet du projet\par}
-
-\vspace{0.4cm}
-
-{\LARGE\bfseries Conception et réalisation d'une plateforme web\\[2pt]
-d'annuaire des établissements scolaires privés\par}
-
-\vspace{0.45cm}
-
-{\Large\itshape ecoles360.com\par}
-
-\vspace{0.5cm}
-
-\rule{0.78\linewidth}{0.5pt}
-
-\vfill
-
-{\large Période du stage : du \DateDebut{} au \DateFin\par}
-
-\vspace{0.8cm}
-
-\begin{minipage}{0.9\linewidth}
-  \setstretch{1.4}
-  \large
-  \textbf{Réalisé par :} \NomEtudiant\par
-  \textbf{Encadrant ENSAF :} \EncadrantEcole\par
-  \textbf{Encadrant entreprise :} \EncadrantEntreprise\par
-  \textbf{Membre du jury :} \MembreJury\par
-\end{minipage}
+{\Large Génie \Filiere\par}
 
 \vspace{1.1cm}
 
-{\large Année universitaire : \AnneeUniversitaire\par}
+{\Large Stage réalisé au sein de : \textbf{\Entreprise}\par}
+
+\vspace{0.9cm}
+
+\IfFileExists{figures/logo-ecoles360.png}
+  {\includegraphics[height=2.0cm]{figures/logo-ecoles360}\par}{}
+
+\vspace{0.9cm}
+
+\rule{0.8\linewidth}{0.5pt}
 
 \vspace{0.5cm}
+
+{\Large\bfseries Sujet de stage\par}
+
+\vspace{0.4cm}
+
+{\LARGE\bfseries \SujetStage\par}
+
+\vspace{0.35cm}
+
+{\Large\itshape \NomDuSite\par}
+
+\vspace{0.5cm}
+
+\rule{0.8\linewidth}{0.5pt}
+
+\vspace{0.9cm}
+
+{\large Période de stage : \PeriodeStage\par}
+
+\vfill
+
+%--------------------------------------------------------------- Signatures --
+\begin{minipage}{0.95\linewidth}
+  \setstretch{1.45}
+  \large
+  \noindent Réalisé par \NomEtudiant\par
+  \vspace{0.3cm}
+  \noindent Encadrant ENSAF \hfill \EncadrantEcole\par
+  \noindent Encadrant Société \hfill \EncadrantEntreprise\par
+  \vspace{0.3cm}
+  \noindent Membres de jury :\par
+  \noindent\hspace{1.2em}-- \MembreJury\par
+\end{minipage}
+
+% Le modèle fourni par l'école ne porte pas d'année universitaire : la ligne
+% n'est donc pas reproduite. Pour l'ajouter, décommenter ce qui suit.
+% \vspace{1.0cm}
+% {\large Année universitaire : 2025--2026\par}
+
+\vspace{0.4cm}
 
 \end{titlepage}

@@ -1,11 +1,19 @@
 %==============================================================================
-%  Chapitre 5 — Validation, résultats et bilan
+%  Chapitre 5 — Tests, déploiement et exploitation
 %==============================================================================
 
-\chapter{Validation, résultats et bilan}
+\chapitre{Tests, déploiement et exploitation}
 \label{chap:validation}
 
-\section{Stratégie de validation}
+\ouverture{Les deux dernières phases du projet font l'objet de ce chapitre. La
+phase de tests a produit une campagne automatisée exécutée contre de véritables
+services et rejouée à chaque modification. La phase de déploiement couvre le
+versionnement du code, sa mise en conteneurs, l'installation sur un serveur
+privé virtuel et les démarches liées aux données personnelles collectées. Le
+chapitre se termine par l'état d'avancement du projet, les décisions encore
+attendues et le bilan personnel de ce stage.}
+
+\section{Stratégie de tests}
 
 Les règles de gestion décrites au chapitre~\ref{chap:besoins} ne valent que si
 elles tiennent à l'exécution. Une relecture de code ne le démontre pas : elle
@@ -15,12 +23,13 @@ vérifications manuelles pour ce qu'aucun test ne peut juger.
 
 Trois décisions ont structuré cette campagne.
 
-\paragraph{Des tests d'intégration plutôt que des tests unitaires isolés.}
-Les règles éprouvées ici sont transversales : un refus de publication fait
+\paragraph{Des tests d'intégration plutôt que des tests unitaires isolés.} Les
+règles éprouvées ici sont transversales : un refus de publication fait
 intervenir une route, un contrôle d'accès, une transaction et plusieurs tables.
 Vérifier chaque fragment séparément, avec des substituts, aurait prouvé que
 chaque pièce fonctionne sans rien dire de leur assemblage. Les tests montent
-donc l'application entière et l'interrogent par des requêtes HTTP réelles.
+donc l'application entière et l'interrogent par des requêtes réelles, exactement
+comme le ferait un navigateur.
 
 \paragraph{Des services réels, et non des substituts en mémoire.} La base de
 données et le serveur de sessions utilisés par les tests sont ceux du produit,
@@ -34,9 +43,9 @@ en attente — et aucun n'aurait été testable autrement.
 \paragraph{Des invariants plutôt que des valeurs figées.} La base n'étant pas
 remise à zéro entre deux exécutions, un test qui attendrait un décompte exact
 passerait une fois puis échouerait. Les assertions portent donc sur des
-variations et des propriétés — « ce compteur a augmenté d'une unité », « cette
-fiche n'apparaît pas dans la liste » — et chaque test fabrique lui-même les
-données dont il dépend.
+variations et des propriétés — \og ce compteur a augmenté d'une unité \fg{},
+\og cette fiche n'apparaît pas dans la liste \fg{} — et chaque test fabrique
+lui-même les données dont il dépend.
 
 \section{Plan de tests fonctionnels}
 
@@ -46,49 +55,61 @@ vingt-quatre suites existantes comptent plusieurs centaines d'assertions.
 
 \begin{table}[H]
 \centering
+\caption{Scénarios de validation représentatifs}
+\label{tab:scenarios}
 \small
-\begin{tabularx}{\linewidth}{@{}p{0.9cm}p{4.2cm}X@{}}
-\toprule
+\begin{tabularx}{\linewidth}{|p{0.9cm}|p{4.0cm}|X|}
+\hline
 \textbf{ID} & \textbf{Scénario} & \textbf{Comportement attendu} \\
-\midrule
+\hline
 T01 & Recherche filtrée
     & Seules les fiches validées remontent ; les sponsorisées précèdent sans
       évincer (RG03, RG19). \\
+\hline
 T02 & Fiche non publiée
     & La ressource répond \emph{introuvable}, jamais \emph{interdit} (RG03). \\
+\hline
 T03 & Demande de contact
     & Le dépôt est refusé sans consentement explicite (RG09). \\
+\hline
 T04 & Modération d'un avis
     & L'avis naît en attente ; la note moyenne est recalculée à la décision
       (RG06, RG08). \\
+\hline
 T05 & Proposition de fiche
     & L'établissement ne peut pas écrire directement ; une seule proposition
       reste en attente à la fois (RG20). \\
+\hline
 T06 & Publication sous condition
     & La validation est refusée tant que l'abonnement n'est pas encaissé
       (RG14). \\
+\hline
 T07 & Plafond de vues
     & Le compteur s'arrête au plafond et ne le dépasse jamais, y compris sous
       accès simultanés (RG12). \\
+\hline
 T08 & Numérotation des factures
     & Deux émissions successives produisent deux numéros distincts et
       consécutifs (RG14). \\
+\hline
 T09 & Permission déléguée
     & Une permission accordée ouvre l'écran correspondant ; révoquée, elle le
       referme immédiatement (RG05). \\
+\hline
 T10 & Périmètre du secrétariat
-    & Les écrans d'administration de la plateforme restent refusés, quelles
-      que soient les permissions accordées (RG25). \\
+    & Les écrans d'administration de la plateforme restent refusés, quelles que
+      soient les permissions accordées (RG25). \\
+\hline
 T11 & Suspension de compte
     & La session en cours est détruite sans attendre son expiration (RG25). \\
+\hline
 T12 & Attribut de plateforme
     & Une charge utile contenant un attribut réservé est rejetée (RG27). \\
+\hline
 T13 & Journal d'audit
     & Aucune route de modification ni de suppression n'existe (RG26). \\
-\bottomrule
+\hline
 \end{tabularx}
-\caption{Scénarios de validation représentatifs}
-\label{tab:scenarios}
 \end{table}
 
 \section{Résultats des vérifications}
@@ -99,29 +120,33 @@ version présentée.
 
 \begin{table}[H]
 \centering
+\caption{Synthèse des vérifications sur la version présentée}
+\label{tab:resultats}
 \small
-\begin{tabularx}{\linewidth}{@{}p{5.0cm}X@{}}
-\toprule
+\begin{tabularx}{\linewidth}{|p{4.6cm}|X|}
+\hline
 \textbf{Vérification} & \textbf{Résultat} \\
-\midrule
+\hline
 Vérification des types
   & Aucune erreur, sur l'API comme sur l'interface. \\
+\hline
 Analyse statique
   & Aucune alerte, seuil fixé à zéro avertissement toléré. \\
+\hline
 Tests d'intégration
   & \textbf{451 tests répartis en 24 suites, tous passants}, exécutés contre une
     base de données et un serveur de sessions réels. \\
+\hline
 Tests de concurrence
   & Les trois invariants protégés par verrou sont éprouvés avec des clients
     distincts, sans annulation de transaction qui masquerait le comportement. \\
+\hline
 Contrôle manuel
-  & Parcours joués au navigateur avec un compte de chaque rôle, sur les écrans
+  & Parcours joués au navigateur avec un compte de chaque rôle, sur les aspects
     que les tests ne peuvent pas juger : lisibilité, enchaînements, rendu
     mobile. \\
-\bottomrule
+\hline
 \end{tabularx}
-\caption{Synthèse des vérifications sur la version présentée}
-\label{tab:resultats}
 \end{table}
 
 Le tableau~\ref{tab:volumes} donne quelques ordres de grandeur du travail
@@ -130,21 +155,28 @@ périmètre couvert.
 
 \begin{table}[H]
 \centering
-\small
-\begin{tabular}{@{}lr@{}}
-\toprule
-\textbf{Élément} & \textbf{Volume} \\
-\midrule
-Entités du modèle de données & 33 \\
-Routes exposées par l'API & 135 \\
-Modules fonctionnels & 18 \\
-Écrans de l'interface & 45 \\
-Suites de tests & 24 \\
-Tests automatisés & 451 \\
-\bottomrule
-\end{tabular}
 \caption{Ordres de grandeur du périmètre réalisé}
 \label{tab:volumes}
+\small
+\begin{tabular}{|l|r|}
+\hline
+\textbf{Élément} & \textbf{Volume} \\
+\hline
+Entités du modèle de données & 33 \\
+\hline
+Routes exposées par l'API & 135 \\
+\hline
+Modules fonctionnels & 18 \\
+\hline
+Écrans de l'interface & 45 \\
+\hline
+Composants du système de design & 44 \\
+\hline
+Suites de tests & 24 \\
+\hline
+Tests automatisés & 451 \\
+\hline
+\end{tabular}
 \end{table}
 
 \section{Intégration continue}
@@ -153,50 +185,209 @@ La campagne de tests ne vaut que si elle est rejouée. Une chaîne d'intégratio
 continue se déclenche donc à chaque proposition de modification : elle démarre
 une base de données et un serveur de sessions neufs, prépare le jeu de données,
 puis exécute l'intégralité des suites ainsi que les vérifications de types et
-d'analyse statique.
+d'analyse statique. Une proposition dont la chaîne échoue n'est pas fusionnée.
 
 Ce dispositif a eu un effet concret sur la méthode de travail. Il rend la
-réponse à la question « est-ce que cela fonctionne encore ? » automatique et
-reproductible, là où elle reposait auparavant sur la mémoire de ce qui avait été
-testé. Il a notamment révélé des défauts qui ne se manifestaient pas sur le
+réponse à la question \og est-ce que cela fonctionne encore ? \fg{} automatique
+et reproductible, là où elle reposait auparavant sur la mémoire de ce qui avait
+été testé. Il a notamment révélé des défauts qui ne se manifestaient pas sur le
 poste de développement, parce que celui-ci conserve des données d'une exécution
 à l'autre alors que la chaîne repart d'une base vide.
+
+\section{Déploiement}
+
+\subsection{Versionnement du code}
+
+L'ensemble du projet est versionné avec \textit{Git}~\cite{git} et hébergé sur
+\textit{GitHub}~\cite{github}. Le dépôt suit une organisation simple et
+volontairement stricte : une branche principale qui doit rester fonctionnelle à
+tout moment, et une branche par tâche, fusionnée par une proposition de
+modification une fois la chaîne d'intégration continue au vert.
+
+Cette discipline a une conséquence pratique au-delà de la gestion du code. La
+proposition de modification constitue le point où les tests s'exécutent sur une
+base neuve ; c'est donc elle, et non le poste de développement, qui fait foi.
+Les messages de validation sont rédigés pour expliquer \emph{pourquoi} une
+modification a été faite, l'historique tenant lieu de mémoire du projet une fois
+le stage terminé.
+
+\subsection{Mise en conteneurs}
+
+L'application est intégralement conteneurisée avec \textit{Docker}. Deux images
+sont construites, l'une pour l'interface web et l'autre pour l'API, et la
+composition décrit l'ensemble des services nécessaires à l'exécution :
+l'interface, l'API, les tâches planifiées, la base de données, le serveur de
+sessions et le proxy frontal.
+
+Deux bénéfices justifient ce choix. Le premier est la reproductibilité : les
+mêmes versions de base de données et de serveur de sessions s'exécutent sur le
+poste de développement, dans la chaîne d'intégration continue et en production,
+ce qui supprime toute une classe d'écarts entre environnements. Le second est
+la nature du déploiement, décrite ci-après.
+
+\subsection{Mise en production sur serveur privé virtuel}
+
+La cible de déploiement est un serveur privé virtuel sous distribution Linux de
+support long terme, dimensionné à deux processeurs virtuels, huit gigaoctets de
+mémoire et cent gigaoctets de stockage rapide. Le serveur est préparé selon une
+procédure documentée dont les points principaux sont :
+
+\begin{itemize}
+  \item un \textbf{utilisateur de déploiement} non privilégié, membre du groupe
+    autorisé à piloter les conteneurs ; la connexion à distance se fait par clé
+    uniquement, le compte administrateur et l'authentification par mot de passe
+    étant tous deux désactivés ;
+  \item un \textbf{pare-feu} n'ouvrant que trois ports — connexion distante,
+    web clair et web chiffré — complété par un outil de bannissement des
+    tentatives répétées ;
+  \item un \textbf{certificat} obtenu auprès d'une autorité gratuite et
+    renouvelé automatiquement, le proxy frontal redirigeant tout le trafic clair
+    vers sa version chiffrée ;
+  \item une \textbf{rotation des journaux} des conteneurs, bornée en taille et
+    en nombre de fichiers : sans elle, les journaux remplissent le disque en
+    quelques mois et la base refuse d'écrire avant que quiconque s'en aperçoive.
+\end{itemize}
+
+Le déploiement lui-même ne reconstruit rien. Les images sont produites par la
+chaîne d'intégration continue, publiées dans un registre, et le serveur se
+contente de désigner la version à exécuter. Cette façon de faire retire de la
+production la chaîne de construction, ses dépendances de développement et son
+risque d'échouer à mi-parcours ; elle rend par ailleurs le retour arrière
+trivial, puisqu'il suffit de désigner la version précédente.
+
+\subsection{Déclaration des traitements de données personnelles}
+
+La plateforme collecte des données à caractère personnel : coordonnées des
+parents déposant une demande de contact, comptes des établissements et du
+personnel, contenu des avis. Ces traitements entrent dans le champ de la loi
+09-08 et doivent faire l'objet d'une déclaration auprès de la Commission
+Nationale de contrôle de la protection des Données à caractère
+Personnel~\cite{cndp}.
+
+Le travail réalisé a consisté à préparer cette démarche du côté technique, en
+rendant explicite ce qu'un dossier de déclaration doit décrire :
+
+\begin{itemize}
+  \item la \textbf{finalité} de chaque traitement : mise en relation d'une
+    famille avec un établissement, gestion du compte d'un professionnel,
+    modération éditoriale, suivi commercial et facturation ;
+  \item les \textbf{catégories de données} collectées, et leur minimisation :
+    une demande de contact ne retient qu'un nom, un numéro et un message
+    facultatif ; les traces d'audience ne contiennent ni identifiant de visiteur
+    ni adresse réseau ;
+  \item le \textbf{consentement}, recueilli explicitement avant tout envoi de
+    formulaire, l'action étant impossible tant que la case n'est pas cochée ;
+  \item les \textbf{destinataires} : seuls les comptes habilités accèdent aux
+    coordonnées, ce qui constitue la raison d'être de la permission dédiée ;
+  \item la \textbf{durée de conservation} et la purge automatique à son terme,
+    exécutée par une tâche planifiée.
+\end{itemize}
+
+La déclaration administrative elle-même relève de l'entreprise, en tant que
+responsable du traitement ; le rôle du stage s'est arrêté à la préparation des
+éléments techniques qu'elle suppose.
+
+\subsection{État de la mise en production}
+
+Il convient d'être précis sur ce point. La construction des images, leur
+publication, le démarrage des services et les contrôles de santé ont été
+vérifiés. La procédure d'installation du serveur, le script de déploiement par
+version et la procédure de retour arrière sont écrits et documentés. En
+revanche, le chiffrement du transport, le proxy frontal, le renouvellement
+automatique des certificats et l'exécution du script de déploiement de bout en
+bout n'ont pas pu être éprouvés faute d'accès à un serveur pendant la période du
+stage. Ces points constituent la première étape de la mise en service
+effective.
+
+\section{Exploitation, sécurité et maintenance}
+
+Au-delà de la mise en ligne, l'exploitation d'une plateforme suppose un
+dispositif de suivi. Le tableau~\ref{tab:exploitation} récapitule les mesures
+prévues et leur état.
+
+\begin{table}[H]
+\centering
+\caption{Mesures d'exploitation et de maintenance}
+\label{tab:exploitation}
+\small
+\begin{tabularx}{\linewidth}{|p{3.6cm}|X|}
+\hline
+\textbf{Mesure} & \textbf{Dispositif} \\
+\hline
+Santé des services
+  & Chaque conteneur expose un contrôle de santé, et l'API une sonde dédiée qui
+    vérifie l'accès à la base de données et au serveur de sessions. Un service
+    dont la sonde échoue ne reçoit pas de trafic. \\
+\hline
+Mises à jour
+  & Mise à jour par nouvelle version d'image, jamais par modification sur le
+    serveur. Le retour arrière consiste à désigner la version précédente. \\
+\hline
+Analyse de performance
+  & Mesure des temps de réponse des routes les plus sollicitées, et suivi de la
+    taille des réponses de recherche, qui conditionne le rendu mobile. \\
+\hline
+Journaux
+  & Journaux de conteneurs bornés en taille et en nombre ; journal d'audit
+    applicatif distinct, purgé à son terme légal. \\
+\hline
+Sauvegardes
+  & Export quotidien de la base, compressé et daté, conservé hors du conteneur
+    qui le produit. L'externalisation vers un stockage distinct et le
+    chiffrement de l'archive restent à mettre en place. \\
+\hline
+Restauration
+  & Procédure documentée de restauration à partir d'un export. Une sauvegarde
+    dont la restauration n'a jamais été essayée ne constitue pas une sauvegarde. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Ce dernier point mérite d'être souligné, car il relève directement de la
+discipline de sécurité enseignée en filière : un dispositif de sauvegarde ne
+vaut que par sa restauration éprouvée, et une procédure non essayée doit être
+présentée comme une intention, non comme une garantie.
 
 \section{État d'avancement et décisions attendues}
 
 \subsection{Où en est le projet}
 
-Les quarante-cinq écrans prévus par les maquettes se répartissent comme indiqué
-dans le tableau~\ref{tab:avancement}. Un écran est compté \emph{complet}
-lorsqu'il rend tous les blocs de sa maquette et que les actions qu'il propose
-aboutissent ; \emph{partiel} lorsqu'il manque un bloc ou qu'une action attend
-une décision ; \emph{restant} lorsqu'il n'est pas construit.
+Les quarante-cinq écrans prévus se répartissent comme indiqué dans le
+tableau~\ref{tab:avancement}. Un écran est compté \emph{complet} lorsqu'il rend
+tous les blocs de sa maquette et que les actions qu'il propose aboutissent ;
+\emph{partiel} lorsqu'il manque un bloc ou qu'une action attend une décision ;
+\emph{restant} lorsqu'il n'est pas construit.
 
 \begin{table}[H]
 \centering
-\small
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Périmètre} & \textbf{Complets} & \textbf{Partiels} & \textbf{Restants} \\
-\midrule
-Site public (13)        & 10 & 3 & 0 \\
-Administration (15)     & 13 & 2 & 0 \\
-Espace établissement (7)&  6 & 1 & 0 \\
-Secrétariat (5)         &  5 & 0 & 0 \\
-Espace commercial (5)   &  3 & 1 & 1 \\
-\midrule
-\textbf{Total (45)}     & \textbf{37} & \textbf{7} & \textbf{1} \\
-\bottomrule
-\end{tabular}
 \caption{Avancement des écrans au moment de la rédaction}
 \label{tab:avancement}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Périmètre} & \textbf{Complets} & \textbf{Partiels} & \textbf{Restants} \\
+\hline
+Site public (13)         & 10 & 3 & 0 \\
+\hline
+Administration (15)      & 13 & 2 & 0 \\
+\hline
+Espace établissement (7) &  6 & 1 & 0 \\
+\hline
+Secrétariat (5)          &  5 & 0 & 0 \\
+\hline
+Espace commercial (5)    &  3 & 1 & 1 \\
+\hline
+\textbf{Total (45)}      & \textbf{37} & \textbf{7} & \textbf{1} \\
+\hline
+\end{tabular}
 \end{table}
 
 Fonctionnellement, la chaîne complète est opérationnelle : une école peut être
-référencée, qualifiée commercialement, facturée, publiée, trouvée par une
-famille, contactée, évaluée, et tenir sa fiche à jour sous contrôle éditorial.
-Les sept écrans partiels ne le sont pas par manque de travail mais, pour la
-plupart, parce qu'ils attendent une information que seul le client détient.
+démarchée, référencée, qualifiée, facturée puis publiée ; une famille peut la
+trouver, consulter sa fiche, la contacter et l'évaluer ; l'exploitant peut
+piloter, modérer et tracer l'ensemble. Les sept écrans partiels ne le sont pas
+par manque de travail mais, pour la plupart, parce qu'ils attendent une
+information que seul le client détient.
 
 \subsection{Ce qui reste en attente}
 
@@ -206,67 +397,67 @@ règle qui compile, passe les tests, et ne se découvre qu'à la recette.
 
 \begin{table}[H]
 \centering
+\caption{Décisions attendues du client}
+\label{tab:attente}
 \small
-\begin{tabularx}{\linewidth}{@{}p{4.3cm}X@{}}
-\toprule
+\begin{tabularx}{\linewidth}{|p{4.1cm}|X|}
+\hline
 \textbf{Point ouvert} & \textbf{Nature de la décision attendue} \\
-\midrule
+\hline
 Place du paiement à la vue
   & La RG14 subordonne la publication à un abonnement encaissé ; or un contrat
-    au paiement à la vue n'a rien à encaisser avant publication, puisqu'une
-    page invisible ne génère aucune vue. Soit cette formule s'ajoute à un
-    abonnement, soit elle en tient lieu pour la publication. \\
-\addlinespace[3pt]
+    au paiement à la vue n'a rien à encaisser avant publication, puisqu'une page
+    invisible ne génère aucune vue. Soit cette formule s'ajoute à un abonnement,
+    soit elle en tient lieu pour la publication. \\
+\hline
 Montants des planchers
   & Le principe d'un prix plancher est arrêté ; les deux montants ne le sont
     pas. Ils restent donc à zéro, c'est-à-dire sans borne appliquée. \\
-\addlinespace[3pt]
-Définition d'une « visite »
+\hline
+Définition d'une visite
   & Session, visiteur unique ou page vue : l'écart est d'un facteur important,
     et l'indicateur reste absent plutôt que faux. \\
-\addlinespace[3pt]
-Définition du « taux de contact »
+\hline
+Définition du taux de contact
   & Numérateur et dénominateur non définis ; aucun rapport des chiffres de la
     maquette ne reproduit la valeur qui y figure. \\
-\addlinespace[3pt]
+\hline
 Envoi de courriel
   & Le circuit est construit et éteint, faute d'un compte d'envoi. Les
     notifications restent visibles dans l'application. \\
-\addlinespace[3pt]
+\hline
 Mentions légales
-  & Raison sociale et identifiants de l'entreprise nécessaires aux pages
+  & Raison sociale et identifiants de l'entreprise, nécessaires aux pages
     légales et aux reçus de facturation. \\
-\addlinespace[3pt]
+\hline
 Statistiques commerciales
   & L'écran attend la définition des indicateurs attendus par la direction. \\
-\addlinespace[3pt]
+\hline
 Transfert de dossier
-  & Le passage d'un prospect d'un commercial à un autre n'est défini ni dans
-    les livrables ni dans les maquettes, alors qu'il déplacerait une
+  & Le passage d'un prospect d'un commercial à un autre n'est défini ni dans les
+    documents fonctionnels ni dans les maquettes, alors qu'il déplacerait une
     commission. \\
-\addlinespace[3pt]
+\hline
 Import du catalogue
   & L'alimentation initiale depuis un fichier de données publiques attend ce
     fichier. \\
-\bottomrule
+\hline
 \end{tabularx}
-\caption{Décisions attendues du client}
-\label{tab:attente}
 \end{table}
 
 \section{Difficultés rencontrées}
 
 \paragraph{Des maquettes qui se contredisent.} Les maquettes livrées
-constituaient la référence des écrans, et c'est à ce titre qu'elles ont été
-lues plutôt qu'approximées de mémoire. Elles se sont toutefois révélées
+constituaient la référence des écrans, et c'est à ce titre qu'elles ont été lues
+plutôt qu'approximées de mémoire. Elles se sont toutefois révélées
 contradictoires à plusieurs reprises, et la plus instructive de ces
 contradictions portait sur une règle : l'écran des commerciaux annonçait une
-commission « créditée automatiquement à l'encaissement, sans validation
-supplémentaire », quand le document fonctionnel énonçait l'inverse — calculée à
-la facturation, réglée seulement après validation. La règle issue du livrable a
-prévalu, et l'écran a été rédigé pour dire ce que le programme fait réellement.
-La leçon retenue tient en une phrase : une maquette décrit une apparence, pas un
-contrat.
+commission \og créditée automatiquement à l'encaissement, sans validation
+supplémentaire \fg{}, quand le document fonctionnel énonçait l'inverse —
+calculée à la facturation, réglée seulement après validation. La règle issue du
+document a prévalu, et l'écran a été rédigé pour dire ce que le programme fait
+réellement. La leçon tient en une phrase : une maquette décrit une apparence,
+pas un contrat.
 
 \paragraph{Un renversement de modèle en cours de route.} La redéfinition du
 secrétariat, décrite au chapitre~\ref{chap:realisation}, est intervenue alors
@@ -300,11 +491,11 @@ découverte de telle ou telle technologie, mais à trois habitudes que l'échell
 du projet a rendues nécessaires.
 
 La première est de placer les règles à un seul endroit et de les faire vérifier
-par le serveur. La seconde est de considérer qu'une règle non testée n'est pas
+par le serveur. La deuxième est de considérer qu'une règle non testée n'est pas
 une règle : elle se dégrade silencieusement à la première modification
-ultérieure. La troisième, moins technique, est de distinguer ce que l'on sait
-de ce que l'on suppose — et d'inscrire la seconde catégorie dans un document
-plutôt que dans du code.
+ultérieure. La troisième, moins technique, est de distinguer ce que l'on sait de
+ce que l'on suppose — et d'inscrire la seconde catégorie dans un document plutôt
+que dans du code.
 
 Sur le plan de la filière, le projet a donné un terrain d'application concret
 aux notions d'identité, de session, d'autorisation et de protection des données
@@ -313,19 +504,20 @@ reste abstraite tant qu'on ne l'a pas vue produire deux refus de natures
 différentes sur la même route.
 
 Les perspectives s'organisent en trois temps. À court terme, la clôture des
-décisions attendues permettrait d'achever les sept écrans partiels. À moyen
-terme, une campagne de mesure de performance sur un catalogue réaliste, ainsi
-qu'une revue de sécurité par un tiers, donneraient au produit les garanties
-qu'une relecture interne ne peut pas fournir. À plus long terme, un rendu côté
-serveur des pages publiques améliorerait le référencement naturel, enjeu direct
-pour un annuaire dont l'audience conditionne la valeur commerciale ; la
-séparation entre l'interface et l'API rend cette évolution possible sans
-toucher au domaine.
+décisions attendues et l'achèvement de la mise en service permettraient de
+terminer les sept écrans partiels et d'ouvrir la plateforme au public. À moyen
+terme, une campagne de mesure de performance sur un catalogue réaliste, une
+revue de sécurité par un tiers et l'éprouvage de la restauration des sauvegardes
+donneraient au produit des garanties qu'une relecture interne ne peut pas
+fournir. À plus long terme, un rendu côté serveur des pages publiques
+améliorerait le référencement naturel, enjeu direct pour un annuaire dont
+l'audience conditionne la valeur commerciale ; la séparation entre l'interface
+et l'API rend cette évolution possible sans toucher au domaine.
 
-\section{Conclusion}
-
-La validation repose sur une campagne de tests d'intégration exécutée contre des
-services réels et rejouée automatiquement, complétée par des contrôles manuels.
-Le produit est fonctionnellement complet sur sa chaîne principale ; ce qui reste
-ouvert relève pour l'essentiel de décisions du client, consignées et non
-devinées.
+\cloture{La campagne de tests, exécutée contre des services réels et rejouée
+automatiquement, éprouve les règles de gestion là où une relecture n'aurait
+rien démontré. Le déploiement repose sur un code versionné, des images
+construites par la chaîne d'intégration et un serveur préparé selon une
+procédure écrite, dont la mise en service effective constitue la prochaine
+étape. Ce qui reste ouvert relève pour l'essentiel de décisions du client,
+consignées et non devinées.}

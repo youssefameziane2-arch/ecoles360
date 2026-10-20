@@ -1,160 +1,240 @@
 %==============================================================================
-%  Chapitre 3 — Conception et choix techniques
+%  Chapitre 3 — Conception de la solution
 %==============================================================================
 
-\chapter{Conception et choix techniques}
+\chapitre{Conception de la solution}
 \label{chap:conception}
 
-\section{Organisation de la solution}
+\ouverture{La conception constitue la première des quatre phases du projet.
+Elle part de l'étude de ce qui existe déjà, traduit les besoins en récits
+utilisateurs, puis modélise les données selon la méthode Merise avant de passer
+à la modélisation objet en UML. Elle se poursuit par le maquettage, la création
+de l'identité de marque et la constitution d'un système de design, et se termine
+par les choix d'architecture et de sécurité qui gouvernent toute la réalisation.
+Ce chapitre suit cet enchaînement.}
 
-L'application est découpée en deux projets distincts, servis au même domaine :
-une interface web et une API. Ce découpage n'est pas une coquetterie
-d'architecture ; il résulte d'une exigence précise, formulée au
-chapitre~\ref{chap:besoins}. Les règles de gestion doivent être vérifiées côté
-serveur, et un seul endroit doit les porter. En logeant toute la logique métier
-derrière une API, l'interface devient ce qu'elle doit être : une présentation
-qui demande, affiche et n'autorise rien.
+\section{Démarche générale du projet}
 
-L'interface est construite avec \textit{React} et assemblée par
-\textit{Vite}. Elle ne contient aucune règle de gestion : lorsqu'elle masque un
-bouton, c'est par confort, et le serveur refuserait l'opération de toute façon.
-L'API repose sur \textit{NestJS}, dont l'organisation en modules correspond aux
-domaines fonctionnels — établissements, avis, demandes de contact, espace
-établissement, administration, suivi commercial, facturation, contenu
-éditorial. L'accès aux données passe par \textit{Prisma}, qui établit la
-correspondance entre les modèles applicatifs et une base \textit{MySQL}. Les
-sessions, enfin, sont conservées dans \textit{Redis} plutôt qu'en base, pour une
-raison développée en section~\ref{sec:securiteconception}.
+Le projet s'est déroulé en quatre phases successives, représentées
+figure~\ref{fig:phases}. Ce découpage n'est pas purement chronologique : les
+phases se recouvrent partiellement, plusieurs règles métier n'ayant été arrêtées
+qu'à la vue d'un écran en fonctionnement. Il décrit en revanche fidèlement
+l'ordre dans lequel les questions se sont posées.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=7mm]
+\begin{tikzpicture}[node distance=6mm, font=\small]
 
-\node[blocgris, text width=12cm] (ui)
-  {\textbf{Interface web} \\[1pt]
-   \scriptsize Site public · espace établissement · secrétariat · commercial · administration};
+\node[blocnavy, text width=2.9cm] (c1)
+  {\textbf{1. Conception}\\[2pt]
+   \scriptsize Existant, récits, Merise, UML, maquettes, identité};
 
-\node[bloc, text width=12cm, below=of ui] (api)
-  {\textbf{API applicative} \\[1pt]
-   \scriptsize Routes, règles de gestion, sessions, autorisations et journalisation};
+\node[blocteinte, text width=2.9cm, right=of c1] (c2)
+  {\textbf{2. Développement}\\[2pt]
+   \scriptsize Interface, API, base de données};
 
-\node[bloc, text width=5.6cm, below=of api, xshift=-3.2cm] (orm)
-  {\textbf{Couche d'accès aux données} \\[1pt]
-   \scriptsize Modèles et requêtes typées};
+\node[blocvert, text width=2.9cm, right=of c2] (c3)
+  {\textbf{3. Tests}\\[2pt]
+   \scriptsize Campagne automatisée, intégration continue};
 
-\node[bloc, text width=5.6cm, below=of api, xshift=3.2cm] (sessions)
-  {\textbf{Magasin de sessions} \\[1pt]
-   \scriptsize Sessions révocables, limitation de débit};
+\node[blocrouge, text width=2.9cm, right=of c3] (c4)
+  {\textbf{4. Déploiement}\\[2pt]
+   \scriptsize Versionnement, conteneurs, mise en production};
 
-\node[blocgris, text width=5.6cm, below=of orm] (bd)
-  {\textbf{Base de données relationnelle} \\[1pt]
-   \scriptsize Comptes, établissements, avis, factures, journal};
+\draw[fleche] (c1) -- (c2);
+\draw[fleche] (c2) -- (c3);
+\draw[fleche] (c3) -- (c4);
 
-\node[blocgris, text width=5.6cm, below=of sessions] (cache)
-  {\textbf{Serveur clé-valeur} \\[1pt]
-   \scriptsize État de session, en mémoire};
-
-\draw[fleche] (ui) -- node[legende, right] {\scriptsize HTTPS, format JSON} (api);
-\draw[fleche] (api.south) ++(-3.2,0) -- (orm.north);
-\draw[fleche] (api.south) ++(3.2,0) -- (sessions.north);
-\draw[fleche] (orm) -- node[legende, right] {\scriptsize SQL} (bd);
-\draw[fleche] (sessions) -- (cache);
+\coordinate (retour) at ($(c3.south) + (0,-0.8)$);
+\draw[flechep] (c3.south) -- (retour) -| node[legende, pos=0.75] {corrections} (c2.south);
 
 \end{tikzpicture}
-\caption{Vue d'ensemble de l'architecture et de la persistance}
-\label{fig:architecture}
+\caption{Les quatre phases de réalisation du projet}
+\label{fig:phases}
 \end{figure}
 
-L'ensemble est exécuté par des conteneurs décrits dans un fichier de
-composition : l'API, la base de données et le serveur de sessions démarrent
-ensemble, dans des versions identiques sur le poste de développement et sur
-l'intégration continue. Ce point a une conséquence pratique importante,
-exposée au chapitre~\ref{chap:validation} : les tests s'exécutent contre de
-véritables services, et non contre des substituts en mémoire.
+\section{Étude de l'existant et analyse comparative}
 
-\subsection{Contrat d'échange entre l'interface et l'API}
-
-Toutes les réponses de l'API partagent une même enveloppe, composée des données
-demandées, de métadonnées et de liens de pagination. Les erreurs partagent de
-même une forme unique : un code machine stable, un message en français
-directement affichable, et un objet de détails. L'interface n'a donc jamais à
-reformuler un message d'erreur, ce qui éviterait difficilement les
-divergences de formulation entre écrans.
-
-Deux conventions complètent ce contrat. Les identifiants, stockés en base sur
-des entiers larges, circulent sous forme de chaînes de caractères : les convertir
-en nombres au passage les tronquerait silencieusement au-delà d'un certain seuil.
-Les montants obéissent à la même règle, pour que les centimes ne se perdent pas
-dans une conversion en nombre flottant.
-
-\section{Modélisation des données}
-
-Le schéma relationnel compte trente-trois entités et une trentaine
-d'énumérations. Le tableau~\ref{tab:entites} regroupe les principales par
-domaine fonctionnel.
+Avant de concevoir, il fallait établir ce que les familles marocaines utilisent
+aujourd'hui pour choisir une école, et ce que ces usages ne couvrent pas.
+L'analyse a porté sur quatre catégories de sources, résumées dans le
+tableau~\ref{tab:benchmark}.
 
 \begin{table}[H]
 \centering
+\caption{Analyse comparative des solutions existantes}
+\label{tab:benchmark}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm}X@{}}
-\toprule
-\textbf{Domaine} & \textbf{Entités principales et rôle} \\
-\midrule
-Comptes et droits
-  & \textit{Utilisateur}, \textit{Rôle}, \textit{Permission} : un rôle unique
-    par compte, et des permissions unitaires déléguées au secrétariat, datées
-    à l'octroi comme à la révocation. \\
-\addlinespace[3pt]
-Catalogue
-  & \textit{Ville}, \textit{Établissement}, \textit{GroupeScolaire},
-    \textit{NiveauFiliere}, \textit{Photo} : la fiche, sa localisation, ses
-    caractéristiques pédagogiques et sa galerie. \\
-\addlinespace[3pt]
-Relation au public
-  & \textit{Avis}, \textit{Signalement}, \textit{DemandeContact},
-    \textit{Evenement} : les retours des familles, leur modération et la
-    mesure de l'audience. \\
-\addlinespace[3pt]
-Validation éditoriale
-  & \textit{PropositionFiche} : la modification déposée par un établissement,
-    en attente d'une décision de l'administration. \\
-\addlinespace[3pt]
-Commercial
-  & \textit{Prospect}, \textit{Relance}, \textit{Commission} : le pipeline, son
-    historique et la rémunération des apporteurs d'affaires. \\
-\addlinespace[3pt]
-Facturation
-  & \textit{Abonnement}, \textit{PaiementVue}, \textit{Facture},
-    \textit{Sponsoring}, \textit{ParametreFacturation} : les formules vendues,
-    les pièces comptables et les constantes de l'entreprise. \\
-\addlinespace[3pt]
-Contenu
-  & \textit{Article}, \textit{CategorieArticle}, \textit{FaqItem},
-    \textit{PageCms} : le blog, la foire aux questions et les pages
-    éditoriales. \\
-\addlinespace[3pt]
-Gouvernance
-  & \textit{Notification}, \textit{JournalAudit} : l'information des acteurs et
-    la mémoire des décisions prises. \\
-\bottomrule
+\begin{tabularx}{\linewidth}{|p{3.0cm}|X|X|}
+\hline
+\textbf{Source} & \textbf{Apports} & \textbf{Limites relevées} \\
+\hline
+Sites des établissements
+  & Information de première main, souvent illustrée.
+  & Aucune comparaison possible ; mise à jour irrégulière ; absence fréquente
+    du budget et des filières. \\
+\hline
+Réseaux sociaux
+  & Actualité vivante, réactivité au message.
+  & Information dispersée dans un fil, non structurée, non recherchable. \\
+\hline
+Annuaires généralistes
+  & Couverture géographique large.
+  & Fiches sommaires, sans critère pédagogique ; pas d'avis vérifiés ; données
+    rarement entretenues. \\
+\hline
+Groupes de parents
+  & Retours d'expérience concrets et crédibles.
+  & Avis non structurés, non rattachés à une fiche, difficiles à retrouver. \\
+\hline
 \end{tabularx}
-\caption{Entités du modèle de données, par domaine fonctionnel}
-\label{tab:entites}
 \end{table}
 
-\subsection{Schéma relationnel}
+L'annuaire des auto-écoles exploité par J2HB a également servi de référence, non
+comme concurrent mais comme modèle de fonctionnement~\cite{autoecoles}. Il a
+confirmé trois partis pris : la recherche par ville comme entrée principale, le
+contact direct comme aboutissement du parcours, et l'absence de tarif public.
 
-La figure~\ref{fig:schemabd} présente les tables centrales du schéma et leurs
-clés étrangères. Seules les colonnes significatives sont indiquées ; les
-entités de contenu éditorial et de gouvernance, sans lien structurant avec le
-reste, en sont écartées pour la lisibilité.
+De cette étude se dégagent trois manques auxquels le projet répond : l'absence
+d'un référentiel homogène permettant la comparaison, l'absence d'avis rattachés
+à un établissement identifié et modérés, et l'absence d'un canal structuré par
+lequel une école peut présenter son offre à des familles déjà en recherche.
+
+\section{Expression des besoins par récits utilisateurs}
+
+Les besoins fonctionnels recensés au chapitre~\ref{chap:besoins} ont été
+reformulés en récits utilisateurs, afin de les rattacher à un acteur et à une
+intention plutôt qu'à une fonctionnalité abstraite. Le tableau~\ref{tab:recits}
+en présente les principaux.
+
+\begin{table}[H]
+\centering
+\caption{Principaux récits utilisateurs}
+\label{tab:recits}
+\small
+\begin{tabularx}{\linewidth}{|p{2.6cm}|X|}
+\hline
+\textbf{Acteur} & \textbf{Récit} \\
+\hline
+Parent
+  & \textit{En tant que} parent, \textit{je veux} filtrer les écoles de ma
+    ville par cycle, langue et budget, \textit{afin de} ne comparer que celles
+    qui me concernent. \\
+\hline
+Parent
+  & \textit{En tant que} parent, \textit{je veux} joindre l'école d'un seul
+    geste depuis son profil, \textit{afin de} ne pas avoir à chercher son
+    numéro ailleurs. \\
+\hline
+Parent
+  & \textit{En tant que} parent, \textit{je veux} lire l'avis d'autres
+    familles, \textit{afin de} compléter ce que l'établissement dit de
+    lui-même. \\
+\hline
+Établissement
+  & \textit{En tant qu'}école, \textit{je veux} corriger ma fiche,
+    \textit{afin que} l'information publiée reste exacte. \\
+\hline
+Établissement
+  & \textit{En tant qu'}école, \textit{je veux} voir les demandes reçues et
+    leur suivi, \textit{afin de} ne perdre aucun contact. \\
+\hline
+Secrétariat
+  & \textit{En tant que} secrétaire du site, \textit{je veux} traiter les avis
+    et les demandes de toutes les fiches, \textit{afin d'}assurer la qualité
+    éditoriale du catalogue. \\
+\hline
+Commercial
+  & \textit{En tant que} conseiller, \textit{je veux} suivre mes prospects et
+    mes relances, \textit{afin de} transformer les demandes de référencement. \\
+\hline
+Administration
+  & \textit{En tant qu'}administrateur, \textit{je veux} subordonner la
+    publication d'une fiche à son encaissement, \textit{afin que} la visibilité
+    corresponde toujours à un contrat. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Modélisation des données selon la méthode Merise}
+
+La modélisation des données a suivi la démarche Merise, qui distingue le niveau
+conceptuel du niveau logique~\cite{merise}. Cette séparation a été utile sur ce
+projet précisément parce que le domaine est riche : elle a permis de stabiliser
+les entités et leurs associations avant de se préoccuper des clés, des types et
+des contraintes d'intégrité.
+
+\subsection{Modèle conceptuel de données}
+
+Le modèle conceptuel décrit les entités du domaine et les associations qui les
+relient, avec leurs cardinalités, sans préjuger de la façon dont elles seront
+stockées. La figure~\ref{fig:mcd} en présente le cœur.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-    tbl/.style = {draw=black, align=left, font=\scriptsize, inner sep=4pt,
+    ent/.style = {draw=e360navy, fill=e360navytint, align=center,
+                  font=\scriptsize, inner sep=4pt, minimum width=2.5cm,
+                  rounded corners=2pt},
+    asso/.style = {draw=e360red, fill=e360redtint, ellipse, align=center,
+                   font=\scriptsize, inner sep=1.5pt},
+    node distance = 9mm and 9mm]
+
+\node[ent] (ville) {\textbf{VILLE}\\ nom, slug};
+\node[asso, right=of ville] (situe) {se situe};
+\node[ent, right=of situe] (etab) {\textbf{ÉTABLISSEMENT}\\ nom, type, statut};
+\node[asso, right=of etab] (possede) {possède};
+\node[ent, right=of possede] (user) {\textbf{UTILISATEUR}\\ email, rôle};
+
+\node[asso, below=of etab] (recoit) {reçoit};
+\node[ent, below=of recoit] (avis) {\textbf{AVIS}\\ note, statut};
+
+\node[asso, below=of ville] (souscrit) {souscrit};
+\node[ent, below=of souscrit] (abo) {\textbf{ABONNEMENT}\\ formule, tarif};
+
+\node[asso, below=of user] (porte) {porte};
+\node[ent, below=of porte] (perm) {\textbf{PERMISSION}\\ portée, dates};
+
+\draw[lien] (ville) -- node[legende, above] {0,n} (situe);
+\draw[lien] (situe) -- node[legende, above] {1,1} (etab);
+\draw[lien] (etab) -- node[legende, above] {0,1} (possede);
+\draw[lien] (possede) -- node[legende, above] {0,n} (user);
+\draw[lien] (etab) -- node[legende, right] {0,n} (recoit);
+\draw[lien] (recoit) -- node[legende, right] {1,1} (avis);
+\draw[lien] (etab) -- node[legende, above] {0,n} (souscrit);
+\draw[lien] (souscrit) -- node[legende, right] {1,1} (abo);
+\draw[lien] (user) -- node[legende, right] {0,n} (porte);
+\draw[lien] (porte) -- node[legende, right] {1,1} (perm);
+
+\end{tikzpicture}
+\caption{Modèle conceptuel de données : entités centrales et associations}
+\label{fig:mcd}
+\end{figure}
+
+Trois cardinalités traduisent directement des règles de gestion. Un
+établissement se situe dans une ville et une seule, ce qu'impose la RG01 ; un
+groupe scolaire couvrant plusieurs villes est donc modélisé par autant de fiches
+distinctes. Un établissement n'a au plus qu'un propriétaire, et peut n'en avoir
+aucun : une fiche existe et se publie avant d'être revendiquée par un compte, ce
+qui permet de constituer le catalogue sans attendre les écoles. Un avis, enfin,
+se rattache à un établissement et à un seul, sans quoi le recalcul de la note
+moyenne deviendrait ambigu.
+
+\subsection{Modèle logique et schéma relationnel}
+
+Le passage au modèle logique applique les règles usuelles de transformation :
+chaque entité devient une table dotée d'une clé primaire, et chaque association
+de type un-à-plusieurs se traduit par une clé étrangère portée du côté
+\og plusieurs \fg{}. La figure~\ref{fig:schemabd} présente le schéma obtenu pour
+les tables centrales.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    tbl/.style = {draw=e360navy, align=left, font=\scriptsize, inner sep=4pt,
                   rectangle split, rectangle split parts=2,
-                  rectangle split part fill={grisfond,white}, text width=3.3cm},
+                  rectangle split part fill={e360navytint,white},
+                  text width=3.3cm},
     node distance = 9mm and 12mm]
 
 \node[tbl] (ville)
@@ -230,7 +310,6 @@ reste, en sont écartées pour la lisibilité.
    \underline{id}\\ \textit{etablissement\_id}\\ prix\_unitaire\\
    plafond\_mensuel\\ compteur};
 
-% --- Relations ---------------------------------------------------------------
 \draw[fleche] (etab) -- node[legende, above] {1,n} (ville);
 \draw[fleche] (groupe) -- (etab);
 \draw[fleche] (photos) -- (etab);
@@ -247,29 +326,81 @@ reste, en sont écartées pour la lisibilité.
 \draw[fleche] (pv) -- (abo);
 
 \end{tikzpicture}
-\caption{Schéma relationnel simplifié : tables centrales et clés étrangères}
+\caption{Schéma relationnel : tables centrales et clés étrangères}
 \label{fig:schemabd}
 \end{figure}
 
-Trois choix du schéma méritent un mot. D'abord, le propriétaire d'un
-établissement reste facultatif : une fiche existe et peut être publiée avant
-qu'un compte ne la revendique, ce qui permet de constituer le catalogue sans
-attendre les écoles. Ensuite, une facture peut se rattacher à un abonnement ou à
-un contrat de paiement à la vue, jamais aux deux : son origine est exclusive.
-Enfin, les photos ne sont pas stockées en base ; seul leur chemin l'est, le
-fichier résidant sur un volume dédié.
+Le schéma complet compte trente-trois tables et une trentaine d'énumérations. Le
+tableau~\ref{tab:entites} les regroupe par domaine fonctionnel.
+
+\begin{table}[H]
+\centering
+\caption{Entités du modèle de données, par domaine fonctionnel}
+\label{tab:entites}
+\small
+\begin{tabularx}{\linewidth}{|p{3.6cm}|X|}
+\hline
+\textbf{Domaine} & \textbf{Entités principales et rôle} \\
+\hline
+Comptes et droits
+  & \textit{Utilisateur}, \textit{Rôle}, \textit{Permission} : un rôle unique
+    par compte, et des permissions unitaires déléguées au secrétariat, datées à
+    l'octroi comme à la révocation. \\
+\hline
+Catalogue
+  & \textit{Ville}, \textit{Établissement}, \textit{GroupeScolaire},
+    \textit{NiveauFiliere}, \textit{Photo} : la fiche, sa localisation, ses
+    caractéristiques pédagogiques et sa galerie. \\
+\hline
+Relation au public
+  & \textit{Avis}, \textit{Signalement}, \textit{DemandeContact},
+    \textit{Evenement} : les retours des familles, leur modération et la mesure
+    de l'audience. \\
+\hline
+Validation éditoriale
+  & \textit{PropositionFiche} : la modification déposée par un établissement, en
+    attente d'une décision de l'administration. \\
+\hline
+Commercial
+  & \textit{Prospect}, \textit{Relance}, \textit{Commission} : le pipeline, son
+    historique et la rémunération des apporteurs d'affaires. \\
+\hline
+Facturation
+  & \textit{Abonnement}, \textit{PaiementVue}, \textit{Facture},
+    \textit{Sponsoring}, \textit{ParametreFacturation} : les formules vendues,
+    les pièces comptables et les constantes de l'entreprise. \\
+\hline
+Contenu
+  & \textit{Article}, \textit{CategorieArticle}, \textit{FaqItem},
+    \textit{PageCms} : le blog, la foire aux questions et les pages
+    éditoriales. \\
+\hline
+Gouvernance
+  & \textit{Notification}, \textit{JournalAudit} : l'information des acteurs et
+    la mémoire des décisions prises. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Trois choix du schéma méritent un commentaire. Le propriétaire d'un
+établissement reste facultatif, pour la raison exposée plus haut. Une facture se
+rattache à un abonnement ou à un contrat de paiement à la vue, jamais aux deux :
+son origine est exclusive. Les photos, enfin, ne sont pas stockées en base ;
+seul leur chemin l'est, le fichier résidant sur un volume dédié, ce qui évite de
+faire grossir la base avec des données binaires.
 
 \section{Modélisation UML}
 
-Les diagrammes de cette section sont dérivés du schéma relationnel et des règles
-de gestion. Le diagramme de cas d'utilisation figure au chapitre précédent
-(figure~\ref{fig:casusage}).
+La modélisation objet complète la modélisation des données en décrivant les
+comportements. Les diagrammes qui suivent ont été établis à partir du schéma
+relationnel et des règles de gestion~\cite{uml}. Le diagramme de cas
+d'utilisation figure au chapitre précédent (figure~\ref{fig:casusage}).
 
 \subsection{Diagramme de classes}
 
 La figure~\ref{fig:classes} présente une vue simplifiée des classes métier. Les
-entités de contenu éditorial, de notification et d'audit en sont absentes : elles
-ne participent pas aux associations structurantes et alourdiraient la lecture.
+entités de contenu éditorial, de notification et d'audit en sont absentes :
+elles ne participent pas aux associations structurantes.
 
 \begin{figure}[H]
 \centering
@@ -330,7 +461,6 @@ ne participent pas aux associations structurantes et alourdiraient la lecture.
    \nodepart{two} prixUnitaire : décimal\\ plafondMensuel : entier\\
    compteur : entier\\ période : AAAA-MM};
 
-% --- Associations ------------------------------------------------------------
 \draw[lien] (ville) -- node[legende, above] {1} node[legende, below] {0..*} (etab);
 \draw[lien] (etab) -- node[legende, above] {0..1} node[legende, below] {possède} (user);
 \draw[lien] (etab) -- node[legende, right] {0..*} (avis);
@@ -353,23 +483,21 @@ ne participent pas aux associations structurantes et alourdiraient la lecture.
 \subsection{Diagramme de séquence : recherche et prise de contact}
 
 La figure~\ref{fig:seqrecherche} décrit le parcours principal du public. Deux
-points s'y lisent. D'abord, la recherche est tracée côté serveur plutôt que
-déclarée par le navigateur : le nombre de résultats qui alimente les
-statistiques est celui que la base vient de rendre, et non un chiffre fourni par
-le client. Ensuite, l'affichage d'une fiche déclenche un comptage qui n'est pas
-attendu par le visiteur : la page s'affiche, et l'écriture se fait en parallèle.
+points s'y lisent. La recherche est tracée côté serveur plutôt que déclarée par
+le navigateur : le nombre de résultats qui alimente les statistiques est celui
+que la base vient de rendre, et non un chiffre fourni par le client. L'affichage
+d'une fiche déclenche par ailleurs un comptage que le visiteur n'attend pas : la
+page s'affiche, et l'écriture se fait en parallèle.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\scriptsize]
 
-% Le compteur sert de nom de nœud : une abscisse comme 3.4 donnerait un nom
-% contenant un point, que TikZ lirait comme un ancrage s'il fallait y renvoyer.
 \def\lifespan{10.6}
 \foreach \x/\nom [count=\i] in
   {0/{Parent}, 3.4/{Interface web}, 7.6/{API}, 11.4/{Base de données}} {
-  \node[bloc, minimum width=2.1cm] (col\i) at (\x,0) {\nom};
-  \draw[dashed, gristrait] (\x,-0.45) -- (\x,-\lifespan);
+  \node[blocnavy, minimum width=2.1cm] (col\i) at (\x,0) {\nom};
+  \draw[dashed, e360grey] (\x,-0.45) -- (\x,-\lifespan);
 }
 
 \draw[fleche] (0,-1.1) -- node[legende, above] {choisit ville et type} (3.4,-1.1);
@@ -388,7 +516,7 @@ attendu par le visiteur : la page s'affiche, et l'écriture se fait en parallèl
 \draw[fleche] (3.4,-10.4) -- node[legende, above] {enregistre l'interaction} (7.6,-10.4);
 
 \end{tikzpicture}
-\caption{Séquence : recherche d'un établissement et prise de contact}
+\caption{Diagramme de séquence : recherche d'un établissement et prise de contact}
 \label{fig:seqrecherche}
 \end{figure}
 
@@ -407,17 +535,17 @@ interrompt le traitement avant que la moindre donnée métier ne soit lue.
 \def\lifespan{9.8}
 \foreach \x/\nom [count=\i] in
   {0/{Utilisateur}, 3.6/{API}, 7.8/{Sessions}, 11.4/{Base de données}} {
-  \node[bloc, minimum width=2.1cm] (ligne\i) at (\x,0) {\nom};
-  \draw[dashed, gristrait] (\x,-0.45) -- (\x,-\lifespan);
+  \node[blocnavy, minimum width=2.1cm] (ligne\i) at (\x,0) {\nom};
+  \draw[dashed, e360grey] (\x,-0.45) -- (\x,-\lifespan);
 }
 
 \draw[fleche] (0,-1.1) -- node[legende, above] {adresse et mot de passe} (3.6,-1.1);
 \draw[fleche] (3.6,-1.9) -- node[legende, above] {lit le compte} (11.4,-1.9);
 \draw[flechep] (11.4,-2.6) -- node[legende, above] {empreinte enregistrée} (3.6,-2.6);
 \node[legende, anchor=west, align=left] at (3.8,-3.25)
-  {vérifie l'empreinte (Argon2id),\\ en temps constant};
+  {vérifie l'empreinte, en temps constant};
 \draw[fleche] (3.6,-4.0) -- node[legende, above] {ouvre la session} (7.8,-4.0);
-\draw[flechep] (3.6,-4.8) -- node[legende, above] {cookie HttpOnly + jeton anti-CSRF} (0,-4.8);
+\draw[flechep] (3.6,-4.8) -- node[legende, above] {cookie et jeton anti-CSRF} (0,-4.8);
 
 \draw[fleche] (0,-5.8) -- node[legende, above] {requête protégée} (3.6,-5.8);
 \draw[fleche] (3.6,-6.5) -- node[legende, above] {résout la session} (7.8,-6.5);
@@ -428,7 +556,7 @@ interrompt le traitement avant que la moindre donnée métier ne soit lue.
 \draw[flechep] (3.6,-9.3) -- node[legende, above] {réponse, ou refus motivé} (0,-9.3);
 
 \end{tikzpicture}
-\caption{Séquence : connexion puis accès à une ressource protégée}
+\caption{Diagramme de séquence : connexion puis accès à une ressource protégée}
 \label{fig:seqauth}
 \end{figure}
 
@@ -445,7 +573,7 @@ facture ne soit émise.
 \begin{tikzpicture}[node distance=7mm, font=\scriptsize]
 
 \coordinate (debut) at (0,0);
-\fill (debut) circle (2.2mm);
+\fill[e360navy] (debut) circle (2.2mm);
 \node[action, below=8mm of debut, text width=4.0cm] (depot)
   {L'établissement dépose sa demande de référencement};
 \node[action, below=of depot, text width=4.0cm] (verif)
@@ -471,8 +599,8 @@ facture ne soit émise.
   {Valider la fiche : elle devient publique};
 
 \coordinate (fin) at ($(publie.south) + (0,-9mm)$);
-\fill (fin) circle (2.2mm);
-\draw[black] (fin) circle (3.4mm);
+\fill[e360navy] (fin) circle (2.2mm);
+\draw[e360navy] (fin) circle (3.4mm);
 
 \draw[fleche] (debut) -- (depot);
 \draw[fleche] (depot) -- (verif);
@@ -488,7 +616,7 @@ facture ne soit émise.
 \draw[fleche] (publie) -- (fin);
 
 \end{tikzpicture}
-\caption{Activité : de la demande de référencement à la publication d'une fiche}
+\caption{Diagramme d'activité : de la demande de référencement à la publication}
 \label{fig:activite}
 \end{figure}
 
@@ -498,18 +626,18 @@ Deux objets suivent un cycle de vie explicite, dont chaque transition est
 réservée à un rôle précis. La figure~\ref{fig:etatfiche} présente les états
 d'une fiche, la figure~\ref{fig:etatavis} ceux d'un avis. Dans les deux cas,
 seuls les états publics sont visibles du visiteur : partout ailleurs, la
-ressource répond \emph{introuvable}.
+ressource répond \og introuvable \fg{}.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=16mm, font=\scriptsize]
 
 \coordinate (dep) at (0,0);
-\fill (dep) circle (1.9mm);
+\fill[e360navy] (dep) circle (1.9mm);
 \node[etat, right=10mm of dep, text width=1.9cm] (attente) {En attente};
-\node[etat, right=of attente, text width=1.9cm] (validee) {Publiée};
-\node[etat, above right=9mm and 16mm of validee, text width=2.2cm] (masquee) {En mise à jour};
-\node[etat, below right=9mm and 16mm of validee, text width=2.2cm] (suspendue) {Suspendue};
+\node[etat, right=of attente, text width=1.9cm, fill=e360greentint] (validee) {Publiée};
+\node[etat, above right=9mm and 16mm of validee, text width=2.2cm, fill=e360ambertint] (masquee) {En mise à jour};
+\node[etat, below right=9mm and 16mm of validee, text width=2.2cm, fill=e360redtint] (suspendue) {Suspendue};
 
 \draw[fleche] (dep) -- (attente);
 \draw[fleche] (attente) -- node[legende, above] {validation} (validee);
@@ -519,7 +647,7 @@ ressource répond \emph{introuvable}.
 \draw[fleche] (suspendue) to[bend left=22] node[legende, below right] {réactivation} (validee);
 
 \end{tikzpicture}
-\caption{États d'une fiche d'établissement}
+\caption{Diagramme d'états d'une fiche d'établissement}
 \label{fig:etatfiche}
 \end{figure}
 
@@ -528,11 +656,11 @@ ressource répond \emph{introuvable}.
 \begin{tikzpicture}[node distance=17mm, font=\scriptsize]
 
 \coordinate (dep) at (0,0);
-\fill (dep) circle (1.9mm);
+\fill[e360navy] (dep) circle (1.9mm);
 \node[etat, right=10mm of dep, text width=2.0cm] (att) {En attente};
-\node[etat, right=of att, text width=2.0cm] (pub) {Publié};
-\node[etat, right=of pub, text width=2.0cm] (sig) {Signalé};
-\node[etat, below=12mm of pub, text width=2.0cm] (rej) {Rejeté};
+\node[etat, right=of att, text width=2.0cm, fill=e360greentint] (pub) {Publié};
+\node[etat, right=of pub, text width=2.0cm, fill=e360ambertint] (sig) {Signalé};
+\node[etat, below=12mm of pub, text width=2.0cm, fill=e360redtint] (rej) {Rejeté};
 
 \draw[fleche] (dep) -- node[legende, above] {dépôt} (att);
 \draw[fleche] (att) -- node[legende, above] {approbation} (pub);
@@ -542,7 +670,7 @@ ressource répond \emph{introuvable}.
 \draw[fleche] (sig) |- node[legende, below right] {retrait motivé} (rej);
 
 \end{tikzpicture}
-\caption{États d'un avis déposé par une famille}
+\caption{Diagramme d'états d'un avis déposé par une famille}
 \label{fig:etatavis}
 \end{figure}
 
@@ -560,16 +688,16 @@ de session à une configuration inter-domaines.
   {\textbf{\scriptsize $\ll$ device $\gg$}\\ \textbf{Poste du visiteur}\\[1pt]
    \scriptsize Navigateur, ordinateur ou téléphone};
 
-\node[bloc, text width=4.2cm, right=24mm of poste] (serveur)
+\node[blocnavy, text width=4.2cm, right=24mm of poste] (serveur)
   {\textbf{\scriptsize $\ll$ execution environment $\gg$}\\
-   \textbf{Serveur applicatif}\\[1pt]
-   \scriptsize Conteneur de l'interface web\\ Conteneur de l'API};
+   \textbf{Serveur privé virtuel}\\[1pt]
+   \scriptsize Proxy frontal, interface web, API, tâches planifiées};
 
-\node[blocgris, text width=3.4cm, right=22mm of serveur] (bd)
+\node[blocteinte, text width=3.4cm, right=22mm of serveur] (bd)
   {\textbf{\scriptsize $\ll$ database $\gg$}\\ \textbf{Base relationnelle}\\[1pt]
    \scriptsize Comptes, fiches, avis, factures, journal};
 
-\node[blocgris, text width=3.4cm, below=of bd] (redis)
+\node[blocteinte, text width=3.4cm, below=of bd] (redis)
   {\textbf{\scriptsize $\ll$ device $\gg$}\\ \textbf{Serveur de sessions}\\[1pt]
    \scriptsize Sessions révocables};
 
@@ -588,80 +716,341 @@ de session à une configuration inter-domaines.
 \draw[fleche] (serveur) -- node[legende, above] {\scriptsize SMTP} (smtp);
 
 \end{tikzpicture}
-\caption{Déploiement de la plateforme}
+\caption{Diagramme de déploiement de la plateforme}
 \label{fig:deploiement}
 \end{figure}
 
-\section{Choix des technologies}
+\section{Maquettage, identité de marque et système de design}
+
+\subsection{Maquettes fonctionnelles}
+
+Le maquettage a commencé par des maquettes fonctionnelles en fil de fer, sans
+couleur ni typographie définitive. Leur objet était de fixer la structure des
+écrans et la hiérarchie de l'information avant d'en discuter l'apparence : la
+position de la recherche sur la page d'accueil, l'ordre des blocs d'une fiche,
+ou le découpage du formulaire d'inscription. La figure~\ref{fig:wireframe} en
+présente le principe pour la page de résultats.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    zone/.style = {draw=e360grey, fill=e360bg, align=center, font=\scriptsize,
+                   text=e360grey, inner sep=3pt}]
+
+\node[zone, minimum width=12cm, minimum height=0.8cm] (entete) at (0,0)
+  {en-tête : logo, recherche, navigation, connexion};
+
+\node[zone, minimum width=12cm, minimum height=1.0cm, below=2mm of entete] (filtres)
+  {barre de filtres : ville, type, note, langues, activités, budget};
+
+\node[zone, minimum width=7.3cm, minimum height=4.6cm, anchor=north west]
+  (liste) at ($(filtres.south west) + (0,-0.2)$)
+  {liste des résultats\\[4pt]
+   \scriptsize une carte par établissement :\\ visuel, nom, localisation, note,\\
+   budget, boutons de contact};
+
+\node[zone, minimum width=4.5cm, minimum height=4.6cm, anchor=north east]
+  (carte) at ($(filtres.south east) + (0,-0.2)$)
+  {carte\\[4pt] \scriptsize repères des\\ établissements affichés};
+
+\node[zone, minimum width=12cm, minimum height=0.7cm, anchor=north west]
+  (pied) at ($(liste.south west) + (0,-0.2)$)
+  {pied de page : liens, villes, contact};
+
+\end{tikzpicture}
+\caption{Maquette fonctionnelle de la page de résultats de recherche}
+\label{fig:wireframe}
+\end{figure}
+
+\subsection{Création de l'identité de marque}
+
+L'identité de la plateforme a été construite avant les maquettes haute fidélité,
+car elle en détermine les choix. Le nom retenu, \textbf{écoles360}, associe
+l'objet du service — les écoles — à l'idée d'une vue complète : un annuaire qui
+prétend présenter un établissement sous tous ses aspects, et non sa seule
+façade. Le suffixe numérique rattache par ailleurs le produit à la famille de
+services de l'entreprise.
+
+\paragraph{Univers et registre.} L'univers visé est celui de la confiance
+institutionnelle plutôt que celui de la jeunesse ou du jeu. Le service s'adresse
+à des parents qui engagent une décision coûteuse et durable ; le registre retenu
+est donc sobre, proche de celui d'un service public, et volontairement éloigné
+des codes graphiques de l'édition scolaire pour enfants — couleurs primaires,
+formes arrondies, illustrations enfantines — qui auraient affaibli la crédibilité
+du service auprès de son public réel, les parents.
+
+\paragraph{Le logo.} Le logo associe le mot \textit{écoles} au nombre 360, dont
+le zéro central est traité comme une forme distinctive. Plusieurs pistes ont été
+explorées avant d'y parvenir, et la comparaison entre elles s'est faite sur trois
+critères : la lisibilité à petite taille, puisque le logo apparaît dans une
+barre de navigation et sur un téléphone ; la distinction par rapport aux marques
+existantes du secteur éducatif marocain ; et la capacité à fonctionner aussi
+bien sur fond clair que sur fond sombre, le back-office reposant sur un panneau
+latéral foncé. Deux déclinaisons ont donc été produites et sont employées selon
+le contexte, comme le montre la figure~\ref{fig:logos}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[draw=e360line, fill=white, inner sep=10pt] (clair) at (0,0)
+    {\IfFileExists{figures/logo-ecoles360.png}
+       {\includegraphics[height=1.5cm]{figures/logo-ecoles360}}
+       {\parbox{4cm}{\centering\scriptsize logo sur fond clair}}};
+  \node[draw=e360line, fill=e360navydark, inner sep=10pt, right=8mm of clair] (fonce)
+    {\IfFileExists{figures/logo-ecoles360-fonce.png}
+       {\includegraphics[height=1.5cm]{figures/logo-ecoles360-fonce}}
+       {\parbox{4cm}{\centering\scriptsize\color{white} logo sur fond sombre}}};
+  \node[font=\scriptsize, below=2mm of clair] {déclinaison sur fond clair};
+  \node[font=\scriptsize, below=2mm of fonce] {déclinaison sur fond sombre};
+\end{tikzpicture}
+\caption{Les deux déclinaisons du logo écoles360}
+\label{fig:logos}
+\end{figure}
+
+\paragraph{Vérification des conflits symboliques.} Une attention particulière a
+été portée à l'absence de dissonance symbolique, c'est-à-dire à la possibilité
+que la forme retenue évoque involontairement un signe existant : logo
+d'institution, symbole religieux ou politique, ou marque déposée du secteur. La
+comparaison avec les marques du secteur éducatif et avec les identités
+institutionnelles marocaines n'a pas fait apparaître de ressemblance
+problématique. La combinaison retenue, typographique et numérique, ne reprend
+aucune forme préexistante identifiable.
+
+\subsection{Le système de design}
+
+Les fondations visuelles ont été formalisées dans un système de design,
+c'est-à-dire un ensemble de décisions nommées et documentées, réutilisables d'un
+écran à l'autre. Ce travail évite la dérive habituelle des interfaces
+développées écran par écran, où les teintes, les espacements et les arrondis se
+multiplient sans raison jusqu'à ce que plus rien ne se ressemble.
+
+\paragraph{La palette.} Elle obéit à une règle de répartition 60-30-10 : le
+blanc domine les surfaces, le bleu nuit structure les panneaux et la navigation,
+et le rouge est réservé à l'action — bouton principal, élément actif, lien clé.
+Cette réserve est volontaire : un rouge employé partout cesse d'attirer l'œil là
+où il compte. Trois teintes fonctionnelles complètent l'ensemble, pour le
+succès, l'alerte et les états neutres, chacune accompagnée d'une version pâle
+servant de fond de pastille.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[echantillon/.style={minimum width=2.05cm, minimum height=1.3cm,
+                    draw=e360line, align=center, font=\scriptsize\bfseries}]
+
+\node[echantillon, fill=white, text=e360ink] (c1) at (0,0)
+  {Blanc\\ \scriptsize\mdseries \#FFFFFF\\ \scriptsize\mdseries surfaces (60\%)};
+\node[echantillon, fill=e360navy, text=white, right=2mm of c1] (c2)
+  {Bleu nuit\\ \scriptsize\mdseries \#1D3557\\ \scriptsize\mdseries structure (30\%)};
+\node[echantillon, fill=e360red, text=white, right=2mm of c2] (c3)
+  {Rouge\\ \scriptsize\mdseries \#E63946\\ \scriptsize\mdseries action (10\%)};
+\node[echantillon, fill=e360green, text=white, right=2mm of c3] (c4)
+  {Vert\\ \scriptsize\mdseries \#2E9E5B\\ \scriptsize\mdseries succès};
+\node[echantillon, fill=e360amber, text=white, right=2mm of c4] (c5)
+  {Ambre\\ \scriptsize\mdseries \#E9A23B\\ \scriptsize\mdseries alerte};
+\node[echantillon, fill=e360ink, text=white, right=2mm of c5] (c6)
+  {Encre\\ \scriptsize\mdseries \#1A1A1A\\ \scriptsize\mdseries texte};
+
+\end{tikzpicture}
+\caption{Palette du système de design et règle de répartition 60-30-10}
+\label{fig:palette}
+\end{figure}
+
+\paragraph{La typographie.} Une seule famille de caractères est employée sur
+toute la plateforme, dans cinq graisses. Les titres sont composés dans une
+graisse très grasse avec un interlettrage légèrement resserré, ce qui leur donne
+de la présence sans augmenter leur taille ; le corps de texte reste à une
+graisse normale. L'échelle typographique est fermée : onze tailles nommées, de
+la bannière d'accueil au libellé de pastille, et aucune valeur en dehors de
+cette liste. Le tableau~\ref{tab:fondations} résume les fondations retenues.
 
 \begin{table}[H]
 \centering
+\caption{Fondations du système de design}
+\label{tab:fondations}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}
-\toprule
+\begin{tabularx}{\linewidth}{|p{3.4cm}|X|}
+\hline
+\textbf{Fondation} & \textbf{Décisions retenues} \\
+\hline
+Couleurs
+  & Répartition 60-30-10 ; rouge réservé à l'action ; teintes pâles dédiées aux
+    fonds de pastilles, afin que les badges restent lisibles. \\
+\hline
+Typographie
+  & Famille unique, cinq graisses ; échelle fermée de onze tailles ; titres en
+    graisse extra-grasse à interlettrage négatif. \\
+\hline
+Rayons
+  & Échelle fermée : 6 pixels pour les badges, 9 à 10 pour les contrôles, 14 à
+    16 pour les cartes, 20 pour les pastilles de filtre. \\
+\hline
+Espacements
+  & Grille de base uniforme, qui fixe les marges internes des cartes et les
+    écarts entre blocs. \\
+\hline
+Composants
+  & Quarante-quatre composants réutilisables : boutons, champs, cartes
+    d'établissement, badges, pastilles de filtre, états vides, tableaux,
+    graphiques et éléments de navigation. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Prototypage haute fidélité}
+
+Les maquettes définitives ont été produites sous \textit{Figma}~\cite{figma}, en
+appliquant le système de design aux structures validées en fil de fer. Elles
+couvrent les quarante-cinq écrans du produit, dans leurs différents états :
+chargement, liste vide, erreur de saisie, et variantes selon le rôle connecté.
+
+Ce niveau de détail a eu une conséquence directe sur la phase suivante. Les
+écrans ayant été arbitrés avant le développement, les discussions pendant la
+réalisation ont porté sur le comportement et les règles, non sur l'apparence.
+Les maquettes ont par ailleurs servi de référence pour l'inventaire mentionné au
+chapitre~\ref{chap:realisation} : chaque écran construit y est confronté à sa
+maquette, bloc par bloc.
+
+\section{Architecture technique et choix technologiques}
+
+\subsection{Organisation de la solution}
+
+L'application est découpée en deux projets distincts, servis au même domaine :
+une interface web et une interface de programmation. Ce découpage résulte d'une
+exigence précise : les règles de gestion doivent être vérifiées côté serveur, et
+un seul endroit doit les porter. En logeant toute la logique métier derrière une
+API, l'interface devient ce qu'elle doit être — une présentation qui demande,
+affiche, et n'autorise rien.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+
+\node[blocteinte, text width=12cm] (ui)
+  {\textbf{Interface web} \\[1pt]
+   \scriptsize Site public · espace établissement · secrétariat · commercial · administration};
+
+\node[blocnavy, text width=12cm, below=of ui] (api)
+  {\textbf{Interface de programmation} \\[1pt]
+   \scriptsize Routes, règles de gestion, sessions, autorisations et journalisation};
+
+\node[bloc, text width=5.6cm, below=of api, xshift=-3.2cm] (orm)
+  {\textbf{Couche d'accès aux données} \\[1pt]
+   \scriptsize Modèles et requêtes typées};
+
+\node[bloc, text width=5.6cm, below=of api, xshift=3.2cm] (sessions)
+  {\textbf{Magasin de sessions} \\[1pt]
+   \scriptsize Sessions révocables, limitation de débit};
+
+\node[blocteinte, text width=5.6cm, below=of orm] (bd)
+  {\textbf{Base de données relationnelle} \\[1pt]
+   \scriptsize Comptes, établissements, avis, factures, journal};
+
+\node[blocteinte, text width=5.6cm, below=of sessions] (cache)
+  {\textbf{Serveur clé-valeur} \\[1pt]
+   \scriptsize État de session, en mémoire};
+
+\coordinate (sortieorm) at ($(api.south) + (-3.2,0)$);
+\coordinate (sortiesess) at ($(api.south) + (3.2,0)$);
+
+\draw[fleche] (ui) -- node[legende, right] {\scriptsize HTTPS, format JSON} (api);
+\draw[fleche] (sortieorm) -- (orm.north);
+\draw[fleche] (sortiesess) -- (sessions.north);
+\draw[fleche] (orm) -- node[legende, right] {\scriptsize SQL} (bd);
+\draw[fleche] (sessions) -- (cache);
+
+\end{tikzpicture}
+\caption{Vue d'ensemble de l'architecture et de la persistance}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Contrat d'échange}
+
+Toutes les réponses de l'API partagent une même enveloppe : les données
+demandées, des métadonnées et des liens de pagination. Les erreurs partagent de
+même une forme unique — un code machine stable, un message en français
+directement affichable et un objet de détails. L'interface n'a donc jamais à
+reformuler un message d'erreur, ce qui éviterait difficilement les divergences
+de formulation d'un écran à l'autre.
+
+Deux conventions complètent ce contrat. Les identifiants, stockés sur des
+entiers larges, circulent sous forme de chaînes de caractères : les convertir en
+nombres au passage les tronquerait silencieusement au-delà d'un certain seuil.
+Les montants obéissent à la même règle, pour que les centimes ne se perdent pas
+dans une conversion en nombre flottant.
+
+\subsection{Technologies retenues}
+
+\begin{table}[H]
+\centering
+\caption{Technologies retenues et motifs du choix}
+\label{tab:technologies}
+\small
+\begin{tabularx}{\linewidth}{|p{3.2cm}|X|}
+\hline
 \textbf{Technologie} & \textbf{Usage dans le projet et motif du choix} \\
-\midrule
+\hline
 React, Vite
   & Composition des écrans et rendu de l'interface. La construction par
-    composants correspondait aux maquettes livrées, elles-mêmes assemblées à
-    partir d'un ensemble de composants réutilisables. \\
-\addlinespace[3pt]
+    composants correspond au système de design, lui-même organisé en composants
+    réutilisables~\cite{react}. \\
+\hline
 TypeScript
-  & Typage de l'interface comme de l'API. Un type partagé entre les deux
-    projets évite que l'écran et le serveur ne divergent silencieusement sur
-    la forme d'une réponse. \\
-\addlinespace[3pt]
+  & Typage de l'interface comme de l'API. Un type partagé entre les deux projets
+    évite que l'écran et le serveur ne divergent silencieusement sur la forme
+    d'une réponse. \\
+\hline
 NestJS
-  & Structuration de l'API en modules, en contrôleurs et en services. Son
-    système d'intercepteurs et de gardes permet d'appliquer l'enveloppe de
-    réponse et les contrôles d'accès de façon transversale, sans les répéter
-    dans chaque route. \\
-\addlinespace[3pt]
+  & Structuration de l'API en modules, contrôleurs et services. Son système
+    d'intercepteurs et de gardes applique l'enveloppe de réponse et les contrôles
+    d'accès de façon transversale, sans les répéter dans chaque
+    route~\cite{nestjs}. \\
+\hline
 Prisma
-  & Accès typé aux données et description du schéma en un fichier unique.
-    Le typage généré propage une erreur de schéma jusqu'à la compilation,
-    plutôt qu'à l'exécution. \\
-\addlinespace[3pt]
+  & Accès typé aux données et description du schéma en un fichier unique. Le
+    typage généré propage une erreur de schéma jusqu'à la compilation, plutôt
+    qu'à l'exécution~\cite{prisma}. \\
+\hline
 MySQL
-  & Persistance. Le choix relève du contexte : c'est le moteur déjà exploité
-    par l'entreprise. Les garanties transactionnelles y étaient indispensables
-    pour les compteurs et la numérotation des factures. \\
-\addlinespace[3pt]
+  & Persistance. Le choix relève du contexte : c'est le moteur déjà exploité par
+    l'entreprise. Ses garanties transactionnelles étaient indispensables pour
+    les compteurs et la numérotation des factures. \\
+\hline
 Redis
   & Stockage des sessions et limitation de débit. Une session en mémoire se
     révoque immédiatement, ce qu'exige la RG25. \\
-\addlinespace[3pt]
-Jest, Supertest
-  & Tests d'intégration exécutés contre l'application complète, services
-    réels compris. \\
-\addlinespace[3pt]
+\hline
 Docker
-  & Exécution identique du poste de développement à l'intégration continue :
-    mêmes versions de base de données et de serveur de sessions. \\
-\bottomrule
+  & Exécution identique du poste de développement à la production : mêmes
+    versions de base de données et de serveur de sessions~\cite{docker}. \\
+\hline
+Jest, Supertest
+  & Tests d'intégration exécutés contre l'application complète, services réels
+    compris. \\
+\hline
+Figma
+  & Maquettes haute fidélité et documentation du système de design. \\
+\hline
 \end{tabularx}
-\caption{Technologies retenues et motifs}
-\label{tab:technologies}
 \end{table}
 
-Le choix de séparer l'interface et l'API en deux projets a fait l'objet d'une
-discussion avec l'entreprise. Une application unique rendant les pages côté
-serveur aurait été plus compacte. La séparation a été retenue pour deux raisons :
-elle permet de faire évoluer l'interface sans toucher au domaine, et elle rend
-l'API réutilisable par d'autres consommateurs — une application mobile, ou le
-rendu serveur envisagé ultérieurement.
+Le choix de séparer l'interface et l'API a fait l'objet d'une discussion avec
+l'entreprise. Une application unique rendant les pages côté serveur aurait été
+plus compacte. La séparation a été retenue pour deux raisons : elle permet de
+faire évoluer l'interface sans toucher au domaine, et elle rend l'API
+réutilisable par d'autres consommateurs — une application mobile, ou un rendu
+serveur envisagé ultérieurement pour le référencement naturel.
 
 \section{Conception de la sécurité}
 \label{sec:securiteconception}
 
 La protection des espaces connectés distingue trois questions, traitées
-séparément parce qu'elles n'ont pas les mêmes réponses.
+séparément parce qu'elles n'ont pas les mêmes réponses~\cite{owasp}.
 
 \paragraph{Qui êtes-vous ?} L'authentification repose sur un couple adresse et
 mot de passe. Le mot de passe n'est jamais conservé : seule une empreinte
 calculée par une fonction de dérivation lente est stockée, et la comparaison
-s'effectue en temps constant pour ne pas livrer d'information par la durée de
-la réponse.
+s'effectue en temps constant pour ne pas livrer d'information par la durée de la
+réponse.
 
 \paragraph{Votre session est-elle toujours valable ?} La session est conservée
 côté serveur, dans un magasin en mémoire, et le navigateur ne détient qu'un
@@ -682,11 +1071,11 @@ validation des données reçues. Toute charge utile est vérifiée contre une
 description explicite des champs attendus, et un champ non déclaré fait échouer
 la requête plutôt que d'être ignoré. C'est ce mécanisme qui écarte, par
 construction, toute tentative d'un client de modifier un attribut de plateforme
-comme le caractère sponsorisé ou vérifié d'une fiche — ce qu'exige la RG27.
+— caractère sponsorisé, vérifié ou note moyenne — ce qu'exige la RG27.
 
-\section{Conclusion}
-
-La conception sépare une interface sans pouvoir d'une API qui porte seule les
-règles, s'appuie sur un modèle relationnel de trente-trois entités, et place les
-contrôles d'accès sur le chemin de chaque requête. Le chapitre suivant décrit la
-réalisation qui en découle.
+\cloture{La conception a produit un modèle de données stabilisé par la méthode
+Merise, une description comportementale en UML, une identité de marque et un
+système de design réutilisable, ainsi qu'une architecture séparant une interface
+sans pouvoir d'une API qui porte seule les règles. Ces décisions constituent le
+cadre dans lequel s'inscrit la phase suivante : le développement, que le
+chapitre suivant détaille écran par écran et mécanisme par mécanisme.}

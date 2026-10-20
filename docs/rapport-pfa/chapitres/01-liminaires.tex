@@ -1,5 +1,8 @@
 %==============================================================================
-%  Remerciements, résumés, tables
+%  Remerciements, résumé, tables
+%
+%  Ordre retenu : remerciements, résumé, abstract, table des matières, liste
+%  des figures, liste des tableaux, liste des abréviations.
 %==============================================================================
 
 \pagenumbering{roman}
@@ -8,152 +11,231 @@
 %------------------------------------------------------------ Remerciements ---
 \chapter*{Remerciements}
 \addcontentsline{toc}{chapter}{Remerciements}
-\markboth{Remerciements}{Remerciements}
 
-Je tiens d'abord à remercier l'équipe de J2HB pour la confiance qu'elle m'a
-accordée en me confiant la réalisation complète d'une plateforme destinée à
-être exploitée, et non d'un exercice d'école. Les réunions de suivi et les
-démonstrations régulières ont donné à ce travail un cadre exigeant dont j'ai
-beaucoup appris.
+Au terme de ce stage, je souhaite exprimer ma reconnaissance à celles et ceux
+qui l'ont rendu possible et qui en ont accompagné le déroulement.
 
-Mes remerciements vont ensuite à \EncadrantEntreprise, mon encadrant en
-entreprise, dont les arbitrages successifs sur les règles métier ont façonné le
-produit autant que le code, ainsi qu'à \EncadrantEcole, mon encadrant
-pédagogique, pour son accompagnement tout au long de ce projet.
+Je remercie en premier lieu la société \textbf{J2HB} de m'avoir ouvert ses
+portes et, surtout, de m'avoir confié la réalisation complète d'une plateforme
+destinée à être exploitée, et non un exercice d'application. Travailler sur un
+produit qui doit tenir devant de vrais utilisateurs change la nature des
+questions que l'on se pose, et cette exigence aura été la meilleure part de ma
+formation pendant ces trois mois.
 
-Je remercie également le corps enseignant de l'École Nationale des Sciences
-Appliquées de Fès, et particulièrement celui de la filière Génie des Systèmes
-Communicants et Sécurité Informatique, pour une formation dont j'ai mesuré
-l'utilité à chaque décision d'architecture prise pendant ce stage.
+J'adresse mes remerciements les plus sincères à mon encadrant en entreprise,
+qui a tenu le rôle de porteur fonctionnel du projet. Ses arbitrages successifs
+sur les règles métier, la clarté avec laquelle il a défini le périmètre, et sa
+disponibilité pour trancher les questions que je lui soumettais ont façonné le
+produit autant que le code.
 
-J'exprime enfin ma gratitude aux membres du jury, qui ont accepté de consacrer
-de leur temps à l'évaluation de ce travail.
+\begin{center}
+\textbf{\EncadrantEntreprise}\\
+\textit{Encadrant en entreprise, J2HB}
+\end{center}
+
+Je remercie tout particulièrement \textbf{M. Mohamed ESSLASSI} et
+\textbf{M. Saad CHAIB}, informaticiens chez J2HB, pour leur suivi technique
+tout au long du projet. Leur connaissance du socle technique de l'entreprise,
+leurs relectures et les discussions que nous avons eues sur les choix
+d'architecture et de mise en production m'ont fait gagner un temps considérable
+et m'ont évité plus d'une erreur.
+
+Je tiens également à remercier mon encadrant pédagogique à l'École Nationale
+des Sciences Appliquées de Fès, pour son accompagnement, ses conseils
+méthodologiques et le regard critique qu'il a porté sur l'avancement de ce
+travail.
+
+\begin{center}
+\textbf{\EncadrantEcole}\\
+\textit{Encadrant pédagogique, ENSA de Fès}
+\end{center}
+
+Mes remerciements vont aussi à l'ensemble du corps enseignant de l'École
+Nationale des Sciences Appliquées de Fès, et en particulier à celui de la
+filière Génie des Systèmes Communicants et Sécurité Informatique, pour une
+formation dont j'ai mesuré l'utilité à chaque décision d'architecture prise
+pendant ce stage.
+
+J'exprime enfin ma gratitude au membre du jury, qui a accepté de consacrer de
+son temps à l'évaluation de ce travail.
+
+\begin{center}
+\textbf{\MembreJury}\\
+\textit{Membre du jury}
+\end{center}
+
+\vspace{0.4cm}
+
+Que toutes les personnes qui ont contribué, de près ou de loin, au bon
+déroulement de ce stage trouvent ici l'expression de ma reconnaissance.
 
 %------------------------------------------------------------------ Résumé ----
 \chapter*{Résumé}
 \addcontentsline{toc}{chapter}{Résumé}
-\markboth{Résumé}{Résumé}
 
-Ce projet de fin d'année, mené durant un stage chez J2HB à Fès, porte sur la
-conception et le développement d'\textit{ecoles360.com}, un annuaire en ligne
-des établissements scolaires privés au Maroc. L'entreprise exploitait déjà un
-annuaire des auto-écoles ; le projet reprend ce modèle économique — consultation
-libre pour le public, visibilité payante pour les professionnels référencés — et
-l'applique au secteur de l'enseignement privé.
+\setstretch{1.3}
 
-Le site public permet aux parents de rechercher un établissement par ville, par
-type et par critères pédagogiques, de consulter une fiche détaillée, de déposer
-un avis et de prendre contact par téléphone ou par WhatsApp. Trois espaces
-connectés complètent ce parcours : un espace pour les établissements, un
-back-office d'administration et un espace commercial, auxquels s'ajoute un
-secrétariat doté de permissions déléguées révocables.
+Le présent rapport rend compte d'un stage d'application de trois mois effectué
+au sein de la société \textbf{J2HB}, à Fès, consacré à la conception et au
+développement d'\textbf{ecoles360.com}, un annuaire digital des établissements
+scolaires privés au Maroc.
 
-La solution est construite autour d'une interface \textit{React} et d'une API
-\textit{NestJS} séparées, avec \textit{Prisma} pour l'accès à une base
-\textit{MySQL} et \textit{Redis} pour les sessions. Vingt-sept règles de gestion
-issues des livrables fonctionnels structurent le domaine ; elles sont appliquées
-côté serveur et couvertes par une campagne de tests d'intégration exécutée
-contre de véritables services, puis rejouée à chaque proposition de
-modification par une chaîne d'intégration continue.
+J2HB est une société créée en 2003, spécialisée dans la production,
+l'importation et la distribution des fournitures et équipements destinés aux
+écoles de conduite, et plus largement dans les solutions numériques liées à la
+sécurité routière. Elle édite notamment un logiciel de gestion pour les
+auto-écoles, une application de préparation au code de la route, ainsi qu'un
+annuaire des auto-écoles déjà en production. Le projet qui m'a été confié
+transpose ce modèle éprouvé — consultation libre pour le public, visibilité
+payante pour les professionnels référencés — vers un secteur dont les objets
+métier sont sensiblement plus riches : l'enseignement privé.
 
-Le rapport présente le contexte du stage, l'analyse des besoins, la conception
-appuyée sur une modélisation UML et relationnelle, la réalisation des différents
-espaces, puis la démarche de validation, l'état d'avancement et les décisions
-encore attendues.
+La problématique traitée tient à une tension entre deux exigences opposées. Le
+parcours public doit rester immédiat : une famille qui cherche une école
+compare, puis appelle, sans créer de compte ni franchir d'étape superflue.
+L'alimentation de ce parcours, en revanche, repose sur des processus internes
+qui font intervenir quatre rôles aux responsabilités distinctes et une
+vingtaine de règles de gestion opposables, depuis la qualification commerciale
+d'un prospect jusqu'à la publication contrôlée d'une fiche.
 
-\vspace{0.6cm}
-\noindent\textbf{Mots-clés :} annuaire en ligne, enseignement privé, plateforme
-web, API REST, UML, contrôle d'accès par rôles et permissions, tests
-d'intégration, intégration continue.
+La réponse apportée s'organise en quatre phases successives, qui structurent ce
+rapport. La \textbf{conception} a couvert l'étude de l'existant, la rédaction
+des récits utilisateurs, la modélisation des données selon la méthode Merise,
+les diagrammes UML, les maquettes fonctionnelles puis la création de l'identité
+de marque et du système de design. Le \textbf{développement} a été mené de bout
+en bout, de l'interface jusqu'à la base de données, autour d'une architecture
+séparant une application web d'une interface de programmation qui porte seule
+les règles métier. La phase de \textbf{tests} a produit une campagne
+automatisée exécutée contre de véritables services, rejouée à chaque
+modification. Le \textbf{déploiement}, enfin, s'appuie sur un versionnement
+distribué, une conteneurisation complète et un serveur privé virtuel, et
+s'accompagne des démarches de déclaration des données à caractère personnel
+collectées.
+
+Le résultat est une plateforme dont la chaîne principale fonctionne de bout en
+bout : un établissement peut être démarché, référencé, facturé puis publié ;
+une famille peut le trouver, consulter sa fiche, le contacter et l'évaluer ;
+l'exploitant peut piloter, modérer et tracer l'ensemble. Trente-sept des
+quarante-cinq écrans prévus sont achevés, et quatre cent cinquante et un tests
+automatisés en vérifient le comportement.
+
+\vspace{0.5cm}
+\noindent\textbf{Mots-clés :} annuaire digital, enseignement privé, plateforme
+web, interface de programmation, UML, Merise, système de design, contrôle
+d'accès, tests d'intégration, conteneurisation, déploiement continu.
+
+\setstretch{1.5}
 
 %----------------------------------------------------------------- Abstract ---
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-\markboth{Abstract}{Abstract}
 
-This final-year project was carried out during an internship at J2HB in Fez. It
-covers the design and development of \textit{ecoles360.com}, an online directory
-of private schools in Morocco. The company already operated a driving-school
-directory; the project applies the same business model — free access for the
-public, paid visibility for listed professionals — to the private education
-sector.
+\setstretch{1.3}
 
-The public website lets parents search for a school by city, type and
-educational criteria, browse a detailed profile, post a review and reach the
-school by phone or WhatsApp. Four signed-in areas complete the product: one for
-schools, a back-office for administration, a sales workspace, and a site
-secretariat whose delegated permissions can be revoked at any time.
+This report covers a three-month internship at \textbf{J2HB} in Fez, devoted to
+the design and development of \textbf{ecoles360.com}, a digital directory of
+private schools in Morocco.
 
-The solution is built on a \textit{React} front end and a separate
-\textit{NestJS} API, with \textit{Prisma} accessing a \textit{MySQL} database
-and \textit{Redis} holding sessions. Twenty-seven business rules taken from the
-functional specifications shape the domain; they are enforced server-side and
-covered by an integration test suite running against real services, replayed on
-every proposed change by a continuous integration pipeline.
+Founded in 2003, J2HB produces, imports and distributes supplies and equipment
+for driving schools, and more broadly builds digital solutions for road safety.
+Its portfolio already includes management software for driving schools, a
+highway-code training application and a driving-school directory in production.
+The assignment transposes that proven model — free public access, paid
+visibility for listed professionals — to a sector whose business objects are
+considerably richer: private education.
 
-The report presents the internship context, requirements analysis, UML and
-relational design, the implementation of each workspace, then the validation
-approach, current progress and the decisions still awaited.
+The core difficulty lies in a tension between two opposite requirements. The
+public journey must stay immediate: a family looking for a school compares, then
+calls, without creating an account or going through any superfluous step.
+Feeding that journey, however, relies on internal processes involving four roles
+with distinct responsibilities and around twenty enforceable business rules,
+from the commercial qualification of a prospect to the controlled publication of
+a school profile.
 
-\vspace{0.6cm}
-\noindent\textbf{Keywords:} online directory, private education, web platform,
-REST API, UML, role and permission based access control, integration testing,
-continuous integration.
+The work was carried out in four successive phases, which structure this report.
+\textbf{Design} covered competitive analysis, user stories, data modelling using
+the Merise method, UML diagrams, wireframes, then the creation of the brand
+identity and design system. \textbf{Development} was full-stack, built around an
+architecture that separates a web application from an interface which alone
+carries the business rules. \textbf{Testing} produced an automated suite run
+against real services and replayed on every change. \textbf{Deployment} relies
+on distributed version control, full containerisation and a virtual private
+server, together with the formalities required for the personal data collected.
+
+The outcome is a platform whose main chain works end to end: a school can be
+prospected, listed, invoiced and published; a family can find it, browse its
+profile, contact and review it; the operator can steer, moderate and trace
+everything. Thirty-seven of the forty-five planned screens are complete, and
+four hundred and fifty-one automated tests verify their behaviour.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} digital directory, private education, web platform,
+application programming interface, UML, Merise, design system, access control,
+integration testing, containerisation, continuous deployment.
+
+\setstretch{1.5}
 
 %------------------------------------------------------------------- Tables ---
-\cleardoublepage
+\clearpage
 \tableofcontents
-\markboth{Table des matières}{Table des matières}
 
-\cleardoublepage
-\addcontentsline{toc}{chapter}{Table des figures}
+\clearpage
+\addcontentsline{toc}{chapter}{Liste des figures}
 \listoffigures
-\markboth{Table des figures}{Table des figures}
 
-\cleardoublepage
+\clearpage
 \addcontentsline{toc}{chapter}{Liste des tableaux}
 \listoftables
-\markboth{Liste des tableaux}{Liste des tableaux}
 
 %------------------------------------------------------------ Abréviations ----
-\cleardoublepage
+\clearpage
 \chapter*{Liste des abréviations}
 \addcontentsline{toc}{chapter}{Liste des abréviations}
-\markboth{Liste des abréviations}{Liste des abréviations}
 
-\begin{longtable}{@{}p{2.6cm}p{11.5cm}@{}}
-\toprule
+\begin{longtable}{|p{2.6cm}|p{11.2cm}|}
+\hline
 \textbf{Sigle} & \textbf{Signification} \\
-\midrule
+\hline
+\endfirsthead
+\hline
+\textbf{Sigle} & \textbf{Signification} \\
+\hline
 \endhead
-API    & \textit{Application Programming Interface} : interface de programmation applicative \\
-CI     & \textit{Continuous Integration} : intégration continue \\
-CRM    & \textit{Customer Relationship Management} : gestion de la relation client \\
-CRUD   & \textit{Create, Read, Update, Delete} : créer, lire, modifier, supprimer \\
-CSRF   & \textit{Cross-Site Request Forgery} : falsification de requête inter-sites \\
-CSS    & \textit{Cascading Style Sheets} : feuilles de style en cascade \\
-DTO    & \textit{Data Transfer Object} : objet de transfert de données \\
-ENSAF  & École Nationale des Sciences Appliquées de Fès \\
-GSCSI  & Génie des Systèmes Communicants et Sécurité Informatique \\
-HT     & Hors taxes \\
-HTTP   & \textit{HyperText Transfer Protocol} \\
-HTTPS  & HTTP transporté sur une connexion chiffrée par TLS \\
-JSON   & \textit{JavaScript Object Notation} \\
-MAD    & Dirham marocain (code ISO~4217) \\
-ORM    & \textit{Object-Relational Mapping} : correspondance objet-relationnel \\
-PFA    & Projet de Fin d'Année \\
-RBAC   & \textit{Role-Based Access Control} : contrôle d'accès fondé sur les rôles \\
-RG     & Règle de gestion \\
-SEO    & \textit{Search Engine Optimization} : référencement naturel \\
-SGBD   & Système de gestion de base de données \\
-SMTP   & \textit{Simple Mail Transfer Protocol} \\
-SQL    & \textit{Structured Query Language} \\
-TLS    & \textit{Transport Layer Security} \\
-TTC    & Toutes taxes comprises \\
-TVA    & Taxe sur la valeur ajoutée \\
-UML    & \textit{Unified Modeling Language} \\
-USMBA  & Université Sidi Mohamed Ben Abdellah \\
-\bottomrule
+\hline
+\endfoot
+API    & \textit{Application Programming Interface} : interface de programmation applicative \\ \hline
+CDN    & \textit{Content Delivery Network} : réseau de diffusion de contenu \\ \hline
+CI/CD  & \textit{Continuous Integration / Continuous Deployment} : intégration et déploiement continus \\ \hline
+CNDP   & Commission Nationale de contrôle de la protection des Données à caractère Personnel \\ \hline
+CRM    & \textit{Customer Relationship Management} : gestion de la relation client \\ \hline
+CRUD   & \textit{Create, Read, Update, Delete} : créer, lire, modifier, supprimer \\ \hline
+CSRF   & \textit{Cross-Site Request Forgery} : falsification de requête inter-sites \\ \hline
+CSS    & \textit{Cascading Style Sheets} : feuilles de style en cascade \\ \hline
+DTO    & \textit{Data Transfer Object} : objet de transfert de données \\ \hline
+ENSAF  & École Nationale des Sciences Appliquées de Fès \\ \hline
+GSCSI  & Génie des Systèmes Communicants et Sécurité Informatique \\ \hline
+HT     & Hors taxes \\ \hline
+HTTP   & \textit{HyperText Transfer Protocol} \\ \hline
+HTTPS  & HTTP transporté sur une connexion chiffrée par TLS \\ \hline
+JSON   & \textit{JavaScript Object Notation} \\ \hline
+MAD    & Dirham marocain (code ISO~4217) \\ \hline
+MCD    & Modèle Conceptuel de Données (méthode Merise) \\ \hline
+MLD    & Modèle Logique de Données (méthode Merise) \\ \hline
+ORM    & \textit{Object-Relational Mapping} : correspondance objet-relationnel \\ \hline
+RBAC   & \textit{Role-Based Access Control} : contrôle d'accès fondé sur les rôles \\ \hline
+RG     & Règle de gestion \\ \hline
+SEO    & \textit{Search Engine Optimization} : référencement naturel \\ \hline
+SGBD   & Système de Gestion de Base de Données \\ \hline
+SMTP   & \textit{Simple Mail Transfer Protocol} \\ \hline
+SQL    & \textit{Structured Query Language} \\ \hline
+TLS    & \textit{Transport Layer Security} \\ \hline
+TTC    & Toutes taxes comprises \\ \hline
+TVA    & Taxe sur la Valeur Ajoutée \\ \hline
+UI     & \textit{User Interface} : interface utilisateur \\ \hline
+UML    & \textit{Unified Modeling Language} \\ \hline
+USMBA  & Université Sidi Mohamed Ben Abdellah \\ \hline
+UX     & \textit{User Experience} : expérience utilisateur \\ \hline
+VPS    & \textit{Virtual Private Server} : serveur privé virtuel \\ \hline
 \end{longtable}
 
-\cleardoublepage
+\clearpage
