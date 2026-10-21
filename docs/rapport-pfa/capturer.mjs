@@ -61,7 +61,10 @@ const ECRANS = [
   { fichier: 'admin-etablissements', url: '/admin/etablissements', compte: 'direction@ecoles360.com' },
   { fichier: 'admin-crm', url: '/admin/crm', compte: 'direction@ecoles360.com', hauteur: 1200 },
   { fichier: 'admin-commerciaux', url: '/admin/commerciaux', compte: 'direction@ecoles360.com', hauteur: 1100 },
-  { fichier: 'admin-secretariat', url: '/admin/secretariat', compte: 'direction@ecoles360.com', hauteur: 1100 },
+  // Hauteur plus courte que les autres écrans : elle cadre deux comptes
+  // complets. Au-delà, la figure du rapport coupait un troisième compte en
+  // plein milieu de ses permissions.
+  { fichier: 'admin-secretariat', url: '/admin/secretariat', compte: 'direction@ecoles360.com', hauteur: 880 },
   { fichier: 'admin-journal', url: '/admin/journal', compte: 'direction@ecoles360.com' },
 
   { fichier: 'secretariat-demandes', url: '/admin/demandes', compte: 'sara.s@ecoles360.com', hauteur: 1000 },
@@ -366,7 +369,20 @@ try {
   const slug = await slugPublie();
   let connecteComme = null;
 
-  for (const ecran of ECRANS) {
+  /**
+   * `--seulement nom[,nom]` ne reprend que les écrans nommés.
+   *
+   * Reprendre les quatorze captures pour corriger le cadrage d'une seule
+   * faisait perdre plusieurs minutes et réécrivait des images satisfaisantes.
+   */
+  const demandes = process.argv
+    .find((a) => a.startsWith('--seulement='))
+    ?.split('=')[1]
+    ?.split(',');
+
+  const aFaire = demandes ? ECRANS.filter((e) => demandes.includes(e.fichier)) : ECRANS;
+
+  for (const ecran of aFaire) {
     if (ecran.fiche) {
       if (!slug) {
         console.warn('  public-fiche : aucune fiche publiée, capture ignorée');
@@ -384,7 +400,7 @@ try {
     await capturer(session, ecran);
   }
 
-  console.log(`\n${ECRANS.length} écrans dans ${SORTIE}`);
+  console.log(`\n${aFaire.length} écrans dans ${SORTIE}`);
 } finally {
   socket?.close();
   edge.kill();

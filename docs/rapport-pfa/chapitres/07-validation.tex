@@ -53,12 +53,17 @@ Le tableau~\ref{tab:scenarios} présente les scénarios les plus représentatifs
 parmi ceux que couvre la campagne. Il ne s'agit pas d'une liste exhaustive : les
 vingt-quatre suites existantes comptent plusieurs centaines d'assertions.
 
+% COMPOSÉ PLUS SERRÉ QUE LES AUTRES TABLEAUX : à la taille courante, ses
+% treize lignes ne tenaient pas sous le texte qui les introduit et le tableau
+% partait seul sur la page suivante, laissant la précédente aux trois quarts
+% vide.
 \begin{table}[H]
 \centering
 \caption{Scénarios de validation représentatifs}
 \label{tab:scenarios}
-\small
-\begin{tabularx}{\linewidth}{|p{0.9cm}|p{4.0cm}|X|}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{|p{0.8cm}|p{3.8cm}|X|}
 \hline
 \textbf{ID} & \textbf{Scénario} & \textbf{Comportement attendu} \\
 \hline

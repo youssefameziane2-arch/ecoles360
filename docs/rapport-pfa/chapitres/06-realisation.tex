@@ -6,11 +6,13 @@
 \label{chap:realisation}
 
 \ouverture{Le développement constitue la deuxième phase du projet. Mené de bout
-en bout, de l'interface jusqu'à la base de données, il a produit un site public,
-trois espaces connectés et un secrétariat doté de permissions révocables. Ce
-chapitre présente chaque espace sous trois angles — sa structure, son apparence
-et son comportement — puis détaille les mécanismes transversaux qui les
-traversent : authentification, contrôle d'accès, journalisation et validation
+en bout, de l'interface jusqu'à la base de données, il a produit un site
+public, trois espaces connectés et un secrétariat doté de permissions
+révocables. Ce chapitre présente chaque espace sous trois angles, sa structure,
+son apparence et son comportement, puis consacre une partie entière au module
+de gestion de la relation client, qui porte le modèle économique de la
+plateforme. Il détaille enfin les mécanismes transversaux qui traversent tous
+les écrans : authentification, contrôle d'accès, journalisation et validation
 des entrées.}
 
 \section{Organisation du développement}
@@ -57,7 +59,9 @@ parcours le plus fréquent reste le plus court. Cette hiérarchie est le résult
 direct des maquettes fonctionnelles : elle place la décision la plus
 discriminante en premier.
 
-\capture{public-accueil}{Page d'accueil : recherche en deux gestes, indicateurs
+% RÉDUITE PLUS QUE LES AUTRES : à la largeur courante, elle ne tenait pas sous
+% le texte qui l'annonce et partait seule sur la page suivante.
+\capture[0.78]{public-accueil}{Page d'accueil : recherche en deux gestes, indicateurs
 du catalogue et sélection d'établissements}
 
 \subsection{La recherche et ses résultats}
@@ -203,28 +207,6 @@ entrée au journal.
 \capture{admin-etablissements}{Administration des établissements : statuts,
 galeries, profils et chaîne de facturation}
 
-\subsection{Le suivi commercial}
-
-Le suivi commercial, en figure~\ref{fig:admin-crm}, présente le pipeline de
-prospection organisé en six étapes. L'attribution d'un dossier à un commercial y
-est un acte d'administration, et non un libre-service : laisser un vendeur
-s'attribuer un prospect reviendrait à le laisser s'attribuer la commission qui
-en découlera.
-
-\capture{admin-crm}{Suivi commercial : pipeline de prospection et attribution
-des dossiers}
-
-L'écran des commerciaux, en figure~\ref{fig:admin-commerciaux}, réunit le
-chiffre d'affaires apporté par chacun, ventilé par origine, et la commission
-correspondante. Le taux de commission est propre à chaque personne ; un compte
-sans taux négocié suit le paramètre global de l'entreprise. Les planchers de
-tarification y figurent également : ils bornent par le bas ce qu'un commercial
-peut négocier, sans jamais le brider par le haut, et seule l'administration peut
-les déplacer.
-
-\capture{admin-commerciaux}{Écran des commerciaux : chiffre d'affaires par
-origine, commissions et planchers de tarification}
-
 \subsection{Trafic, statistiques et journal d'audit}
 
 Deux écrans servent l'observation de la plateforme.
@@ -271,10 +253,20 @@ l'école destinataire.
 compte de secrétariat portant la permission correspondante}
 
 La même correction a imposé de reformuler les libellés de l'interface. Les
-permissions étaient décrites au singulier — \og voir et proposer des
-modifications de \emph{la} fiche \fg{} — ce qui, dans le nouveau modèle, aurait
+permissions étaient décrites au singulier, \og voir et proposer des
+modifications de \emph{la} fiche \fg{}, ce qui, dans le nouveau modèle, aurait
 conduit un administrateur à accorder un accès bien plus large qu'il ne le
 croyait.
+
+L'écran d'administration du secrétariat, en
+figure~\ref{fig:admin-secretariat}, réunit les comptes et leurs permissions.
+Chacune s'y accorde et se révoque individuellement, porte la mention de qui l'a
+accordée et quand, et rappelle sous chaque compte qu'une permission n'ouvre que
+son écran, mais l'ouvre sur toutes les fiches du site. La révocation prend
+effet sans attendre l'expiration de la session en cours.
+
+\capture[0.9]{admin-secretariat}{Administration du secrétariat : comptes,
+permissions accordées et portée de chacune}
 
 Deux garde-fous complètent ce dispositif. D'abord, ce que le secrétariat ne
 reçoit pas : créer ou supprimer une fiche, changer son statut, poser un badge de
@@ -285,20 +277,105 @@ auparavant l'administration comme auteur, ce qui aurait attribué à celle-ci un
 geste accompli par une secrétaire. La trace porte désormais le rôle de la
 session.
 
-\section{L'espace commercial et la chaîne de facturation}
+\section{Le CRM : de la prospection à l'encaissement}
+
+\subsection{Pourquoi un annuaire a besoin d'un CRM}
+
+Le modèle économique de la plateforme place la gestion de la relation client au
+centre, et non en périphérie. Le site public est gratuit : il ne produit aucun
+revenu par lui-même. Les recettes viennent des établissements qui achètent leur
+visibilité, et un établissement ne s'inscrit presque jamais spontanément. Il
+est identifié, appelé, relancé, convaincu, puis facturé. Autrement dit, sans
+chaîne de prospection outillée, le catalogue ne se remplit pas et l'annuaire
+reste vide.
+
+C'est la raison pour laquelle le CRM n'est pas un module annexe greffé sur
+l'administration : il constitue l'un des quatre espaces de la plateforme, avec
+son propre pipeline, ses propres rôles et sa propre comptabilité de
+commissions. Sa structure avait d'ailleurs été arrêtée dès les maquettes
+fonctionnelles, reproduites en figure~\ref{fig:livrable-wireframe-crm}.
+
+\capture[0.88]{livrable-wireframe-crm}{Maquette fonctionnelle du CRM :
+pipeline par étapes, température, canal d'entrée, prochaine relance et
+commercial attributaire}
+
+\subsection{Le pipeline de prospection}
+
+Un prospect est un établissement que l'on cherche à référencer. Il entre dans le
+pipeline par trois voies : un formulaire d'inscription laissé en cours sur le
+site public, un appel entrant, ou une saisie manuelle par un conseiller. Chaque
+prospect porte une étape, et l'écran de suivi, en figure~\ref{fig:admin-crm},
+les présente filtrables, avec le compte de dossiers par étape.
+
+Six étapes jalonnent le parcours : \textit{nouveau} pour un dossier qui vient
+d'entrer, \textit{à contacter} pour un dossier qualifié mais pas encore
+appelé, \textit{chaud} pour un prospect qui a manifesté son intérêt,
+\textit{relance} pour celui qui demande un rappel ultérieur, puis
+\textit{transformé} ou \textit{perdu} selon l'issue. Ces étapes sont celles du
+métier, pas une invention technique : elles ont été reprises de la façon dont
+l'entreprise suit déjà ses clients auto-écoles.
+
+\capture{admin-crm}{Suivi commercial : pipeline de prospection, filtres par
+étape et attribution des dossiers}
+
+L'attribution d'un dossier à un commercial est un acte d'administration, et non
+un libre-service. Laisser un conseiller s'attribuer lui-même un prospect
+reviendrait à le laisser s'attribuer la commission qui en découlera. Une seule
+exception, arbitrée par le client, concerne les inscriptions laissées en cours
+sur le site : tant que personne ne l'a prise, une inscription incomplète est
+visible de tous les commerciaux ; dès qu'un conseiller s'en saisit, elle lui
+appartient et disparaît de la liste des autres. Le second à cliquer reçoit un
+refus explicite plutôt qu'un écrasement silencieux : il doit savoir que le
+dossier est pris, et non croire l'avoir obtenu.
+
+\subsection{Les relances}
+
+Un prospect ne se traite pas en un appel. Chaque échange donne lieu à une
+relance datée, portant son canal et son commentaire, et la suivante est
+programmée dans la foulée. L'historique n'est jamais écrasé : une relance
+effectuée est marquée comme telle, elle ne disparaît pas. Cette conservation
+sert deux usages distincts. Elle donne au conseiller son agenda du jour, et
+elle donne à la direction de quoi comprendre pourquoi un dossier a été perdu,
+ce qu'un simple statut final ne dit pas.
+
+\subsection{L'espace du commercial}
 
 L'espace commercial, en figure~\ref{fig:commercial-tableau-de-bord}, donne à
-chaque conseiller son portefeuille, son agenda de relances et ses commissions.
-Il porte aussi les inscriptions laissées en cours, mentionnées plus haut. Leur
-attribution suit une règle arrêtée par le client : tant que personne ne l'a
-prise, une inscription incomplète est visible de tous les commerciaux ; dès
-qu'un conseiller s'en saisit, elle lui appartient et disparaît de la liste des
-autres. Le second à cliquer reçoit un refus explicite plutôt qu'un écrasement
-silencieux — il doit savoir que le dossier est pris, et non croire l'avoir
-obtenu.
+chaque conseiller son portefeuille, son agenda de relances et ses commissions,
+sans jamais lui montrer le portefeuille d'un autre. Il porte également les
+inscriptions laissées en cours, selon la règle de prise décrite plus haut.
 
 \capture{commercial-tableau-de-bord}{Espace commercial : portefeuille, relances
 et inscriptions à rappeler}
+
+\subsection{Du prospect à la commission}
+
+Lorsqu'un prospect devient client, la facture émise déclenche le calcul de la
+commission du conseiller qui l'a apporté. L'écran des commerciaux, en
+figure~\ref{fig:admin-commerciaux}, réunit le chiffre d'affaires apporté par
+chacun, ventilé par origine, et la commission correspondante. Le taux est
+propre à chaque personne ; un compte sans taux négocié suit le paramètre global
+de l'entreprise.
+
+Les planchers de tarification y figurent également : ils bornent par le bas ce
+qu'un commercial peut négocier, sans jamais le brider par le haut, et seule
+l'administration peut les déplacer. Une commission n'est par ailleurs jamais
+créditée au moment de l'encaissement : elle naît à l'émission de la facture
+dans un état « à valider », passe en « validée » après contrôle de la
+direction, et n'est réglée qu'ensuite. Ce cheminement en trois temps a été
+retenu contre une lecture plus rapide de la maquette, qui laissait entendre un
+crédit automatique : une commission versée avant contrôle se reprend mal.
+
+\capture{admin-commerciaux}{Écran des commerciaux : chiffre d'affaires par
+origine, commissions et planchers de tarification}
+
+Un second module de gestion de la relation client est spécifié pour l'espace
+établissement, afin que chaque école suive ses propres contacts de parents
+selon un pipeline analogue~\cite{wireframes360}. Il relève d'un lot ultérieur
+et ne fait pas partie du périmètre réalisé : l'espace établissement n'en porte
+aujourd'hui que la file des demandes de contact reçues.
+
+\subsection{La chaîne de facturation}
 
 La chaîne de facturation se déroule en trois gestes volontairement distincts :
 ouvrir un contrat, émettre une facture, enregistrer l'encaissement. Les fondre
@@ -375,9 +452,9 @@ quel par l'interface, qui ne le reformule pas.
 
 \cloture{Le développement a produit un site public, trois espaces connectés et
 un secrétariat doté de permissions révocables, l'ensemble reposant sur une
-interface de programmation qui porte seule les règles de gestion. Les choix
-d'apparence y découlent du système de design établi en conception, et les
-mécanismes de sécurité s'appliquent de façon transversale plutôt que route par
-route. Le chapitre suivant présente les deux dernières phases du projet : la
-campagne de tests qui éprouve ces règles, puis le déploiement et l'exploitation
-de la plateforme.}
+interface de programmation qui porte seule les règles de gestion. Le module de
+gestion de la relation client y relie la prospection, la facturation et les
+commissions. Les choix d'apparence découlent du système de design établi en
+conception, et les mécanismes de sécurité s'appliquent de façon transversale
+plutôt que route par route. Le chapitre suivant présente les deux dernières
+phases : la campagne de tests qui éprouve ces règles, puis le déploiement.}

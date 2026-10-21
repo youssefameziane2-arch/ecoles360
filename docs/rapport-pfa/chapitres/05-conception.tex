@@ -55,10 +55,37 @@ l'ordre dans lequel les questions se sont posées.
 
 \section{Étude de l'existant et analyse comparative}
 
-Avant de concevoir, il fallait établir ce que les familles marocaines utilisent
-aujourd'hui pour choisir une école, et ce que ces usages ne couvrent pas.
-L'analyse a porté sur quatre catégories de sources, résumées dans le
-tableau~\ref{tab:benchmark}.
+La première phase a donné lieu à un dossier d'analyse concurrentielle remis au
+client~\cite{benchmark360}. Il ne s'agissait pas d'inventorier des sites, mais
+d'établir trois choses : la taille réelle du marché, ce que les familles
+marocaines utilisent aujourd'hui pour choisir une école, et l'espace que
+personne n'occupe encore.
+
+\subsection{Le marché visé}
+
+Le secteur privé marocain est à la fois massif et en croissance rapide. À la
+rentrée 2025-2026, 1,26 million d'élèves sont inscrits dans le privé, sur
+8,27~millions au total~\cite{men}. Le nombre d'établissements privés est passé
+de 3~861 en 2010-2011 à 6~922 en 2019-2020, pour un chiffre d'affaires voisin
+de 20~milliards de dirhams, et 60,28~\% d'entre eux se concentrent sur trois
+régions : Casablanca-Settat, Rabat-Salé-Kénitra et Fès-Meknès~\cite{concurrence}.
+L'enseignement supérieur privé suit la même pente, avec 213 établissements et
+plus de 91~000 étudiants en 2024-2025~\cite{men}.
+
+Cette croissance s'accompagne d'une tension sur les prix. Les frais augmentent
+à chaque rentrée, et le régulateur lui-même relève des « différences notables »
+de qualité entre établissements payants, en recommandant des mécanismes
+destinés à rendre la relation entre la famille et l'école plus
+transparente~\cite{concurrence}. Le besoin exprimé n'est donc pas de trouver une
+école, puisque les annuaires en listent des centaines par ville, mais de
+connaître le coût réel et de pouvoir comparer sans dépendre de son réseau
+personnel.
+
+\subsection{Cartographie des acteurs}
+
+Cinq familles d'acteurs se partagent l'attention des parents. Le
+tableau~\ref{tab:benchmark} en résume les apports et les limites relevées lors
+du relevé des pages publiques.
 
 \begin{table}[H]
 \centering
@@ -67,21 +94,26 @@ tableau~\ref{tab:benchmark}.
 \small
 \begin{tabularx}{\linewidth}{|p{3.0cm}|X|X|}
 \hline
-\textbf{Source} & \textbf{Apports} & \textbf{Limites relevées} \\
-\hline
-Sites des établissements
-  & Information de première main, souvent illustrée.
-  & Aucune comparaison possible ; mise à jour irrégulière ; absence fréquente
-    du budget et des filières. \\
-\hline
-Réseaux sociaux
-  & Actualité vivante, réactivité au message.
-  & Information dispersée dans un fil, non structurée, non recherchable. \\
+\textbf{Famille} & \textbf{Apports} & \textbf{Limites relevées} \\
 \hline
 Annuaires généralistes
-  & Couverture géographique large.
-  & Fiches sommaires, sans critère pédagogique ; pas d'avis vérifiés ; données
-    rarement entretenues. \\
+  & Couverture géographique large, forte notoriété.
+  & Fiches limitées aux coordonnées ; notes presque toutes à 5,0 sur un très
+    faible nombre d'avis ; aucun critère pédagogique. \\
+\hline
+Verticaux de l'éducation
+  & Fiches normalisées, aide au choix, comparateur.
+  & Couverture mince ; parcours arrêté au lycée ; avis de parents absents du
+    parcours observé. \\
+\hline
+Médias éducatifs
+  & Contenu éditorial utile à l'orientation.
+  & Pas de référentiel d'établissements ; aucune possibilité de comparaison. \\
+\hline
+Sites des établissements \par et réseaux sociaux
+  & Information de première main, souvent illustrée.
+  & Aucune comparaison possible ; mise à jour irrégulière ; budget et filières
+    fréquemment absents. \\
 \hline
 Groupes de parents
   & Retours d'expérience concrets et crédibles.
@@ -90,15 +122,46 @@ Groupes de parents
 \end{tabularx}
 \end{table}
 
-L'annuaire des auto-écoles exploité par J2HB a également servi de référence, non
-comme concurrent mais comme modèle de fonctionnement~\cite{autoecoles}. Il a
-confirmé trois partis pris : la recherche par ville comme entrée principale, le
-contact direct comme aboutissement du parcours, et l'absence de tarif public.
+Le concurrent le plus abouti est un vertical marocain qui référence 787 écoles
+dans vingt-sept à vingt-huit villes, propose un questionnaire d'orientation, un
+comparateur et un score de transparence, et vend sa visibilité 300~dirhams par
+mois pour la fiche enrichie, plus 500~dirhams par mois et par ville pour la
+mise en avant~\cite{olipo}. Ses angles morts sont nets : trente-sept écoles
+seulement à Casablanca là où un annuaire généraliste en affiche 483 pour la
+même requête, un parcours qui s'arrête à dix-huit ans, et aucun avis de parents
+mis en avant.
 
-De cette étude se dégagent trois manques auxquels le projet répond : l'absence
+L'annuaire des auto-écoles exploité par J2HB a servi de seconde
+référence~\cite{autoecoles}, non comme concurrent mais comme modèle de
+fonctionnement. Il a confirmé trois partis pris : la recherche par ville comme
+entrée principale, le contact direct comme aboutissement du parcours, et
+l'absence de tarif public affiché côté familles.
+
+\subsection{La grille comparative et le créneau retenu}
+
+Huit critères ont été relevés sur six acteurs, puis confrontés à la cible du
+projet. La grille, reproduite en figure~\ref{fig:livrable-benchmark-grille},
+rend visible le résultat central de l'étude : aucune colonne n'est complète.
+
+\capture{livrable-benchmark-grille}{Grille comparative du dossier de
+benchmark : huit critères relevés sur six acteurs, et la cible d'écoles360}
+
+La carte de positionnement, en
+figure~\ref{fig:livrable-benchmark-positionnement}, place ces acteurs sur deux
+axes : de l'annuaire qui liste au conseiller qui aide à décider, et du fragment
+de parcours au parcours complet.
+
+\capture{livrable-benchmark-positionnement}{Carte de positionnement : le
+quadrant « conseiller sur tout le parcours » reste libre}
+
+De cette étude se dégagent les manques auxquels le projet répond : l'absence
 d'un référentiel homogène permettant la comparaison, l'absence d'avis rattachés
-à un établissement identifié et modérés, et l'absence d'un canal structuré par
-lequel une école peut présenter son offre à des familles déjà en recherche.
+à un établissement identifié et modérés, l'absence d'un parcours continu de la
+crèche au supérieur, et l'absence d'un canal structuré par lequel une école
+peut présenter son offre à des familles déjà en recherche. Ces manques se
+traduisent directement en exigences produit : une fiche normalisée, un avis
+vérifié avant toute note affichée, le contact par téléphone et par messagerie
+instantanée, et une couverture amorcée à partir des listes officielles.
 
 \section{Expression des besoins par récits utilisateurs}
 
@@ -724,43 +787,28 @@ de session à une configuration inter-domaines.
 
 \subsection{Maquettes fonctionnelles}
 
-Le maquettage a commencé par des maquettes fonctionnelles en fil de fer, sans
-couleur ni typographie définitive. Leur objet était de fixer la structure des
-écrans et la hiérarchie de l'information avant d'en discuter l'apparence : la
-position de la recherche sur la page d'accueil, l'ordre des blocs d'une fiche,
-ou le découpage du formulaire d'inscription. La figure~\ref{fig:wireframe} en
-présente le principe pour la page de résultats.
+Le maquettage a commencé par des maquettes fonctionnelles en fil de fer,
+strictement en noir et blanc, sans couleur ni typographie définitive. Leur
+objet était de fixer la structure des écrans et la hiérarchie de l'information
+avant d'en discuter l'apparence : la position de la recherche sur la page
+d'accueil, l'ordre des blocs d'une fiche, le découpage du formulaire
+d'inscription, ou la densité d'un tableau de suivi.
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    zone/.style = {draw=e360grey, fill=e360bg, align=center, font=\scriptsize,
-                   text=e360grey, inner sep=3pt}]
+Le livrable remis au client couvre vingt et un écrans, chacun décliné en
+version large et, pour les écrans du parcours public, en version
+téléphone~\cite{wireframes360}. Il couvre les quatre espaces de la plateforme :
+le site public, l'espace établissement, le secrétariat et le back-office
+d'administration. La figure~\ref{fig:livrable-wireframe-accueil} en donne la
+page d'accueil.
 
-\node[zone, minimum width=12cm, minimum height=0.8cm] (entete) at (0,0)
-  {en-tête : logo, recherche, navigation, connexion};
+\capture[0.88]{livrable-wireframe-accueil}{Maquette fonctionnelle de la page
+d'accueil : recherche par type et par ville, indicateurs du catalogue et
+sélection d'établissements}
 
-\node[zone, minimum width=12cm, minimum height=1.0cm, below=2mm of entete] (filtres)
-  {barre de filtres : ville, type, note, langues, activités, budget};
-
-\node[zone, minimum width=7.3cm, minimum height=4.6cm, anchor=north west]
-  (liste) at ($(filtres.south west) + (0,-0.2)$)
-  {liste des résultats\\[4pt]
-   \scriptsize une carte par établissement :\\ visuel, nom, localisation, note,\\
-   budget, boutons de contact};
-
-\node[zone, minimum width=4.5cm, minimum height=4.6cm, anchor=north east]
-  (carte) at ($(filtres.south east) + (0,-0.2)$)
-  {carte\\[4pt] \scriptsize repères des\\ établissements affichés};
-
-\node[zone, minimum width=12cm, minimum height=0.7cm, anchor=north west]
-  (pied) at ($(liste.south west) + (0,-0.2)$)
-  {pied de page : liens, villes, contact};
-
-\end{tikzpicture}
-\caption{Maquette fonctionnelle de la page de résultats de recherche}
-\label{fig:wireframe}
-\end{figure}
+Le choix du noir et blanc n'est pas une étape bâclée : il empêche de juger un
+écran sur son apparence tant que sa structure n'est pas arrêtée. Plusieurs
+décisions sont nées à ce stade, dont la séparation entre la file des demandes
+de contact et le suivi commercial, qui occupaient initialement le même écran.
 
 \subsection{Création de l'identité de marque}
 
@@ -815,6 +863,58 @@ comparaison avec les marques du secteur éducatif et avec les identités
 institutionnelles marocaines n'a pas fait apparaître de ressemblance
 problématique. La combinaison retenue, typographique et numérique, ne reprend
 aucune forme préexistante identifiable.
+
+\subsection{La fondation visuelle : couleur et typographie}
+
+Avant de dessiner un seul écran définitif, un dossier de fondation visuelle a
+été produit pour justifier chaque décision de couleur et de
+caractère~\cite{fondation360}. Choisir une école privée engage une famille sur
+plusieurs années et sur un budget réel : l'identité devait tenir deux registres
+à la fois, celui de la confiance et celui de l'engagement.
+
+Le premier registre est porté par un bleu marine, couleur des uniformes et des
+institutions, stable et sérieuse sans être froide. Il signe la marque, la
+navigation, les noms d'établissements et les preuves affichées. Le second est
+porté par un rouge, celui du « 360 » du logo, strictement réservé aux actions :
+rechercher, contacter, s'inscrire. Ces deux teintes étaient les couleurs
+d'origine du projet ; la fondation les a conservées et leur a donné des règles
+d'emploi.
+
+La palette qui en découle est nommée, chiffrée et justifiée, et elle obéit à une
+règle de répartition 60-30-10 : les neutres occupent la majorité des surfaces
+pour laisser la page respirer, la couleur de structure organise, et l'accent
+reste rare. La figure~\ref{fig:livrable-fondation-palette} en reproduit la
+planche.
+
+\capture[0.88]{livrable-fondation-palette}{Planche de palette de la fondation
+visuelle : règle 60-30-10, neutres, structure et accent, chaque teinte nommée
+et codée}
+
+Deux décisions de ce dossier méritent d'être relevées, parce qu'elles ont
+directement contraint le développement. La première tient à
+l'accessibilité : chaque paire de couleurs a été vérifiée au regard des règles
+WCAG~2.1~\cite{wcag}, ce qui a conduit à distinguer deux rouges, l'un pour
+l'identité et les éléments graphiques, l'autre, plus sombre, pour les boutons et
+les liens, dont le contraste sur fond clair atteint le niveau AA. La seconde
+tient à la sémantique : le rouge d'action ne signifie jamais une erreur, et
+l'erreur est portée par un bordeaux distinct, toujours accompagné d'une icône et
+d'un message. Un bouton rouge n'est donc jamais une alerte.
+
+Le dossier fixe enfin un territoire à fuir, aussi explicitement que le
+territoire visé : ni l'annuaire administratif, bleu ministère et gris
+formulaire, où le prix est le seul critère ; ni la promotion anxiogène, faite
+de remises et de places limitées, sur des parents qui ont besoin de temps.
+
+Du côté des caractères, la fondation distingue deux usages, illustrés en
+figure~\ref{fig:livrable-fondation-typographie} : une grotesque expressive pour
+le titrage, assez sérieuse pour une décision éducative et assez chaleureuse
+pour une famille, et une sans-serif neutre pour l'interface, lisible en petit et
+dotée de chiffres nets pour comparer des frais. Une famille arabe de
+proportions voisines est prévue pour une future version en écriture de droite à
+gauche, qui ne fait pas partie du périmètre réalisé.
+
+\capture[0.88]{livrable-fondation-typographie}{Fondation typographique :
+titrage expressif, interface neutre, et l'échelle complète des tailles}
 
 \subsection{Le système de design}
 
@@ -895,6 +995,26 @@ Composants
 \hline
 \end{tabularx}
 \end{table}
+
+Le système a été remis sous la forme d'une bibliothèque consultable, qui
+présente chaque décision puis chaque composant dans ses
+variantes~\cite{ds360}. La figure~\ref{fig:livrable-ds-couleurs} en montre la
+partie couleur : accent et structure, teintes sémantiques, surfaces et filets,
+gris de texte, et fonds pâles des pastilles de statut.
+
+\capture[0.80]{livrable-ds-couleurs}{Système de design : couleurs nommées, de
+l'accent aux filets, avec leur rôle d'emploi}
+
+La figure~\ref{fig:livrable-ds-composants} en montre la partie composants :
+jeu d'icônes linéaires, boutons dans leurs cinq variantes, et champs de
+formulaire. La bibliothèque décline ensuite ces composants en quatre ensembles
+d'écrans, un par espace de la plateforme — site public, espace établissement,
+secrétariat et administration — et la navigation latérale y existe en quatre
+thèmes, de sorte qu'un utilisateur reconnaisse immédiatement l'espace dans
+lequel il se trouve.
+
+\capture[0.80]{livrable-ds-composants}{Système de design : jeu d'icônes,
+boutons et champs, dans les variantes prévues}
 
 \subsection{Prototypage haute fidélité}
 

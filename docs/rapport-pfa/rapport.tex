@@ -87,6 +87,13 @@
 \setlist[itemize]{leftmargin=1.5em,itemsep=3pt,topsep=4pt}
 \setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=4pt}
 
+% AUCUNE LIGNE ISOLÉE EN HAUT NI EN BAS D'UNE PAGE. Sans ces pénalités, la
+% dernière ligne d'un paragraphe pouvait partir seule sur la page suivante et
+% y occuper une page entière pour un seul mot.
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+
 % Filets de tableaux : les tableaux du rapport sont entièrement encadrés.
 \renewcommand{\arraystretch}{1.25}
 \setlength{\arrayrulewidth}{0.4pt}
@@ -112,18 +119,38 @@
 %  Commandes du document
 %==============================================================================
 
+% Une page ne portant que son titre, au milieu. Sert aux chapitres, à la
+% conclusion générale et à la bibliographie, pour que tous les titres de même
+% rang s'annoncent de la même façon.
+\newcommand{\pagetitre}[1]{%
+  \clearpage
+  \thispagestyle{plain}%
+  \null\vfill
+  {\centering\huge\bfseries #1\par}
+  \vfill\null
+  \clearpage
+}
+
 % Page de titre de chapitre : le titre seul, centré, puis le contenu page
 % suivante. Le compteur de chapitre est incrémenté par \refstepcounter, ce qui
 % remet à zéro les compteurs de figures, de tableaux et de sections.
 \newcommand{\chapitre}[1]{%
-  \clearpage
   \refstepcounter{chapter}%
   \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}%
-  \thispagestyle{plain}%
-  \null\vfill
-  {\centering\huge\bfseries Chapitre \thechapter{} : #1\par}
-  \vfill\null
+  \pagetitre{Chapitre \thechapter{} : #1}%
+}
+
+% Titre de partie liminaire — remerciements, résumé, abstract, abréviations.
+%
+% VOLONTAIREMENT PLUS LÉGER QUE \chapter* : celui-ci réserve près de six
+% centimètres au-dessus et au-dessous du titre, et c'est ce qui faisait
+% déborder les remerciements et le résumé sur une seconde page.
+\newcommand{\liminaire}[1]{%
   \clearpage
+  \thispagestyle{plain}%
+  \addcontentsline{toc}{chapter}{#1}%
+  {\centering\LARGE\bfseries #1\par}%
+  \vspace{0.9\baselineskip}%
 }
 
 % Ouverture et clôture de chapitre : quelques lignes en gras, sans titre,
@@ -148,6 +175,33 @@
     \label{fig:#2}
   \end{figure}%
 }
+
+% Bibliographie sans titre propre.
+%
+% POURQUOI REDÉFINIR L'ENVIRONNEMENT : `thebibliography` de la classe `report`
+% pose lui-même un \chapter*{Bibliographie} en haut de page. Le titre
+% apparaissait donc deux fois — une page ne portant que lui, puis à nouveau
+% au-dessus des références. Le titre est désormais annoncé par \pagetitre,
+% comme ceux des chapitres, et l'environnement ne garde que la liste.
+\makeatletter
+\renewenvironment{thebibliography}[1]{%
+  \list{\@biblabel{\@arabic\c@enumiv}}%
+       {\settowidth\labelwidth{\@biblabel{#1}}%
+        \leftmargin\labelwidth
+        \advance\leftmargin\labelsep
+        \@openbib@code
+        \usecounter{enumiv}%
+        \let\p@enumiv\@empty
+        \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy
+  \clubpenalty4000 \@clubpenalty\clubpenalty
+  \widowpenalty4000%
+  \sfcode`\.\@m
+}{%
+  \def\@noitemerr{\@latex@warning{Bibliographie vide}}%
+  \endlist
+}
+\makeatother
 
 % Styles TikZ partagés par toutes les figures.
 \tikzset{

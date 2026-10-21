@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Bandeau d'en-tête ENSAF</title>
+
+<!--
+  Reproduction du bandeau d'en-tête du modèle de rapport fourni par l'école
+  (csa.docx, word/header1.xml) : l'école à gauche, l'écusson de l'université au
+  centre, l'université à droite, chaque bloc en arabe, en tifinagh et en
+  français.
+
+  POURQUOI UNE IMAGE PLUTÔT QUE DU LaTeX : pdfLaTeX ne compose ni l'arabe ni le
+  tifinagh sans une chaîne de polices supplémentaire que l'école n'a pas à
+  installer pour lire le rapport. Le navigateur, lui, dispose déjà des polices
+  Windows qui couvrent les trois écritures — Ebrima couvre le tifinagh.
+
+  L'ÉCHELLE EST CELLE DU DOCUMENT : 100 pixels pour un centimètre, soit 1590
+  pixels pour les 15,9 cm de largeur de texte du rapport. Les corps repris du
+  modèle sont donc convertis à 35,3 pixels pour 10 points.
+-->
+
+<style>
+  @page { margin: 0 }
+  body { margin: 0; background: #fff }
+
+  .bandeau {
+    width: 1590px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 10px 0 14px;
+    background: #fff;
+    border-bottom: 3px solid #000;
+  }
+
+  .bloc { flex: 1 1 0; text-align: center; line-height: 1.35 }
+
+  .ar {
+    font-family: "Traditional Arabic", "Arabic Typesetting", "Segoe UI", sans-serif;
+    font-size: 44px;
+    direction: rtl;
+  }
+
+  .tif {
+    font-family: Ebrima, "Segoe UI", sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.5px;
+  }
+
+  .fr {
+    font-family: "High Tower Text", "Book Antiqua", Georgia, serif;
+    font-size: 33px;
+  }
+
+  .ecusson { flex: 0 0 auto; height: 209px; width: auto }
+</style>
+
+<div class="bandeau">
+  <div class="bloc">
+    <div class="ar">المدرسة الوطنية للعلوم التطبيقية</div>
+    <div class="tif">ⵜⵉⵏⵎⵍⵜⴰⵏⴰⵎⵓⵔⵜⵏⵜⵎⴰⵙⵙⴰⵏⵉⵏⵜⵓⵙⵏⵉⵙⵉⵏ</div>
+    <div class="fr">Ecole Nationale des Sciences Appliquées de Fès</div>
+  </div>
+
+  <img class="ecusson" src="figures/logo-usmba.png" alt="">
+
+  <div class="bloc">
+    <div class="ar">جامعة سيدي محمد بن عبدالله</div>
+    <div class="tif">ⵜⴰⵙⴷⴰⵡⵉⵜⵙⵉⴷⵉⵎⵓⵃⵎⵎⴰⴷⴱⵏⵄⴱⴷⵓⵍⵍⴰⵀ</div>
+    <div class="fr">Université Sidi Mohamed Ben Abdellah</div>
+  </div>
+</div>
+</html>
