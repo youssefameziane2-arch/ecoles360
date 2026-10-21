@@ -89,7 +89,7 @@ export function SecretariatAdmin() {
         <CoquilleEspace
           identite={identite}
           titre="Secrétariat"
-          sousTitre="Comptes rattachés aux établissements et portées déléguées"
+          sousTitre="Comptes du personnel du site et permissions déléguées"
         >
           <Contenu />
         </CoquilleEspace>
@@ -270,7 +270,7 @@ function Contenu() {
           }}
         >
           {comptes.data.length === 0
-            ? 'Aucun compte de secrétariat. Les comptes sont créés à la demande d’un établissement, puis rattachés à sa fiche.'
+            ? 'Aucun compte de secrétariat. Les comptes sont créés par l’administration, et chaque permission accordée vaut pour tout le site.'
             : 'Aucun compte ne correspond à ces filtres.'}
         </div>
       )}
