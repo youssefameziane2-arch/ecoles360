@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Diagrammes de la soutenance</title>
+
+<!--
+  Les diagrammes de conception de la présentation : cas d'utilisation, modèle
+  conceptuel de données, schéma relationnel, classes, séquence, activité et
+  états. Dessinés en SVG, puis photographiés par capturer-visuels.mjs.
+
+  LES MÊMES DIAGRAMMES QUE LE RAPPORT, REDESSINÉS POUR L'ÉCRAN : ceux du
+  rapport sont tracés en TikZ et composés pour une page A4 en noir sur blanc.
+  Projetés tels quels, leurs libellés deviennent illisibles au fond de la
+  salle. Les proportions sont donc reprises pour une diapositive large.
+-->
+
+<style>
+  :root {
+    --navy: #1D3557; --navy2: #2A4A73; --navy-teinte: #E7EDF5;
+    --rouge: #E63946; --rouge-teinte: #FDE8EA;
+    --vert: #2E9E5B; --vert-teinte: #E6F4EC;
+    --ambre: #E9A23B; --ambre-teinte: #FCF1DE;
+    --encre: #1A1A1A; --gris: #5A6472; --faible: #9AA3AF;
+    --filet: #E1E5EA; --fond: #F5F6F8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  body {
+    font-family: Arial, Helvetica, sans-serif; color: var(--encre);
+    background: #CCC; padding: 40px; display: flex; flex-direction: column; gap: 40px;
+  }
+  .visuel { background: #fff; padding: 30px 34px }
+  .eyebrow {
+    font-size: 15px; font-weight: 700; letter-spacing: 2.2px;
+    text-transform: uppercase; color: var(--rouge); margin-bottom: 14px;
+  }
+  h2 { font-size: 28px; font-weight: 700; margin-bottom: 6px }
+  .sous { font-size: 18px; color: var(--gris); margin-bottom: 18px; line-height: 1.45 }
+  svg { display: block }
+  .ent { fill: var(--navy-teinte); stroke: var(--navy); stroke-width: 2 }
+  .rel { fill: var(--rouge-teinte); stroke: var(--rouge); stroke-width: 2 }
+  .lien { stroke: var(--navy); stroke-width: 2; fill: none }
+  .titre-ent { font-size: 19px; font-weight: 700; fill: var(--navy); text-anchor: middle }
+  .attr { font-size: 15px; fill: var(--gris); text-anchor: middle }
+  .card { font-size: 15px; fill: var(--gris) }
+  .nom-rel { font-size: 16px; fill: var(--rouge); text-anchor: middle; font-weight: 700 }
+</style>
+
+<!-- ================================================ 1 · CAS D'UTILISATION -->
+<section class="visuel" id="cas-utilisation" style="width:1340px">
+  <div class="eyebrow">Analyse des besoins</div>
+  <h2>Diagramme de cas d'utilisation</h2>
+  <p class="sous">Ce que chaque acteur peut déclencher, et la frontière du système.</p>
+
+  <svg width="1272" height="672" viewBox="0 0 1272 672">
+    <defs>
+      <marker id="fl" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+        <path d="M0,0 L9,4.5 L0,9 z" fill="#1D3557"/>
+      </marker>
+    </defs>
+
+    <!-- frontière du système -->
+    <rect x="332" y="10" width="610" height="652" rx="16" fill="#FAFBFC" stroke="#1D3557" stroke-width="2.5" stroke-dasharray="9 6"/>
+    <text x="637" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="#1D3557">ecoles360.com</text>
+
+    <!-- cas d'utilisation : colonne gauche -->
+    <g>
+      <ellipse class="ent" cx="492" cy="92"  rx="140" ry="29"/><text x="492" y="98"  text-anchor="middle" font-size="16" fill="#1D3557">Rechercher un établissement</text>
+      <ellipse class="ent" cx="492" cy="166" rx="140" ry="29"/><text x="492" y="172" text-anchor="middle" font-size="16" fill="#1D3557">Consulter une fiche</text>
+      <ellipse class="ent" cx="492" cy="240" rx="140" ry="29"/><text x="492" y="246" text-anchor="middle" font-size="16" fill="#1D3557">Contacter l'établissement</text>
+      <ellipse class="ent" cx="492" cy="314" rx="140" ry="29"/><text x="492" y="320" text-anchor="middle" font-size="16" fill="#1D3557">Déposer un avis</text>
+      <ellipse class="ent" cx="492" cy="388" rx="140" ry="29"/><text x="492" y="394" text-anchor="middle" font-size="16" fill="#1D3557">Demander un référencement</text>
+      <ellipse class="ent" cx="492" cy="462" rx="140" ry="29"/><text x="492" y="468" text-anchor="middle" font-size="16" fill="#1D3557">Proposer une modification</text>
+      <ellipse class="ent" cx="492" cy="536" rx="140" ry="29"/><text x="492" y="542" text-anchor="middle" font-size="16" fill="#1D3557">Répondre à un avis</text>
+      <ellipse class="ent" cx="492" cy="610" rx="140" ry="29"/><text x="492" y="616" text-anchor="middle" font-size="16" fill="#1D3557">Suivre son audience</text>
+    </g>
+
+    <!-- cas d'utilisation : colonne droite, groupés par acteur pour que les
+         associations ne se croisent pas -->
+    <g>
+      <ellipse class="rel" cx="790" cy="92"  rx="134" ry="29"/><text x="790" y="98"  text-anchor="middle" font-size="16" fill="#A61B29">Publier une fiche</text>
+      <ellipse class="rel" cx="790" cy="166" rx="134" ry="29"/><text x="790" y="172" text-anchor="middle" font-size="16" fill="#A61B29">Gérer comptes et permissions</text>
+      <ellipse class="rel" cx="790" cy="240" rx="134" ry="29"/><text x="790" y="246" text-anchor="middle" font-size="16" fill="#A61B29">Facturer et encaisser</text>
+      <ellipse class="rel" cx="790" cy="314" rx="134" ry="29"/><text x="790" y="320" text-anchor="middle" font-size="16" fill="#A61B29">Consulter le journal d'audit</text>
+      <ellipse class="rel" cx="790" cy="388" rx="134" ry="29"/><text x="790" y="394" text-anchor="middle" font-size="16" fill="#A61B29">Modérer un avis</text>
+      <ellipse class="rel" cx="790" cy="462" rx="134" ry="29"/><text x="790" y="468" text-anchor="middle" font-size="16" fill="#A61B29">Traiter une demande</text>
+      <ellipse class="rel" cx="790" cy="536" rx="134" ry="29"/><text x="790" y="542" text-anchor="middle" font-size="16" fill="#A61B29">Suivre un prospect</text>
+      <ellipse class="rel" cx="790" cy="610" rx="134" ry="29"/><text x="790" y="616" text-anchor="middle" font-size="16" fill="#A61B29">Mesurer l'audience du site</text>
+    </g>
+
+    <!-- acteur : parent -->
+    <g transform="translate(120,180)">
+      <circle cx="0" cy="-30" r="15" fill="none" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="0" y1="-15" x2="0" y2="22" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="-20" y1="-2" x2="20" y2="-2" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="-16" y2="48" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="16" y2="48" stroke="#1D3557" stroke-width="2.5"/>
+      <text x="0" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#1D3557">Parent</text>
+      <text x="0" y="92" text-anchor="middle" font-size="14" fill="#5A6472">anonyme</text>
+    </g>
+    <path class="lien" d="M150,172 L352,92"/><path class="lien" d="M150,180 L352,166"/>
+    <path class="lien" d="M150,188 L352,240"/><path class="lien" d="M150,196 L352,314"/>
+
+    <!-- acteur : établissement -->
+    <g transform="translate(120,470)">
+      <circle cx="0" cy="-30" r="15" fill="none" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="0" y1="-15" x2="0" y2="22" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="-20" y1="-2" x2="20" y2="-2" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="-16" y2="48" stroke="#1D3557" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="16" y2="48" stroke="#1D3557" stroke-width="2.5"/>
+      <text x="0" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#1D3557">Établissement</text>
+    </g>
+    <path class="lien" d="M150,462 L352,388"/><path class="lien" d="M150,468 L352,462"/>
+    <path class="lien" d="M150,476 L352,536"/><path class="lien" d="M150,484 L352,610"/>
+
+    <!-- acteurs de droite, placés en face de leur groupe de cas -->
+    <g transform="translate(1152,170)">
+      <circle cx="0" cy="-30" r="15" fill="none" stroke="#E63946" stroke-width="2.5"/>
+      <line x1="0" y1="-15" x2="0" y2="22" stroke="#E63946" stroke-width="2.5"/>
+      <line x1="-20" y1="-2" x2="20" y2="-2" stroke="#E63946" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="-16" y2="48" stroke="#E63946" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="16" y2="48" stroke="#E63946" stroke-width="2.5"/>
+      <text x="0" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#E63946">Administration</text>
+    </g>
+    <path class="lien" stroke="#E63946" d="M1122,160 L924,92"/>
+    <path class="lien" stroke="#E63946" d="M1122,166 L924,166"/>
+    <path class="lien" stroke="#E63946" d="M1122,174 L924,240"/>
+    <path class="lien" stroke="#E63946" d="M1122,182 L924,314"/>
+
+    <g transform="translate(1152,402)">
+      <circle cx="0" cy="-30" r="15" fill="none" stroke="#2A4A73" stroke-width="2.5"/>
+      <line x1="0" y1="-15" x2="0" y2="22" stroke="#2A4A73" stroke-width="2.5"/>
+      <line x1="-20" y1="-2" x2="20" y2="-2" stroke="#2A4A73" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="-16" y2="48" stroke="#2A4A73" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="16" y2="48" stroke="#2A4A73" stroke-width="2.5"/>
+      <text x="0" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#2A4A73">Secrétariat</text>
+    </g>
+    <path class="lien" stroke="#2A4A73" d="M1122,396 L924,388"/>
+    <path class="lien" stroke="#2A4A73" d="M1122,404 L924,462"/>
+
+    <g transform="translate(1152,582)">
+      <circle cx="0" cy="-30" r="15" fill="none" stroke="#3D6290" stroke-width="2.5"/>
+      <line x1="0" y1="-15" x2="0" y2="22" stroke="#3D6290" stroke-width="2.5"/>
+      <line x1="-20" y1="-2" x2="20" y2="-2" stroke="#3D6290" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="-16" y2="48" stroke="#3D6290" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="16" y2="48" stroke="#3D6290" stroke-width="2.5"/>
+      <text x="0" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#3D6290">Commercial</text>
+    </g>
+    <path class="lien" stroke="#3D6290" d="M1122,572 L924,536"/>
+    <path class="lien" stroke="#3D6290" d="M1122,580 L924,610"/>
+  </svg>
+</section>
+
+<!-- =========================================================== 2 · MCD -->
+<section class="visuel" id="mcd" style="width:1340px">
+  <div class="eyebrow">Méthode Merise</div>
+  <h2>Modèle conceptuel de données</h2>
+  <p class="sous">Les entités centrales et leurs associations. Le modèle complet compte 33 entités ; seules les plus structurantes figurent ici.</p>
+
+  <svg width="1272" height="636" viewBox="0 0 1272 636">
+    <!-- liens -->
+    <g class="lien">
+      <line x1="190" y1="98" x2="238" y2="98"/><line x1="342" y1="98" x2="390" y2="98"/>
+      <line x1="620" y1="98" x2="648" y2="98"/><line x1="752" y1="98" x2="800" y2="98"/>
+      <line x1="460" y1="146" x2="190" y2="208"/>
+      <line x1="490" y1="146" x2="400" y2="206"/>
+      <line x1="550" y1="146" x2="610" y2="208"/>
+      <line x1="180" y1="258" x2="180" y2="300"/>
+      <line x1="400" y1="258" x2="400" y2="300"/>
+      <line x1="620" y1="258" x2="620" y2="300"/>
+      <line x1="890" y1="140" x2="890" y2="206"/>
+      <line x1="890" y1="258" x2="890" y2="300"/>
+      <line x1="180" y1="390" x2="180" y2="436"/>
+      <line x1="180" y1="488" x2="180" y2="520"/>
+    </g>
+
+    <!-- VILLE -->
+    <rect class="ent" x="20" y="56" width="170" height="84" rx="10"/>
+    <text class="titre-ent" x="105" y="90">VILLE</text><text class="attr" x="105" y="116">nom · slug</text>
+    <text class="card" x="196" y="90">0,n</text>
+
+    <ellipse class="rel" cx="290" cy="98" rx="52" ry="26"/><text class="nom-rel" x="290" y="104">se situe</text>
+    <text class="card" x="350" y="90">1,1</text>
+
+    <!-- ÉTABLISSEMENT -->
+    <rect x="390" y="50" width="230" height="96" rx="10" style="fill:#1D3557;stroke:#15233A;stroke-width:2"/>
+    <text x="505" y="88" style="font-size:19px;font-weight:700;fill:#fff;text-anchor:middle">ÉTABLISSEMENT</text>
+    <text x="505" y="116" style="font-size:15px;fill:#C9D8EA;text-anchor:middle">nom · type · statut · ville</text>
+    <text class="card" x="624" y="90">0,1</text>
+
+    <ellipse class="rel" cx="700" cy="98" rx="52" ry="26"/><text class="nom-rel" x="700" y="104">possède</text>
+    <text class="card" x="760" y="90">0,n</text>
+
+    <!-- UTILISATEUR -->
+    <rect class="ent" x="800" y="56" width="180" height="84" rx="10"/>
+    <text class="titre-ent" x="890" y="90">UTILISATEUR</text>
+    <text class="attr" x="890" y="116">courriel · rôle · statut</text>
+    <text class="card" x="900" y="176">0,n</text>
+
+    <!-- associations de deuxième rang -->
+    <ellipse class="rel" cx="180" cy="232" rx="62" ry="26"/><text class="nom-rel" x="180" y="238">souscrit</text>
+    <ellipse class="rel" cx="400" cy="232" rx="62" ry="26"/><text class="nom-rel" x="400" y="238">reçoit</text>
+    <ellipse class="rel" cx="620" cy="232" rx="66" ry="26"/><text class="nom-rel" x="620" y="238">adresse à</text>
+    <ellipse class="rel" cx="890" cy="232" rx="62" ry="26"/><text class="nom-rel" x="890" y="238">porte</text>
+
+    <text class="card" x="368" y="176">0,n</text>
+    <text class="card" x="190" y="288">1,1</text>
+    <text class="card" x="410" y="288">1,1</text>
+    <text class="card" x="630" y="288">1,1</text>
+    <text class="card" x="900" y="288">1,1</text>
+
+    <!-- entités de troisième rang -->
+    <rect class="ent" x="85" y="300" width="190" height="90" rx="10"/>
+    <text class="titre-ent" x="180" y="334">ABONNEMENT</text>
+    <text class="attr" x="180" y="360">formule · tarif · dates</text>
+
+    <rect class="ent" x="305" y="300" width="190" height="90" rx="10"/>
+    <text class="titre-ent" x="400" y="334">AVIS</text>
+    <text class="attr" x="400" y="360">note · statut · réponse</text>
+
+    <rect class="ent" x="525" y="300" width="190" height="90" rx="10"/>
+    <text class="titre-ent" x="620" y="334">DEMANDE</text>
+    <text class="attr" x="620" y="354">canal · état</text>
+    <text class="attr" x="620" y="374">consentement</text>
+
+    <rect class="ent" x="795" y="300" width="190" height="90" rx="10"/>
+    <text class="titre-ent" x="890" y="334">PERMISSION</text>
+    <text class="attr" x="890" y="360">portée · accordée le</text>
+
+    <!-- facture -->
+    <text class="card" x="190" y="424">0,n</text>
+    <ellipse class="rel" cx="180" cy="462" rx="70" ry="26"/><text class="nom-rel" x="180" y="468">donne lieu à</text>
+    <text class="card" x="190" y="514">1,1</text>
+    <rect class="ent" x="85" y="520" width="190" height="90" rx="10"/>
+    <text class="titre-ent" x="180" y="554">FACTURE</text>
+    <text class="attr" x="180" y="580">numéro · montant · état</text>
+
+    <!-- lecture du schéma -->
+    <rect x="1000" y="380" width="240" height="230" rx="12" fill="#F5F6F8" stroke="#E1E5EA" stroke-width="1.6"/>
+    <text x="1022" y="412" style="font-size:16px;font-weight:700;fill:#1D3557">Comment se lit ce modèle</text>
+    <text x="1022" y="444" style="font-size:14.5px;fill:#3A424E">Un rectangle est une entité,</text>
+    <text x="1022" y="466" style="font-size:14.5px;fill:#3A424E">une ellipse une association.</text>
+    <text x="1022" y="498" style="font-size:14.5px;fill:#3A424E">« 1,1 » se lit : un avis porte</text>
+    <text x="1022" y="520" style="font-size:14.5px;fill:#3A424E">sur un seul établissement.</text>
+    <text x="1022" y="552" style="font-size:14.5px;fill:#3A424E">« 0,n » se lit : une ville peut</text>
+    <text x="1022" y="574" style="font-size:14.5px;fill:#3A424E">n'en accueillir aucun, ou</text>
+    <text x="1022" y="596" style="font-size:14.5px;fill:#3A424E">en accueillir plusieurs.</text>
+  </svg>
+</section>
+
+<!-- ==================================================== 3 · RELATIONNEL -->
+<section class="visuel" id="relationnel" style="width:1340px">
+  <div class="eyebrow">Du conceptuel au logique</div>
+  <h2>Schéma relationnel : les tables centrales</h2>
+  <p class="sous">Chaque association devient une clé étrangère. Les identifiants sont des entiers longs, transmis en chaînes de caractères pour qu'aucun ne soit arrondi.</p>
+
+  <svg width="1272" height="520" viewBox="0 0 1272 520">
+    <defs>
+      <marker id="fk" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#5A6472"/>
+      </marker>
+      <style>
+        .tbl { fill: #fff; stroke: #1D3557; stroke-width: 2 }
+        .tete { fill: #1D3557 }
+        .nomtbl { font-size: 17px; font-weight: 700; fill: #fff }
+        .col { font-size: 14.5px; fill: #3A424E }
+        .pk { font-size: 14.5px; fill: #1D3557; font-weight: 700 }
+        .fkl { stroke: #5A6472; stroke-width: 1.8; fill: none; stroke-dasharray: 5 4 }
+      </style>
+    </defs>
+
+    <!-- ville -->
+    <rect class="tbl" x="30" y="40" width="214" height="118" rx="8"/>
+    <path class="tete" d="M30,48 a8,8 0 0 1 8,-8 h198 a8,8 0 0 1 8,8 v24 h-214 z"/>
+    <text class="nomtbl" x="46" y="65">ville</text>
+    <text class="pk"  x="46" y="94">id · PK</text>
+    <text class="col" x="46" y="116">nom</text>
+    <text class="col" x="46" y="138">slug · unique</text>
+
+    <!-- etablissement -->
+    <rect class="tbl" x="330" y="40" width="246" height="206" rx="8"/>
+    <path class="tete" d="M330,48 a8,8 0 0 1 8,-8 h230 a8,8 0 0 1 8,8 v24 h-246 z"/>
+    <text class="nomtbl" x="346" y="65">etablissement</text>
+    <text class="pk"  x="346" y="94">id · PK</text>
+    <text class="col" x="346" y="116">ville_id · FK</text>
+    <text class="col" x="346" y="138">proprietaire_user_id · FK</text>
+    <text class="col" x="346" y="160">nom · slug · type</text>
+    <text class="col" x="346" y="182">statut · note_moy</text>
+    <text class="col" x="346" y="204">sponsorise · verifie</text>
+    <text class="col" x="346" y="226">premium</text>
+
+    <!-- users -->
+    <rect class="tbl" x="700" y="40" width="222" height="162" rx="8"/>
+    <path class="tete" d="M700,48 a8,8 0 0 1 8,-8 h206 a8,8 0 0 1 8,8 v24 h-222 z"/>
+    <text class="nomtbl" x="716" y="65">users</text>
+    <text class="pk"  x="716" y="94">id · PK</text>
+    <text class="col" x="716" y="116">email · unique</text>
+    <text class="col" x="716" y="138">mot_de_passe_hash</text>
+    <text class="col" x="716" y="160">role · statut</text>
+    <text class="col" x="716" y="182">derniere_connexion</text>
+
+    <!-- permission -->
+    <rect class="tbl" x="1024" y="40" width="218" height="140" rx="8"/>
+    <path class="tete" d="M1024,48 a8,8 0 0 1 8,-8 h202 a8,8 0 0 1 8,8 v24 h-218 z"/>
+    <text class="nomtbl" x="1040" y="65">permission</text>
+    <text class="pk"  x="1040" y="94">id · PK</text>
+    <text class="col" x="1040" y="116">user_id · FK</text>
+    <text class="col" x="1040" y="138">portee</text>
+    <text class="col" x="1040" y="160">accordee_par · le</text>
+
+    <!-- avis -->
+    <rect class="tbl" x="330" y="312" width="246" height="162" rx="8"/>
+    <path class="tete" d="M330,320 a8,8 0 0 1 8,-8 h230 a8,8 0 0 1 8,8 v24 h-246 z"/>
+    <text class="nomtbl" x="346" y="337">avis</text>
+    <text class="pk"  x="346" y="366">id · PK</text>
+    <text class="col" x="346" y="388">etablissement_id · FK</text>
+    <text class="col" x="346" y="410">note · commentaire</text>
+    <text class="col" x="346" y="432">statut · reponse</text>
+    <text class="col" x="346" y="454">publie_le</text>
+
+    <!-- abonnement -->
+    <rect class="tbl" x="30" y="312" width="214" height="140" rx="8"/>
+    <path class="tete" d="M30,320 a8,8 0 0 1 8,-8 h198 a8,8 0 0 1 8,8 v24 h-214 z"/>
+    <text class="nomtbl" x="46" y="337">abonnement</text>
+    <text class="pk"  x="46" y="366">id · PK</text>
+    <text class="col" x="46" y="388">etablissement_id · FK</text>
+    <text class="col" x="46" y="410">formule · tarif_mad</text>
+    <text class="col" x="46" y="432">debut · fin</text>
+
+    <!-- facture -->
+    <rect class="tbl" x="700" y="312" width="222" height="162" rx="8"/>
+    <path class="tete" d="M700,320 a8,8 0 0 1 8,-8 h206 a8,8 0 0 1 8,8 v24 h-222 z"/>
+    <text class="nomtbl" x="716" y="337">facture</text>
+    <text class="pk"  x="716" y="366">id · PK</text>
+    <text class="col" x="716" y="388">abonnement_id · FK</text>
+    <text class="col" x="716" y="410">numero · unique</text>
+    <text class="col" x="716" y="432">montant_ht · tva</text>
+    <text class="col" x="716" y="454">statut · encaisse_le</text>
+
+    <!-- journal -->
+    <rect class="tbl" x="1024" y="312" width="218" height="162" rx="8"/>
+    <path class="tete" d="M1024,320 a8,8 0 0 1 8,-8 h202 a8,8 0 0 1 8,8 v24 h-218 z"/>
+    <text class="nomtbl" x="1040" y="337">journal_audit</text>
+    <text class="pk"  x="1040" y="366">id · PK</text>
+    <text class="col" x="1040" y="388">acteur_id · FK</text>
+    <text class="col" x="1040" y="410">role_au_moment</text>
+    <text class="col" x="1040" y="432">action · cible</text>
+    <text class="col" x="1040" y="454">horodatage</text>
+
+    <!-- liens -->
+    <path class="fkl" marker-end="url(#fk)" d="M244,100 L326,100"/>
+    <path class="fkl" marker-end="url(#fk)" d="M576,100 L696,100"/>
+    <path class="fkl" marker-end="url(#fk)" d="M922,100 L1020,100"/>
+    <path class="fkl" marker-end="url(#fk)" d="M452,246 L452,308"/>
+    <path class="fkl" marker-end="url(#fk)" d="M330,180 L160,180 L160,308"/>
+    <path class="fkl" marker-end="url(#fk)" d="M244,382 L326,382"/>
+    <path class="fkl" marker-end="url(#fk)" d="M244,420 L270,420 L270,250 L300,250 L300,392 L696,392" opacity="0"/>
+    <path class="fkl" marker-end="url(#fk)" d="M576,392 L696,392"/>
+    <path class="fkl" marker-end="url(#fk)" d="M922,392 L1020,392"/>
+  </svg>
+</section>
+
+<!-- ======================================================== 4 · CLASSES -->
+<section class="visuel" id="classes" style="width:1340px">
+  <div class="eyebrow">Modélisation objet</div>
+  <h2>Diagramme de classes</h2>
+  <p class="sous">Les classes métier et leurs responsabilités, telles qu'elles existent dans l'interface de programmation.</p>
+
+  <svg width="1272" height="520" viewBox="0 0 1272 520">
+    <defs><style>
+      .cls { fill: #fff; stroke: #1D3557; stroke-width: 2 }
+      .clstete { fill: #E7EDF5 }
+      .clsnom { font-size: 18px; font-weight: 700; fill: #1D3557; text-anchor: middle }
+      .clsattr { font-size: 14.5px; fill: #3A424E }
+      .clsop { font-size: 14.5px; fill: #A61B29 }
+      .assoc { stroke: #1D3557; stroke-width: 2; fill: none }
+      .mult { font-size: 14px; fill: #5A6472 }
+    </style></defs>
+
+    <!-- Etablissement -->
+    <rect class="cls" x="440" y="30" width="270" height="196" rx="6"/>
+    <path class="clstete" d="M440,36 a6,6 0 0 1 6,-6 h258 a6,6 0 0 1 6,6 v28 h-270 z"/>
+    <line x1="440" y1="64" x2="710" y2="64" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsnom" x="575" y="55">Etablissement</text>
+    <text class="clsattr" x="456" y="88">− nom : chaîne</text>
+    <text class="clsattr" x="456" y="110">− type : TypeEtablissement</text>
+    <text class="clsattr" x="456" y="132">− statut : StatutFiche</text>
+    <text class="clsattr" x="456" y="154">− noteMoyenne : décimal</text>
+    <line x1="440" y1="168" x2="710" y2="168" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsop" x="456" y="190">+ estPublique() : booléen</text>
+    <text class="clsop" x="456" y="212">+ recalculerNote()</text>
+
+    <!-- Utilisateur -->
+    <rect class="cls" x="60" y="30" width="250" height="174" rx="6"/>
+    <path class="clstete" d="M60,36 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v28 h-250 z"/>
+    <line x1="60" y1="64" x2="310" y2="64" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsnom" x="185" y="55">Utilisateur</text>
+    <text class="clsattr" x="76" y="88">− email : chaîne</text>
+    <text class="clsattr" x="76" y="110">− role : Role</text>
+    <text class="clsattr" x="76" y="132">− statut : StatutCompte</text>
+    <line x1="60" y1="146" x2="310" y2="146" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsop" x="76" y="168">+ peut(portee) : booléen</text>
+    <text class="clsop" x="76" y="190">+ revoquerSessions()</text>
+
+    <!-- Avis -->
+    <rect class="cls" x="440" y="316" width="270" height="174" rx="6"/>
+    <path class="clstete" d="M440,322 a6,6 0 0 1 6,-6 h258 a6,6 0 0 1 6,6 v28 h-270 z"/>
+    <line x1="440" y1="350" x2="710" y2="350" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsnom" x="575" y="341">Avis</text>
+    <text class="clsattr" x="456" y="374">− note : entier (1 à 5)</text>
+    <text class="clsattr" x="456" y="396">− statut : StatutAvis</text>
+    <text class="clsattr" x="456" y="418">− reponse : chaîne ?</text>
+    <line x1="440" y1="432" x2="710" y2="432" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsop" x="456" y="454">+ moderer(decision)</text>
+    <text class="clsop" x="456" y="476">+ repondre(texte)</text>
+
+    <!-- Abonnement -->
+    <rect class="cls" x="60" y="316" width="250" height="152" rx="6"/>
+    <path class="clstete" d="M60,322 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v28 h-250 z"/>
+    <line x1="60" y1="350" x2="310" y2="350" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsnom" x="185" y="341">Abonnement</text>
+    <text class="clsattr" x="76" y="374">− formule : Formule</text>
+    <text class="clsattr" x="76" y="396">− tarifMad : décimal</text>
+    <line x1="60" y1="410" x2="310" y2="410" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsop" x="76" y="432">+ estActif() : booléen</text>
+    <text class="clsop" x="76" y="454">+ facturer() : Facture</text>
+
+    <!-- Prospect -->
+    <rect class="cls" x="840" y="30" width="262" height="174" rx="6"/>
+    <path class="clstete" d="M840,36 a6,6 0 0 1 6,-6 h250 a6,6 0 0 1 6,6 v28 h-262 z"/>
+    <line x1="840" y1="64" x2="1102" y2="64" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsnom" x="971" y="55">Prospect</text>
+    <text class="clsattr" x="856" y="88">− statut : EtapePipeline</text>
+    <text class="clsattr" x="856" y="110">− source : Source</text>
+    <text class="clsattr" x="856" y="132">− commercialId : identifiant ?</text>
+    <line x1="840" y1="146" x2="1102" y2="146" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsop" x="856" y="168">+ avancer(etape)</text>
+    <text class="clsop" x="856" y="190">+ planifierRelance(date)</text>
+
+    <!-- Facture -->
+    <rect class="cls" x="840" y="316" width="262" height="174" rx="6"/>
+    <path class="clstete" d="M840,322 a6,6 0 0 1 6,-6 h250 a6,6 0 0 1 6,6 v28 h-262 z"/>
+    <line x1="840" y1="350" x2="1102" y2="350" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsnom" x="971" y="341">Facture</text>
+    <text class="clsattr" x="856" y="374">− numero : chaîne (continu)</text>
+    <text class="clsattr" x="856" y="396">− montantHt : décimal</text>
+    <text class="clsattr" x="856" y="418">− statut : StatutFacture</text>
+    <line x1="840" y1="432" x2="1102" y2="432" stroke="#1D3557" stroke-width="2"/>
+    <text class="clsop" x="856" y="454">+ encaisser(date)</text>
+    <text class="clsop" x="856" y="476">+ commissionner()</text>
+
+    <!-- associations -->
+    <path class="assoc" d="M310,110 L436,110"/>
+    <text class="mult" x="320" y="100">0,1</text><text class="mult" x="400" y="100">0,n</text>
+    <path class="assoc" d="M575,226 L575,312"/>
+    <text class="mult" x="585" y="250">1</text><text class="mult" x="585" y="300">0,n</text>
+    <path class="assoc" d="M440,160 L370,160 L370,340 L436,340" opacity="0"/>
+    <path class="assoc" d="M185,204 L185,312"/>
+    <text class="mult" x="195" y="240">1</text><text class="mult" x="195" y="300">0,n</text>
+    <path class="assoc" d="M710,120 L836,120"/>
+    <text class="mult" x="720" y="110">0,1</text><text class="mult" x="800" y="110">0,1</text>
+    <path class="assoc" d="M971,204 L971,312"/>
+    <text class="mult" x="981" y="250">1</text><text class="mult" x="981" y="300">0,n</text>
+    <path class="assoc" d="M310,400 L436,400"/>
+    <text class="mult" x="330" y="390">1</text><text class="mult" x="410" y="390">0,n</text>
+  </svg>
+</section>
+
+<!-- ======================================================= 5 · SÉQUENCE -->
+<section class="visuel" id="sequence" style="width:1340px">
+  <div class="eyebrow">Comportement</div>
+  <h2>Diagramme de séquence : rechercher, puis contacter</h2>
+  <p class="sous">Le parcours le plus fréquent du site, et le seul qui compte vraiment : il s'accomplit sans compte et sans frais.</p>
+
+  <svg width="1272" height="560" viewBox="0 0 1272 560">
+    <defs>
+      <marker id="msg" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+        <path d="M0,0 L10,4 L0,8 z" fill="#1D3557"/>
+      </marker>
+      <marker id="ret" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+        <path d="M0,0 L10,4 L0,8 z" fill="#5A6472"/>
+      </marker>
+      <style>
+        .acteur-boite { fill: #1D3557; stroke: #15233A; stroke-width: 2 }
+        .acteur-nom { font-size: 17px; font-weight: 700; fill: #fff; text-anchor: middle }
+        .vie { stroke: #9AA3AF; stroke-width: 1.6; stroke-dasharray: 6 5 }
+        .activation { fill: #E7EDF5; stroke: #1D3557; stroke-width: 1.5 }
+        .msg { stroke: #1D3557; stroke-width: 2 }
+        .retour { stroke: #5A6472; stroke-width: 1.6; stroke-dasharray: 5 4 }
+        .lib { font-size: 15px; fill: #1A1A1A }
+        .libr { font-size: 14px; fill: #5A6472; font-style: italic }
+      </style>
+    </defs>
+
+    <g>
+      <rect class="acteur-boite" x="40" y="20" width="190" height="46" rx="8"/><text class="acteur-nom" x="135" y="50">Parent</text>
+      <rect class="acteur-boite" x="330" y="20" width="190" height="46" rx="8"/><text class="acteur-nom" x="425" y="50">Interface web</text>
+      <rect class="acteur-boite" x="620" y="20" width="190" height="46" rx="8"/><text class="acteur-nom" x="715" y="50">API</text>
+      <rect class="acteur-boite" x="910" y="20" width="150" height="46" rx="8"/><text class="acteur-nom" x="985" y="50">Base</text>
+      <rect class="acteur-boite" x="1110" y="20" width="140" height="46" rx="8"/><text class="acteur-nom" x="1180" y="50">École</text>
+    </g>
+
+    <line class="vie" x1="135" y1="66" x2="135" y2="545"/>
+    <line class="vie" x1="425" y1="66" x2="425" y2="545"/>
+    <line class="vie" x1="715" y1="66" x2="715" y2="545"/>
+    <line class="vie" x1="985" y1="66" x2="985" y2="545"/>
+    <line class="vie" x1="1180" y1="66" x2="1180" y2="545"/>
+
+    <rect class="activation" x="418" y="96" width="14" height="300"/>
+    <rect class="activation" x="708" y="120" width="14" height="250"/>
+    <rect class="activation" x="978" y="150" width="14" height="60"/>
+    <rect class="activation" x="978" y="300" width="14" height="50"/>
+
+    <path class="msg" marker-end="url(#msg)" d="M135,100 L414,100"/>
+    <text class="lib" x="150" y="92">1 · choisit un type et une ville</text>
+
+    <path class="msg" marker-end="url(#msg)" d="M432,126 L704,126"/>
+    <text class="lib" x="446" y="118">2 · demande les fiches correspondantes</text>
+
+    <path class="msg" marker-end="url(#msg)" d="M722,156 L974,156"/>
+    <text class="lib" x="736" y="148">3 · lit les fiches validées seules</text>
+
+    <path class="retour" marker-end="url(#ret)" d="M974,200 L722,200"/>
+    <text class="libr" x="760" y="192">résultats, sponsorisés en tête</text>
+
+    <path class="retour" marker-end="url(#ret)" d="M704,232 L432,232"/>
+    <text class="libr" x="460" y="224">page de résultats paginée</text>
+
+    <path class="msg" marker-end="url(#msg)" d="M135,268 L414,268"/>
+    <text class="lib" x="150" y="260">4 · ouvre une fiche, puis « Contacter »</text>
+
+    <path class="msg" marker-end="url(#msg)" d="M432,300 L704,300"/>
+    <text class="lib" x="446" y="292">5 · dépose la demande, consentement coché</text>
+
+    <path class="msg" marker-end="url(#msg)" d="M722,330 L974,330"/>
+    <text class="lib" x="736" y="322">6 · enregistre la demande</text>
+
+    <path class="msg" marker-end="url(#msg)" d="M722,392 L1174,392"/>
+    <text class="lib" x="760" y="384">7 · notifie l'établissement</text>
+
+    <path class="retour" marker-end="url(#ret)" d="M704,424 L432,424"/>
+    <text class="libr" x="460" y="416">confirmation affichée au parent</text>
+
+    <rect x="620" y="452" width="640" height="76" rx="8" fill="#FDE8EA" stroke="#E63946" stroke-width="1.6"/>
+    <text x="638" y="478" font-size="15" font-weight="700" fill="#A61B29">Sans consentement explicite, l'étape 5 est refusée.</text>
+    <text x="638" y="502" font-size="14.5" fill="#A61B29">Une fiche non validée répond « introuvable », jamais « interdit » : refuser</text>
+    <text x="638" y="520" font-size="14.5" fill="#A61B29">en annonçant qu'elle existe révélerait déjà quelque chose.</text>
+  </svg>
+</section>
+
+<!-- ======================================================= 6 · ACTIVITÉ -->
+<section class="visuel" id="activite" style="width:1340px">
+  <div class="eyebrow">Comportement</div>
+  <h2>Diagramme d'activité : de la demande de référencement à la publication</h2>
+  <p class="sous">L'établissement propose, l'administration publie. Aucune écriture directe sur une fiche publique.</p>
+
+  <svg width="1272" height="520" viewBox="0 0 1272 520">
+    <defs>
+      <marker id="fla" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+        <path d="M0,0 L10,4 L0,8 z" fill="#1D3557"/>
+      </marker>
+      <style>
+        .couloir { fill: #FAFBFC; stroke: #C9D2DE; stroke-width: 1.6 }
+        .couloir-tete { fill: #1D3557 }
+        .couloir-nom { font-size: 16px; font-weight: 700; fill: #fff; text-anchor: middle }
+        .act { fill: #fff; stroke: #1D3557; stroke-width: 2 }
+        .actxt { font-size: 15px; fill: #1A1A1A; text-anchor: middle }
+        .dec { fill: #FCF1DE; stroke: #E9A23B; stroke-width: 2 }
+        .flo { stroke: #1D3557; stroke-width: 2; fill: none }
+        .etiq { font-size: 14px; fill: #5A6472 }
+      </style>
+    </defs>
+
+    <rect class="couloir" x="30" y="56" width="1212" height="140"/>
+    <path class="couloir-tete" d="M30,56 h1212 v0 h-1212 z"/>
+    <rect class="couloir-tete" x="30" y="56" width="150" height="140"/>
+    <text class="couloir-nom" x="105" y="122" transform="rotate(-90 105 122)">Établissement</text>
+
+    <rect class="couloir" x="30" y="196" width="1212" height="150"/>
+    <rect x="30" y="196" width="150" height="150" style="fill:#E63946"/>
+    <text class="couloir-nom" x="105" y="268" transform="rotate(-90 105 268)">Administration</text>
+
+    <rect class="couloir" x="30" y="346" width="1212" height="140"/>
+    <rect x="30" y="346" width="150" height="140" style="fill:#3D6290"/>
+    <text class="couloir-nom" x="105" y="414" transform="rotate(-90 105 414)">Commercial</text>
+
+    <!-- début -->
+    <circle cx="216" cy="126" r="14" fill="#1D3557"/>
+
+    <rect class="act" x="262" y="100" width="168" height="54" rx="10"/>
+    <text class="actxt" x="346" y="122">Remplit la demande</text>
+    <text class="actxt" x="346" y="142" font-size="13.5" fill="#5A6472">de référencement</text>
+
+    <rect class="act" x="470" y="376" width="178" height="54" rx="10"/>
+    <text class="actxt" x="559" y="398">Qualifie le prospect</text>
+    <text class="actxt" x="559" y="418" font-size="13.5" fill="#5A6472">et négocie la formule</text>
+
+    <rect class="act" x="470" y="226" width="178" height="54" rx="10"/>
+    <text class="actxt" x="559" y="248">Émet la facture</text>
+    <text class="actxt" x="559" y="268" font-size="13.5" fill="#5A6472">puis l'encaissement</text>
+
+    <polygon class="dec" points="760,253 846,219 932,253 846,287"/>
+    <text class="actxt" x="846" y="250" font-size="14">Abonnement</text>
+    <text class="actxt" x="846" y="268" font-size="14">encaissé ?</text>
+
+    <rect class="act" x="980" y="226" width="178" height="54" rx="10"/>
+    <text class="actxt" x="1069" y="248">Valide et publie</text>
+    <text class="actxt" x="1069" y="268" font-size="13.5" fill="#5A6472">la fiche</text>
+
+    <rect class="act" x="980" y="100" width="178" height="54" rx="10" stroke="#E63946"/>
+    <text class="actxt" x="1069" y="122" fill="#A61B29">Validation refusée</text>
+    <text class="actxt" x="1069" y="142" font-size="13.5" fill="#A61B29">la fiche reste privée</text>
+
+    <circle cx="1210" cy="253" r="16" fill="none" stroke="#2E9E5B" stroke-width="3"/>
+    <circle cx="1210" cy="253" r="9" fill="#2E9E5B"/>
+
+    <!-- flux -->
+    <path class="flo" marker-end="url(#fla)" d="M230,126 L258,126"/>
+    <path class="flo" marker-end="url(#fla)" d="M430,126 L452,126 L452,403 L466,403"/>
+    <text class="etiq" x="458" y="340">prospect créé</text>
+    <path class="flo" marker-end="url(#fla)" d="M648,403 L700,403 L700,253 L756,253"/>
+    <path class="flo" marker-end="url(#fla)" d="M559,280 L559,372" opacity="0"/>
+    <path class="flo" marker-end="url(#fla)" d="M648,253 L756,253"/>
+    <path class="flo" marker-end="url(#fla)" d="M932,253 L976,253"/>
+    <text class="etiq" x="938" y="244">oui</text>
+    <path class="flo" marker-end="url(#fla)" d="M846,219 L846,127 L976,127"/>
+    <text class="etiq" x="862" y="150">non · RG14</text>
+    <path class="flo" marker-end="url(#fla)" d="M1158,253 L1192,253"/>
+  </svg>
+</section>
+
+<!-- ========================================================= 7 · ÉTATS -->
+<section class="visuel" id="etats" style="width:1340px">
+  <div class="eyebrow">Comportement</div>
+  <h2>Diagrammes d'états : la fiche et l'avis</h2>
+  <p class="sous">Deux objets dont le cycle de vie porte une règle de gestion à lui seul.</p>
+
+  <svg width="1272" height="430" viewBox="0 0 1272 430">
+    <defs>
+      <marker id="fle" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+        <path d="M0,0 L10,4 L0,8 z" fill="#1D3557"/>
+      </marker>
+      <style>
+        .et { stroke-width: 2.4; rx: 26 }
+        .etxt { font-size: 17px; font-weight: 700; text-anchor: middle }
+        .tr { stroke: #1D3557; stroke-width: 2; fill: none }
+        .trtxt { font-size: 14.5px; fill: #5A6472; text-anchor: middle }
+        .cadre { fill: #FAFBFC; stroke: #E1E5EA; stroke-width: 1.6 }
+        .cadretxt { font-size: 18px; font-weight: 700; fill: #1D3557 }
+      </style>
+    </defs>
+
+    <!-- fiche -->
+    <rect class="cadre" x="20" y="10" width="610" height="406" rx="14"/>
+    <text class="cadretxt" x="46" y="44">Fiche d'établissement</text>
+
+    <circle cx="74" cy="130" r="13" fill="#1D3557"/>
+    <rect class="et" x="124" y="104" width="160" height="54" fill="#fff" stroke="#1D3557"/>
+    <text class="etxt" x="204" y="137" fill="#1D3557">En attente</text>
+
+    <rect class="et" x="372" y="104" width="160" height="54" fill="#E6F4EC" stroke="#2E9E5B"/>
+    <text class="etxt" x="452" y="137" fill="#1F7A45">Publiée</text>
+
+    <rect class="et" x="124" y="268" width="180" height="54" fill="#FCF1DE" stroke="#E9A23B"/>
+    <text class="etxt" x="214" y="301" fill="#8A5712">En mise à jour</text>
+
+    <rect class="et" x="392" y="268" width="160" height="54" fill="#FDE8EA" stroke="#E63946"/>
+    <text class="etxt" x="472" y="301" fill="#A61B29">Suspendue</text>
+
+    <path class="tr" marker-end="url(#fle)" d="M88,130 L120,130"/>
+    <path class="tr" marker-end="url(#fle)" d="M284,131 L368,131"/>
+    <text class="trtxt" x="326" y="120">validation</text>
+    <path class="tr" marker-end="url(#fle)" d="M404,158 L404,200 L214,200 L214,264"/>
+    <text class="trtxt" x="300" y="192">proposition déposée</text>
+    <path class="tr" marker-end="url(#fle)" d="M304,295 L344,295 L344,180 L420,180 L420,158" />
+    <text class="trtxt" x="372" y="246">validée</text>
+    <path class="tr" marker-end="url(#fle)" d="M478,158 L478,264"/>
+    <text class="trtxt" x="536" y="216">sanction</text>
+    <path class="tr" marker-end="url(#fle)" d="M552,295 L586,295 L586,131 L536,131"/>
+    <text class="trtxt" x="586" y="360">levée</text>
+
+    <!-- avis -->
+    <rect class="cadre" x="660" y="10" width="592" height="406" rx="14"/>
+    <text class="cadretxt" x="686" y="44">Avis d'un parent</text>
+
+    <circle cx="714" cy="130" r="13" fill="#1D3557"/>
+    <rect class="et" x="764" y="104" width="180" height="54" fill="#fff" stroke="#1D3557"/>
+    <text class="etxt" x="854" y="137" fill="#1D3557">En attente</text>
+
+    <rect class="et" x="1032" y="104" width="170" height="54" fill="#E6F4EC" stroke="#2E9E5B"/>
+    <text class="etxt" x="1117" y="137" fill="#1F7A45">Publié</text>
+
+    <rect class="et" x="1032" y="268" width="170" height="54" fill="#FDE8EA" stroke="#E63946"/>
+    <text class="etxt" x="1117" y="301" fill="#A61B29">Rejeté</text>
+
+    <rect class="et" x="764" y="268" width="180" height="54" fill="#FCF1DE" stroke="#E9A23B"/>
+    <text class="etxt" x="854" y="301" fill="#8A5712">Signalé</text>
+
+    <path class="tr" marker-end="url(#fle)" d="M728,130 L760,130"/>
+    <path class="tr" marker-end="url(#fle)" d="M944,131 L1028,131"/>
+    <text class="trtxt" x="986" y="120">approbation</text>
+    <path class="tr" marker-end="url(#fle)" d="M944,145 L990,145 L990,290 L1028,290"/>
+    <text class="trtxt" x="990" y="232">rejet motivé</text>
+    <path class="tr" marker-end="url(#fle)" d="M1080,158 L1080,230 L854,230 L854,264"/>
+    <text class="trtxt" x="960" y="222">signalement</text>
+    <path class="tr" marker-end="url(#fle)" d="M944,295 L1028,295"/>
+    <text class="trtxt" x="986" y="340">décision</text>
+
+    <rect x="686" y="352" width="540" height="44" rx="8" fill="#E7EDF5"/>
+    <text x="704" y="380" font-size="15" fill="#1D3557">La note moyenne n'est recalculée qu'au moment de la décision de modération.</text>
+  </svg>
+</section>
+</html>
