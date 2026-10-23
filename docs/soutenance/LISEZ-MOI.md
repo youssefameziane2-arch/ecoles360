@@ -1,23 +1,22 @@
 # Présentation de soutenance
 
-**37 diapositives, 17 min 49 s de discours.** Calibré pour une soutenance de
+**36 diapositives, 17 min 31 s de discours.** Calibré pour une soutenance de
 20 minutes, démonstration comprise.
 
 ---
 
 ## Ce qu'il faut garder ensemble
 
-Les diapositives contiennent des **liens cliquables** vers les livrables et la
-démonstration. Ces liens sont relatifs : ils ne fonctionnent que si le fichier
-`.pptx` reste **à côté** des dossiers `livrables/` et `demonstration/`.
+Les diapositives contiennent des **liens cliquables** vers les livrables de
+conception. Ces liens sont relatifs : ils ne fonctionnent que si le fichier
+`.pptx` reste **à côté** du dossier `livrables/`.
 
 ```
-Soutenance-ecoles360.pptx               ← celui de la soutenance
+Soutenance-ecoles360.pptx                   ← celui de la soutenance
 Soutenance-ecoles360-sans-animations.pptx   ← le filet
-Discours-soutenance.pdf                 ← le discours, une demi-page par diapositive
-discours.tex                            ← sa source, à compiler sur Overleaf
-livrables/                              ← les quatre études, ouvertes depuis les diapositives
-demonstration/                          ← la démonstration, et la place de la vidéo
+Discours-soutenance.pdf                     ← le discours, une demi-page par diapositive
+discours.tex                                ← sa source, à compiler sur Overleaf
+livrables/                                  ← les quatre études, ouvertes depuis les diapositives
 ```
 
 Déplacer le `.pptx` seul casse les liens. Déplacez le dossier entier.
@@ -30,27 +29,31 @@ Déplacer le `.pptx` seul casse les liens. Déplacez le dossier entier.
 |---|---|---|
 | 04 · J2HB | Ouvrir autoecoles.ma | Le site en production, en ligne |
 | 14 · Quatre livrables | 4 boutons | Benchmark, maquettes, fondation visuelle, système de design |
-| 15 · Benchmark | Ouvrir le benchmark complet | L'étude concurrentielle |
-| 21 · Identité | Ouvrir la fondation visuelle | La palette justifiée |
-| 22 · Maquettes et design | 2 boutons | Les maquettes, le système de design |
-| 30 · Démonstration | 3 boutons | La vidéo, la démonstration guidée, le site en direct |
+| 20 · Identité | Ouvrir la fondation visuelle | La palette justifiée |
+| 21 · Maquettes et design | 2 boutons | Les maquettes, le système de design |
+| 29 · Démonstration | Ouvrir le site | Le site en direct |
 
 En mode diaporama, un clic sur le bouton ouvre la cible. Hors diaporama, il
 faut maintenir `Ctrl` en cliquant.
 
 ---
 
-## La vidéo de démonstration
+## La démonstration
 
-`demonstration/demonstration.mp4` **est à enregistrer par vous** : aucun
-encodeur vidéo n'est installé sur le poste qui a produit cette présentation.
-Le script de tournage, plan par plan, est dans `demonstration/LISEZ-MOI.md` —
-l'enregistreur intégré à Windows suffit (`Windows + Alt + R`).
+Elle se fait **en direct sur le site**, depuis le bouton de la diapositive 29.
+Cette même diapositive affiche les comptes de démonstration, un par rôle :
+établissement, secrétariat, commercial et administration. Le parent, lui, n'a
+pas de compte — et c'est précisément le propos.
 
-En attendant, le deuxième bouton de la diapositive ouvre
-`demonstration/demonstration.html` : une démonstration guidée de 14 plans qui
-défile seule, se met en pause à la barre d'espace, et ne demande ni serveur ni
-base de données. C'est le filet à garder même une fois la vidéo faite.
+**Le mot de passe n'est pas sur la diapositive**, il est dans les notes du
+présentateur et dans le document du discours. Un mot de passe projeté se
+retrouve dans les photos de la salle ; celui-ci n'ouvre qu'un jeu de données
+de développement, mais l'habitude, elle, se prend.
+
+Avant de commencer, démarrez les services puis le serveur de développement,
+et vérifiez que `http://127.0.0.1:5174` répond. Ouvrez-le **avant** la
+soutenance, dans un onglet déjà connecté si possible : une démonstration qui
+commence par un écran de connexion qui rame coûte une minute sur vingt.
 
 ---
 
@@ -61,6 +64,10 @@ temps de parole estimé pour chacune. Le même texte se trouve dans les **notes
 du présentateur** du `.pptx` : en mode présentateur, vous l'avez sous les yeux
 sans papier.
 
+Les passages entre crochets dans les notes, en italique gris dans le PDF, sont
+des **rappels pour vous**, pas des phrases à prononcer. Ils ne comptent pas
+dans le minutage.
+
 Le vocabulaire est volontairement simple et reprend celui du rapport. Si une
 phrase ne vous ressemble pas, changez-la dans `diapositives.mjs` et
 reconstruisez : les notes et le document restent ainsi toujours identiques.
@@ -70,26 +77,42 @@ parlez plus vite, vous gagnerez du temps sur les questions, pas l'inverse.
 
 ---
 
+## Ce qui a été retiré, et qui se dit à l'oral
+
+La présentation **ne mentionne ni conteneurisation, ni images, ni registre**.
+La chaîne de livraison montrée s'arrête à : code versionné, intégration
+continue qui joue les 451 tests sur une base neuve, puis mise en service d'une
+version éprouvée sur un serveur privé virtuel.
+
+Si le jury pose la question de la mise en production, c'est le moment de dire
+à l'oral ce que vos collègues ont pris en charge.
+
+---
+
 ## Régénérer
 
 ```bash
 node docs/soutenance/diapositives.mjs
+```
+
+```bash
 node docs/soutenance/diapositives.mjs --sans-animations
+```
+
+```bash
 node docs/soutenance/verifier.mjs
 ```
 
 Si un visuel a changé :
 
 ```bash
-node docs/soutenance/capturer-visuels.mjs
 node docs/soutenance/capturer-visuels.mjs --seulement=mcd,etats
 ```
 
 Si une interface a changé (serveur de développement démarré) :
 
 ```bash
-node docs/rapport-pfa/capturer.mjs --sortie=docs/soutenance/figures --cadre=1200x840 \
-  --seulement=public-accueil,public-resultats,public-fiche,espace-tableau-de-bord,admin-tableau-de-bord,admin-crm
+node docs/rapport-pfa/capturer.mjs --sortie=docs/soutenance/figures --cadre=1200x840 --seulement=public-accueil,public-resultats,public-fiche,espace-tableau-de-bord,admin-tableau-de-bord,admin-crm
 ```
 
 ---
@@ -104,6 +127,7 @@ verifier.mjs            contrôle du fichier produit, faute de PowerPoint sur ce
 capturer-visuels.mjs    reprend les visuels depuis les pages HTML
 visuels/                les sources des 17 visuels, en HTML et en SVG
 figures/                les visuels et les captures d'interface, en PNG
+livrables/              les quatre études, ouvertes depuis les diapositives
 squelette/              les parties fixes d'un .pptx (thème, masque, disposition)
 ```
 
@@ -113,7 +137,7 @@ squelette/              les parties fixes d'un .pptx (thème, masque, dispositio
 
 **Les images ne peuvent plus se déformer.** Le moteur lit les dimensions
 réelles de chaque PNG dans son en-tête, et avertit à la construction si une
-image est posée à un rapport qui n'est pas le sien. Auparavant, le rapport
+image est posée à un rapport qui n'est pas le sien. Auparavant, ce rapport
 était saisi à la main dans le contenu, et la moindre reprise d'une capture
 l'écrasait sans que personne ne corrige le nombre.
 
@@ -126,7 +150,7 @@ pointé sur les images.
 ## Ce que le contrôle vérifie, et ce qu'il ne vérifie pas
 
 `verifier.mjs` relit l'archive, décompresse chaque entrée, fait analyser les
-164 parties XML par l'analyseur du navigateur, et vérifie que chaque relation
+160 parties XML par l'analyseur du navigateur, et vérifie que chaque relation
 interne pointe sur une partie existante.
 
 **Il ne vérifie pas le rendu.** Aucune suite bureautique n'est installée ici :

@@ -186,7 +186,7 @@
       <div class="puce">4</div>
       <div class="periode">SEMAINES 10 À 13</div>
       <h3>Déploiement</h3>
-      <ul><li>Conteneurisation</li><li>Serveur privé virtuel</li><li>Exploitation</li><li>Données personnelles</li></ul>
+      <ul><li>Intégration continue</li><li>Serveur privé virtuel</li><li>Exploitation</li><li>Données personnelles</li></ul>
     </div>
   </div>
 </section>
@@ -341,24 +341,24 @@
     </div>
     <div class="fleche-h">›</div>
     <div class="maillon">
-      <div class="num">03</div><h4>Images conteneurisées</h4>
-      <p>L'interface et l'API sont construites en images, étiquetées par leur version et publiées dans un registre.</p>
+      <div class="num">03</div><h4>Version candidate</h4>
+      <p>Une version ne part en production que si la totalité des tests est passée sur une base neuve. Aucune exception, y compris pour une correction d'une ligne.</p>
     </div>
     <div class="fleche-h">›</div>
     <div class="maillon">
       <div class="num">04</div><h4>Serveur privé virtuel</h4>
-      <p>Le serveur ne compile rien : il désigne une version déjà construite et éprouvée, et la met en service.</p>
+      <p>Le serveur ne compile rien : il reçoit une version déjà éprouvée, et la met en service.</p>
     </div>
   </div>
 
   <div style="display:flex;gap:18px;margin-top:26px">
     <div class="carte" style="flex:1;background:var(--vert-teinte);border-color:#BFE3CD">
       <div style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:#1F7A45;margin-bottom:10px">VÉRIFIÉ</div>
-      <p class="note" style="color:#165A33">Construction et publication des images, contrôles de santé, durcissement du serveur (clé seule, pare-feu à trois ports, bannissement des tentatives), éléments techniques de la déclaration des données personnelles.</p>
+      <p class="note" style="color:#165A33">Intégration continue sur chaque proposition, contrôles de santé des services, durcissement du serveur (clé seule, pare-feu à trois ports, bannissement des tentatives), éléments techniques de la déclaration des données personnelles.</p>
     </div>
     <div class="carte" style="flex:1;background:var(--ambre-teinte);border-color:#EBD7AC">
       <div style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:#8A5712;margin-bottom:10px">RESTE À ÉPROUVER SUR LE SERVEUR DÉFINITIF</div>
-      <p class="note" style="color:#6B4410">Chiffrement du transport et serveur frontal, renouvellement automatique des certificats, script de déploiement de bout en bout, restauration d'une sauvegarde.</p>
+      <p class="note" style="color:#6B4410">Chiffrement du transport et serveur frontal, renouvellement automatique des certificats, déploiement de bout en bout, restauration d'une sauvegarde.</p>
     </div>
   </div>
 </section>

@@ -67,10 +67,24 @@ const LIENS = {
   maquettes: 'livrables/maquettes.html',
   fondation: 'livrables/fondation-visuelle.html',
   systeme: 'livrables/design-system.html',
-  video: 'demonstration/demonstration.mp4',
-  guidee: 'demonstration/demonstration.html',
   site: 'http://127.0.0.1:5174',
 };
+
+/**
+ * Les comptes du jeu de démonstration, un par rôle.
+ *
+ * LE MOT DE PASSE N'EST PAS SUR LA DIAPOSITIVE, IL EST DANS LES NOTES. Un
+ * mot de passe projeté sur un écran de soutenance se retrouve dans les photos
+ * de la salle ; celui-ci n'ouvre qu'un jeu de données de développement, mais
+ * l'habitude de le montrer, elle, se prend.
+ */
+const COMPTES = [
+  ['Parent', 'Aucun compte', 'Tout le parcours public se fait sans inscription', C.gris],
+  ['Établissement', 'contact@almassira.ma', 'Lycée Al Massira — propose, sans publier', C.navy],
+  ['Secrétariat', 'sara.s@ecoles360.com', 'Sara Idrissi — permissions déléguées sur tout le site', C.navyMoyen],
+  ['Commercial', 'younes.c@ecoles360.com', 'Younes Chraibi — portefeuille et relances', C.navyClair],
+  ['Administration', 'direction@ecoles360.com', 'Direction — publie, facture, audite', C.rouge],
+];
 
 const presentation = new Presentation({
   titre: 'Soutenance · ecoles360.com',
@@ -80,15 +94,21 @@ const presentation = new Presentation({
 let section = '';
 const discours = [];
 
-/** Le discours d'une diapositive : dans les notes, et dans le document remis. */
-function parler(d, texte) {
+/**
+ * Le discours d'une diapositive : dans les notes, et dans le document remis.
+ *
+ * `aparte` est un rappel pour le présentateur, pas une phrase à prononcer : il
+ * apparaît à part, et n'entre pas dans le calcul du temps de parole.
+ */
+function parler(d, texte, aparte) {
   const propre = texte.trim().replace(/\s+/g, ' ');
-  d.notes(propre);
+  d.notes(aparte ? `${propre}\n\n[ ${aparte} ]` : propre);
   discours.push({
     numero: presentation.diapositives.length,
     section,
     titre: d.titreInterne,
     texte: propre,
+    aparte,
   });
   return d;
 }
@@ -529,7 +549,7 @@ parler(separateur({
     ['Concevoir', 'Étudier l’existant, modéliser les données et les comportements, maquetter, créer l’identité de marque.'],
     ['Développer', 'L’interface publique, les trois espaces connectés, l’interface de programmation et la base de données.'],
     ['Vérifier', 'Une campagne de tests automatisés rejouée à chaque modification, et la recette manuelle.'],
-    ['Mettre en service', 'Conteneuriser, préparer l’installation sur un serveur, réunir les éléments de la déclaration des données.'],
+    ['Mettre en service', 'Préparer l’installation sur un serveur, et réunir les éléments de la déclaration des données personnelles.'],
   ];
 
   volets.forEach(([titre, texte], i) => {
@@ -722,33 +742,14 @@ parler(separateur({
   });
 
   parler(d, `
-    La conception a produit quatre livrables, que je peux ouvrir devant vous
-    si vous le souhaitez. Le benchmark : une étude du marché et des concurrents,
-    avec des chiffres et leurs sources. Les maquettes fonctionnelles : vingt et un
-    écrans dessinés en noir et blanc, avant toute discussion d'apparence.
-    La fondation visuelle : chaque couleur et chaque police justifiée, avec
-    les contrastes vérifiés. Et le système de design : quarante-quatre composants
-    réutilisables. Ces quatre documents servent encore de référence aujourd'hui.
-  `);
-}
-
-{
-  const d = page({
-    titre: 'Le benchmark : aucun acteur ne couvre tout',
-    sous: 'Huit critères relevés sur six acteurs. Le résultat central : aucune colonne n’est complète.',
-  });
-
-  visuel(d, RAP('livrable-benchmark-grille'), { haut: d.depart - 6, bas: BAS - 58, cadre: true });
-  pastilleLien(d, { x: LARGEUR / 2 - 170, y: BAS - 46, libelle: 'Ouvrir le benchmark complet', vers: LIENS.benchmark, l: 340 });
-
-  parler(d, `
-    Voici la grille comparative. Huit critères, six acteurs.
-    Le concurrent le plus abouti référence sept cent quatre-vingt-sept écoles,
-    avec un comparateur et un score de transparence. Mais il n'en couvre que
-    trente-sept à Casablanca, alors qu'un annuaire généraliste en affiche
-    quatre cent quatre-vingt-trois pour la même ville. Et son parcours s'arrête
-    au lycée. La ligne que personne ne remplit, c'est la nôtre : le statut légal
-    vérifié et l'avis vérifié, sur tout le parcours, de la crèche au supérieur.
+    La conception a produit quatre livrables, que je peux ouvrir devant vous.
+    Le benchmark d'abord : une étude du marché avec ses sources. Son résultat
+    central est simple : le concurrent le plus abouti référence sept cent
+    quatre-vingt-sept écoles, mais seulement trente-sept à Casablanca, alors
+    qu'un annuaire généraliste en affiche quatre cent quatre-vingt-trois pour
+    la même ville. Et il s'arrête au lycée. Personne ne couvre tout le parcours
+    avec des avis vérifiés : c'est notre créneau. Les trois autres livrables
+    sont les maquettes, la fondation visuelle et le système de design.
   `);
 }
 
@@ -866,8 +867,26 @@ parler(separateur({
     accent: C.rougeFonce, tailleTitre: 20,
   });
 
-  visuel(d, RAP('livrable-fondation-palette'), { haut: d.depart - 10, bas: BAS - 58, large: 560, cadre: true });
-  pastilleLien(d, { x: MARGE + 700, y: BAS - 46, libelle: 'Ouvrir la fondation visuelle', vers: LIENS.fondation, l: 330 });
+  //  La palette, montrée par ses couleurs plutôt que par une capture.
+  const nuances = [
+    ['Marine 700', C.navy, 'Structure, navigation, preuves', C.blanc],
+    ['Marine 800', '162A47', 'Panneaux sombres', C.blanc],
+    ['Rouge 500', C.rouge, 'Identité, éléments graphiques', C.blanc],
+    ['Rouge 600', 'D0253A', 'Boutons et liens — contraste AA', C.blanc],
+    ['Vert', C.vert, 'Succès, messagerie, vérifié', C.blanc],
+    ['Ambre', C.ambre, 'Attente, étoiles, alertes', C.blanc],
+  ];
+
+  nuances.forEach(([nom, couleur, usage, texte], i) => {
+    const y = d.depart + i * 74;
+    d.forme({ x: MARGE + 700, y, l: 560, h: 62, geom: 'roundRect', rayon: 10, fond: C.fond });
+    d.forme({ x: MARGE + 700, y, l: 150, h: 62, geom: 'roundRect', rayon: 10, fond: couleur, anime: false });
+    d.texte({ x: MARGE + 716, y: y + 14, l: 124, h: 22, lignes: nom, taille: 15, gras: true, couleur: texte, anime: false });
+    d.texte({ x: MARGE + 716, y: y + 36, l: 124, h: 18, lignes: `#${couleur}`, taille: 12, couleur: texte, anime: false });
+    d.texte({ x: MARGE + 872, y: y + 22, l: 376, h: 22, lignes: usage, taille: T.petit, couleur: C.corps, anime: false });
+  });
+
+  pastilleLien(d, { x: MARGE + 700, y: d.depart + 450, libelle: 'Ouvrir la fondation visuelle', vers: LIENS.fondation, l: 330 });
 
   parler(d, `
     L'identité tient deux registres. Le bleu marine, c'est la confiance :
@@ -886,19 +905,23 @@ parler(separateur({
     sous: 'D’abord la structure en noir et blanc, ensuite seulement l’apparence.',
   });
 
-  galerie(d, [RAP('livrable-wireframe-accueil'), RAP('livrable-ds-composants')], {
-    y: d.depart, hauteur: 300,
-    legendes: [
-      'Maquette fonctionnelle : 21 écrans en fil de fer, avant toute discussion d’apparence',
-      'Système de design : 44 composants réutilisables, quatre jeux d’écrans',
-    ],
+  const etapes = [
+    ['21', 'écrans en fil de fer', 'Strictement en noir et blanc, déclinés en version large et en version téléphone. La structure se décide avant l’apparence.', LIENS.maquettes, 'Ouvrir les maquettes', C.navy],
+    ['44', 'composants réutilisables', 'Boutons, champs, cartes, badges, filtres, tableaux, états vides. Quatre jeux d’écrans, un par espace de la plateforme.', LIENS.systeme, 'Ouvrir le système de design', C.navyClair],
+  ];
+
+  etapes.forEach(([nombre, quoi, texte, lien, libelle, accent], i) => {
+    const x = MARGE + i * 650;
+    d.forme({ x, y: d.depart, l: 610, h: 290, geom: 'roundRect', rayon: 14, fond: C.blanc, trait: { couleur: C.filet, epaisseur: 1.2 }, vers: lien });
+    d.forme({ x, y: d.depart, l: 610, h: 6, geom: 'rect', fond: accent, anime: false });
+    d.texte({ x: x + 30, y: d.depart + 36, l: 554, h: 76, lignes: nombre, taille: 64, gras: true, couleur: accent, anime: false });
+    d.texte({ x: x + 30, y: d.depart + 116, l: 554, h: 30, lignes: quoi, taille: 23, gras: true, couleur: C.navy, anime: false });
+    d.texte({ x: x + 30, y: d.depart + 156, l: 554, h: 86, lignes: texte, taille: T.petit, couleur: C.corps, interligne: 1.4, anime: false });
+    pastilleLien(d, { x: x + 30, y: d.depart + 236, libelle, vers: lien, l: 330 });
   });
 
-  pastilleLien(d, { x: MARGE + 60, y: d.depart + 376, libelle: 'Ouvrir les maquettes', vers: LIENS.maquettes, l: 300 });
-  pastilleLien(d, { x: MARGE + 800, y: d.depart + 376, libelle: 'Ouvrir le système de design', vers: LIENS.systeme, l: 340 });
-
   encadre(d, {
-    y: d.depart + 440,
+    y: d.depart + 320,
     texte: [
       { texte: 'Le noir et blanc n’est pas une étape bâclée : ', gras: true },
       { texte: 'il empêche de juger un écran sur son apparence tant que sa structure n’est pas arrêtée. Plusieurs décisions sont nées à ce stade, dont la séparation entre la file des demandes de contact et le suivi commercial, qui occupaient d’abord le même écran.' },
@@ -1108,40 +1131,43 @@ parler(separateur({
     taille: 52, gras: true, couleur: C.blanc,
   });
   d.texte({
-    x: MARGE, y: 252, l: 900, h: 90,
-    lignes: 'Quatorze plans, environ deux minutes et demie : la recherche, la fiche, la prise de contact, l’espace de l’école, la publication par l’administration, le suivi commercial et le journal d’audit.',
+    x: MARGE, y: 252, l: 820, h: 90,
+    lignes: 'Je vous propose de parcourir le site en direct : la recherche et la fiche, une demande de contact, une modification proposée par l’école puis validée, un prospect qu’on fait avancer, et le journal d’audit.',
     taille: T.corps, couleur: 'C9D8EA', interligne: 1.4,
   });
 
-  bouton(d, { x: MARGE, y: 400, l: 400, h: 86, libelle: '▶  Vidéo de démonstration', sous: 'demonstration/demonstration.mp4', vers: LIENS.video });
-  bouton(d, { x: MARGE + 430, y: 400, l: 400, h: 86, libelle: '▶  Démonstration guidée', sous: 'Dans le navigateur, sans serveur', vers: LIENS.guidee, accent: C.navyClair });
-  bouton(d, { x: MARGE + 860, y: 400, l: 400, h: 86, libelle: '↗  Ouvrir le site', sous: 'En direct, si le serveur tourne', vers: LIENS.site, accent: C.navyMoyen });
+  bouton(d, {
+    x: MARGE + 880, y: 232, l: 380, h: 92,
+    libelle: '↗   Ouvrir le site', sous: 'ecoles360.com — serveur de démonstration', vers: LIENS.site,
+  });
 
-  const etapes = [
-    'Rechercher, comparer, ouvrir une fiche',
-    'Déposer une demande de contact avec consentement',
-    'L’école propose une modification de sa fiche',
-    'L’administration valide, et la fiche devient publique',
-    'Le commercial fait avancer un prospect',
-    'Le journal d’audit garde la trace de tout',
-  ];
+  d.texte({
+    x: MARGE, y: 386, l: UTILE, h: 26,
+    lignes: 'Les comptes de démonstration, un par rôle',
+    taille: 14, gras: true, couleur: C.rouge, espacement: 1.8, majuscules: true,
+  });
 
-  etapes.forEach((texte, i) => {
-    const x = MARGE + (i % 3) * 430;
-    const y = 542 + Math.floor(i / 3) * 72;
-    d.forme({ x, y, l: 400, h: 56, geom: 'roundRect', rayon: 10, fond: '1B2F4E' });
-    d.texte({ x: x + 18, y: y + 8, l: 364, h: 40, lignes: `${i + 1}.  ${texte}`, taille: T.mini, couleur: 'C9D8EA', interligne: 1.3, anime: false });
+  COMPTES.forEach(([role, identifiant, precision, accent], i) => {
+    const y = 426 + i * 62;
+    d.forme({ x: MARGE, y, l: UTILE, h: 52, geom: 'roundRect', rayon: 10, fond: '1B2F4E' });
+    d.forme({ x: MARGE, y, l: 5, h: 52, geom: 'rect', fond: accent, anime: false });
+    d.texte({ x: MARGE + 28, y: y + 15, l: 250, h: 26, lignes: role, taille: 19, gras: true, couleur: C.blanc, anime: false });
+    d.texte({ x: MARGE + 300, y: y + 16, l: 380, h: 26, lignes: identifiant, taille: 18, couleur: 'FFD2D6', anime: false });
+    d.texte({ x: MARGE + 700, y: y + 17, l: 540, h: 26, lignes: precision, taille: T.mini, couleur: '9FB3CC', anime: false });
   });
 
   pied(d);
 
   parler(d, `
-    Je vous propose maintenant une démonstration du site en fonctionnement.
-    Elle dure environ deux minutes et demie et suit six moments :
-    la recherche et la fiche, la prise de contact avec consentement,
-    une modification proposée par l'école, sa validation par l'administration,
-    un prospect qu'on fait avancer dans le CRM, et le journal d'audit.
-  `);
+    Je vous propose maintenant de parcourir le site en direct, plutôt que de
+    vous montrer des captures. Je vais suivre six moments : la recherche et
+    la fiche d'un établissement, une demande de contact avec le consentement,
+    une modification que l'école propose, sa validation par l'administration,
+    un prospect que je fais avancer dans le CRM, et enfin le journal d'audit.
+    Vous voyez ici les quatre comptes de démonstration, un par rôle.
+    Je me connecterai avec chacun pour vous montrer ce qu'il voit, et surtout
+    ce qu'il ne voit pas. Le mot de passe est commun au jeu de démonstration.
+  `, 'Mot de passe des quatre comptes : motdepasse-de-demonstration — sauf si les variables SEED_*_PASSWORD sont renseignées dans votre fichier d’environnement. Ne pas l’afficher à l’écran.');
 }
 
 // ===========================================================================
@@ -1153,7 +1179,7 @@ parler(separateur({
   titre: 'Tests, déploiement et bilan',
   points: [
     'Une campagne de 451 tests jouée contre de véritables services',
-    'Intégration continue, conteneurisation et mise en production',
+    'Intégration continue et mise en production sur serveur privé virtuel',
     'État d’avancement, difficultés et perspectives',
   ],
 }), `
@@ -1190,9 +1216,9 @@ parler(separateur({
     Le déploiement suit quatre étapes. Le code est versionné avec Git,
     une branche par tâche. Chaque proposition déclenche l'intégration continue,
     qui monte une base neuve et joue les quatre cent cinquante et un tests.
-    Si tout passe, l'application est construite en images conteneurisées,
-    étiquetées par leur version. Et le serveur ne compile rien : il désigne
-    une version déjà construite. En bas, j'ai séparé ce qui est vérifié
+    Une version ne part en production que si la totalité des tests est passée.
+    Et le serveur ne compile rien : il reçoit une version déjà éprouvée.
+    En bas, j'ai séparé ce qui est vérifié
     de ce qui reste à éprouver sur le serveur définitif — je n'en ai pas eu un
     à disposition pendant le stage, et je préfère le dire.
   `);
@@ -1331,16 +1357,9 @@ parler(separateur({
 
   d.forme({ x: 0, y: 0, l: 10, h: HAUTEUR, fond: C.rouge, anime: false });
 
-  const chiffres = [['45', 'écrans'], ['135', 'routes d’API'], ['33', 'entités'], ['27', 'règles de gestion'], ['451', 'tests passants']];
-  chiffres.forEach(([valeur, libelle], i) => {
-    const x = MARGE + i * 254;
-    d.texte({ x, y: 150, l: 236, h: 70, lignes: valeur, taille: 52, gras: true, couleur: C.blanc });
-    d.texte({ x, y: 222, l: 236, h: 30, lignes: libelle, taille: T.mini, couleur: C.faible, anime: false });
-  });
-
-  d.forme({ x: MARGE, y: 300, l: 120, h: 4, fond: C.rouge });
-  d.texte({ x: MARGE, y: 356, l: UTILE, h: 120, lignes: 'Merci de votre attention.', taille: 60, gras: true, couleur: C.blanc });
-  d.texte({ x: MARGE, y: 456, l: UTILE, h: 60, lignes: 'Place à vos questions.', taille: 30, couleur: 'C9D8EA' });
+  d.forme({ x: MARGE, y: 268, l: 120, h: 4, fond: C.rouge });
+  d.texte({ x: MARGE, y: 322, l: UTILE, h: 120, lignes: 'Merci de votre attention.', taille: 64, gras: true, couleur: C.blanc });
+  d.texte({ x: MARGE, y: 430, l: UTILE, h: 60, lignes: 'Place à vos questions.', taille: 32, couleur: 'C9D8EA' });
 
   d.image({
     x: LARGEUR - MARGE - 240, y: 600, l: 240,
@@ -1357,10 +1376,8 @@ parler(separateur({
   });
 
   parler(d, `
-    Voilà, en cinq chiffres : quarante-cinq écrans, cent trente-cinq routes d'API,
-    trente-trois entités de données, vingt-sept règles de gestion,
-    et quatre cent cinquante et un tests qui passent.
-    Je vous remercie de votre attention, et je suis à votre disposition pour vos questions.
+    Je vous remercie de votre attention, et je suis à votre disposition
+    pour vos questions.
   `);
 }
 

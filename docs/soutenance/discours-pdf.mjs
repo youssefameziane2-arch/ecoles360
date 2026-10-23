@@ -249,6 +249,16 @@ export function ecrireDiscours({ discours, minutes, pdf, tex }) {
       y -= 15;
     }
 
+    if (entree.aparte) {
+      y -= 8;
+      flux.trait(MARGE, y + 10, 3, -(15 * couper(entree.aparte, COLONNE - 16, 9.5).length) - 2, ...ROUGE);
+      flux.couleur(...GRIS);
+      for (const ligne of couper(entree.aparte, COLONNE - 16, 9.5)) {
+        flux.texte(MARGE + 12, y, ligne, { police: 'F3', corps: 9.5 });
+        y -= 13;
+      }
+    }
+
     bloc += 1;
   }
 
@@ -276,6 +286,9 @@ export function ecrireDiscours({ discours, minutes, pdf, tex }) {
       `{\\color{gris}\\itshape\\footnotesize environ ${Math.round((mots / 160) * 60)} secondes \\;·\\; ${mots} mots}` +
       '\\par\\vspace{8pt}\n' +
       `${echapperTex(entree.texte)}\n` +
+      (entree.aparte
+        ? `\\par\\vspace{8pt}{\\color{gris}\\itshape\\footnotesize ${echapperTex(entree.aparte)}}\n`
+        : '') +
       '\\end{minipage}'
     );
   });
