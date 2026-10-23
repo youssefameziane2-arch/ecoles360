@@ -15,7 +15,8 @@ conception. Ces liens sont relatifs : ils ne fonctionnent que si le fichier
 Soutenance-ecoles360.pptx                   ← celui de la soutenance
 Soutenance-ecoles360-sans-animations.pptx   ← le filet
 Discours-soutenance.pdf                     ← le discours, une demi-page par diapositive
-discours.tex                                ← sa source, à compiler sur Overleaf
+Questions-du-jury.pdf                       ← 45 questions anticipées, et quoi répondre
+discours.tex · questions.tex                ← les sources, à compiler sur Overleaf
 livrables/                                  ← les quatre études, ouvertes depuis les diapositives
 ```
 
@@ -77,6 +78,31 @@ parlez plus vite, vous gagnerez du temps sur les questions, pas l'inverse.
 
 ---
 
+## Les questions du jury
+
+`Questions-du-jury.pdf` prépare **45 questions**, rangées en huit parties : le
+sujet et le modèle économique, la conception, les choix techniques, la
+sécurité et les données personnelles, les tests, l'état du projet, votre
+apprentissage, et les questions qui déstabilisent.
+
+Les réponses sont écrites **comme on les dirait**, en deux à cinq phrases.
+Une réponse apprise par cœur s'entend ; une réponse de trois minutes coûte
+deux autres questions.
+
+**Les limites y sont écrites aussi**, et c'est volontaire. La performance n'a
+pas été mesurée, la couverture des tests n'a pas été calculée, aucune
+restauration de sauvegarde n'a été éprouvée, et aucun tiers n'a audité la
+sécurité. Ces quatre réponses sont préparées telles quelles. Un jury ne
+sanctionne pas ce qui n'a pas été fait : il sanctionne ce qu'on prétend avoir
+fait.
+
+Les passages en italique gris sont des **rappels pour vous** : ce qu'il ne
+faut pas improviser, ou ce qu'il faut adapter à la répartition réelle du
+travail dans l'équipe. Trois réponses sont dans ce cas — celles qui touchent à
+la mise en production.
+
+---
+
 ## Ce qui a été retiré, et qui se dit à l'oral
 
 La présentation **ne mentionne ni conteneurisation, ni images, ni registre**.
@@ -103,6 +129,10 @@ node docs/soutenance/diapositives.mjs --sans-animations
 node docs/soutenance/verifier.mjs
 ```
 
+```bash
+node docs/soutenance/questions.mjs
+```
+
 Si un visuel a changé :
 
 ```bash
@@ -121,8 +151,10 @@ node docs/rapport-pfa/capturer.mjs --sortie=docs/soutenance/figures --cadre=1200
 
 ```
 diapositives.mjs        le contenu et le discours : une diapositive s'y lit comme un paragraphe
-construire.mjs          le moteur : formes, texte, images, liens, animations, archive .pptx
+construire.mjs          le moteur du .pptx : formes, texte, images, liens, animations, archive
+pdf.mjs                 le moteur des documents PDF, sans dépendance
 discours-pdf.mjs        le document du discours, en PDF et en LaTeX
+questions.mjs           les 45 questions du jury, en PDF et en LaTeX
 verifier.mjs            contrôle du fichier produit, faute de PowerPoint sur ce poste
 capturer-visuels.mjs    reprend les visuels depuis les pages HTML
 visuels/                les sources des 17 visuels, en HTML et en SVG
