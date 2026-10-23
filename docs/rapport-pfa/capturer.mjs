@@ -22,12 +22,27 @@ import os from 'node:os';
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const SITE = 'http://127.0.0.1:5174';
 const PORT = 9333;
-const SORTIE = path.join(import.meta.dirname, 'figures');
 const MOT_DE_PASSE = 'motdepasse-de-demonstration';
 
+const option = (nom) => process.argv.find((a) => a.startsWith(`--${nom}=`))?.split('=')[1];
+
+/**
+ * `--sortie=` écrit ailleurs que dans figures/, `--cadre=LxH` impose la même
+ * fenêtre de rendu à tous les écrans.
+ *
+ * LA PRÉSENTATION DE SOUTENANCE A BESOIN D'UN AUTRE CADRAGE que le rapport :
+ * trois captures côte à côte sur une diapositive demandent une fenêtre plus
+ * étroite, faute de quoi les libellés deviennent illisibles une fois réduits.
+ */
+const SORTIE = option('sortie')
+  ? path.resolve(process.cwd(), option('sortie'))
+  : path.join(import.meta.dirname, 'figures');
+
+const cadre = option('cadre')?.split('x').map(Number);
+
 /** Largeur de rendu : celle d'un portable, la plus proche d'une lecture réelle. */
-const LARGEUR = 1440;
-const HAUTEUR = 900;
+const LARGEUR = cadre?.[0] ?? 1440;
+const HAUTEUR = cadre?.[1] ?? 900;
 
 /**
  * Facteur de densité des captures.
@@ -258,7 +273,7 @@ async function capturer(session, ecran) {
     'Emulation.setDeviceMetricsOverride',
     {
       width: LARGEUR,
-      height: ecran.hauteur ?? HAUTEUR,
+      height: cadre ? HAUTEUR : ecran.hauteur ?? HAUTEUR,
       deviceScaleFactor: ECHELLE,
       mobile: false,
     },

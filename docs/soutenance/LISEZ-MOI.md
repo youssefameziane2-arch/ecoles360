@@ -1,21 +1,72 @@
 # Présentation de soutenance
 
-73 diapositives, générées depuis ce dossier. Le fichier à ouvrir est
-`Soutenance-ecoles360.pptx`.
+**37 diapositives, 17 min 49 s de discours.** Calibré pour une soutenance de
+20 minutes, démonstration comprise.
 
 ---
 
-## Les deux fichiers
+## Ce qu'il faut garder ensemble
 
-| Fichier | Quand s'en servir |
-|---|---|
-| `Soutenance-ecoles360.pptx` | **Celui de la soutenance.** Transition en fondu entre les diapositives, et apparition en cascade des blocs de chaque diapositive. |
-| `Soutenance-ecoles360-sans-animations.pptx` | **Le filet.** Exactement le même contenu, sans aucune chronologie d'apparition. À utiliser si la salle tourne sur une version de PowerPoint qui refuse d'ouvrir le premier. |
+Les diapositives contiennent des **liens cliquables** vers les livrables et la
+démonstration. Ces liens sont relatifs : ils ne fonctionnent que si le fichier
+`.pptx` reste **à côté** des dossiers `livrables/` et `demonstration/`.
 
-Les animations se déclenchent toutes seules à l'arrivée sur la diapositive :
-il n'y a **rien à cliquer** pour faire apparaître un bloc. Une diapositive
-complète s'affiche en moins de deux secondes, donc aucune ne reste vide si
-l'on parle vite.
+```
+Soutenance-ecoles360.pptx               ← celui de la soutenance
+Soutenance-ecoles360-sans-animations.pptx   ← le filet
+Discours-soutenance.pdf                 ← le discours, une demi-page par diapositive
+discours.tex                            ← sa source, à compiler sur Overleaf
+livrables/                              ← les quatre études, ouvertes depuis les diapositives
+demonstration/                          ← la démonstration, et la place de la vidéo
+```
+
+Déplacer le `.pptx` seul casse les liens. Déplacez le dossier entier.
+
+---
+
+## Les liens posés sur les diapositives
+
+| Diapositive | Bouton | Ouvre |
+|---|---|---|
+| 04 · J2HB | Ouvrir autoecoles.ma | Le site en production, en ligne |
+| 14 · Quatre livrables | 4 boutons | Benchmark, maquettes, fondation visuelle, système de design |
+| 15 · Benchmark | Ouvrir le benchmark complet | L'étude concurrentielle |
+| 21 · Identité | Ouvrir la fondation visuelle | La palette justifiée |
+| 22 · Maquettes et design | 2 boutons | Les maquettes, le système de design |
+| 30 · Démonstration | 3 boutons | La vidéo, la démonstration guidée, le site en direct |
+
+En mode diaporama, un clic sur le bouton ouvre la cible. Hors diaporama, il
+faut maintenir `Ctrl` en cliquant.
+
+---
+
+## La vidéo de démonstration
+
+`demonstration/demonstration.mp4` **est à enregistrer par vous** : aucun
+encodeur vidéo n'est installé sur le poste qui a produit cette présentation.
+Le script de tournage, plan par plan, est dans `demonstration/LISEZ-MOI.md` —
+l'enregistreur intégré à Windows suffit (`Windows + Alt + R`).
+
+En attendant, le deuxième bouton de la diapositive ouvre
+`demonstration/demonstration.html` : une démonstration guidée de 14 plans qui
+défile seule, se met en pause à la barre d'espace, et ne demande ni serveur ni
+base de données. C'est le filet à garder même une fois la vidéo faite.
+
+---
+
+## Le discours
+
+`Discours-soutenance.pdf` donne **une demi-page par diapositive**, avec le
+temps de parole estimé pour chacune. Le même texte se trouve dans les **notes
+du présentateur** du `.pptx` : en mode présentateur, vous l'avez sous les yeux
+sans papier.
+
+Le vocabulaire est volontairement simple et reprend celui du rapport. Si une
+phrase ne vous ressemble pas, changez-la dans `diapositives.mjs` et
+reconstruisez : les notes et le document restent ainsi toujours identiques.
+
+Le minutage est calculé à 160 mots par minute, qui est un débit calme. Si vous
+parlez plus vite, vous gagnerez du temps sur les questions, pas l'inverse.
 
 ---
 
@@ -27,11 +78,18 @@ node docs/soutenance/diapositives.mjs --sans-animations
 node docs/soutenance/verifier.mjs
 ```
 
-Si un visuel a changé, le reprendre d'abord :
+Si un visuel a changé :
 
 ```bash
 node docs/soutenance/capturer-visuels.mjs
 node docs/soutenance/capturer-visuels.mjs --seulement=mcd,etats
+```
+
+Si une interface a changé (serveur de développement démarré) :
+
+```bash
+node docs/rapport-pfa/capturer.mjs --sortie=docs/soutenance/figures --cadre=1200x840 \
+  --seulement=public-accueil,public-resultats,public-fiche,espace-tableau-de-bord,admin-tableau-de-bord,admin-crm
 ```
 
 ---
@@ -39,59 +97,38 @@ node docs/soutenance/capturer-visuels.mjs --seulement=mcd,etats
 ## Organisation des fichiers
 
 ```
-diapositives.mjs        le contenu : chaque diapositive s'y lit comme un paragraphe
-construire.mjs          le moteur : formes, texte, images, animations, archive .pptx
+diapositives.mjs        le contenu et le discours : une diapositive s'y lit comme un paragraphe
+construire.mjs          le moteur : formes, texte, images, liens, animations, archive .pptx
+discours-pdf.mjs        le document du discours, en PDF et en LaTeX
 verifier.mjs            contrôle du fichier produit, faute de PowerPoint sur ce poste
 capturer-visuels.mjs    reprend les visuels depuis les pages HTML
-visuels/
-  infographies.html     frise, marché, acteurs, pipeline, facturation, livraison…
-  diagrammes.html       cas d'utilisation, MCD, relationnel, classes, séquence, activité, états
-figures/                les 17 visuels en PNG
+visuels/                les sources des 17 visuels, en HTML et en SVG
+figures/                les visuels et les captures d'interface, en PNG
 squelette/              les parties fixes d'un .pptx (thème, masque, disposition)
 ```
 
-Les captures d'écran du site et les extraits des livrables de conception ne
-sont pas dupliqués ici : ils sont repris de `docs/rapport-pfa/figures/`.
-
 ---
 
-## Pourquoi un générateur plutôt qu'un fichier PowerPoint
+## Deux garde-fous dans le moteur
 
-Trois raisons, dans l'ordre d'importance :
+**Les images ne peuvent plus se déformer.** Le moteur lit les dimensions
+réelles de chaque PNG dans son en-tête, et avertit à la construction si une
+image est posée à un rapport qui n'est pas le sien. Auparavant, le rapport
+était saisi à la main dans le contenu, et la moindre reprise d'une capture
+l'écrasait sans que personne ne corrige le nombre.
 
-1. **Une correction de fond ne demande pas de refaire une mise en page.**
-   Changer un chiffre, une formulation ou l'ordre de deux parties se fait sur
-   une ligne, et toutes les diapositives restent alignées.
-2. **Les diagrammes se corrigent en HTML**, pas à la souris. Déplacer une
-   entité du modèle conceptuel ne demande pas de redessiner ses liens.
-3. **Aucune dépendance.** Un `.pptx` est une archive de fichiers XML : le
-   moteur l'écrit directement. Les parties immuables — thème, masque,
-   disposition — viennent de `squelette/`, extrait d'un fichier qui s'ouvre
-   correctement dans PowerPoint, plutôt que réécrites de mémoire.
+**Les identifiants de relation sont résolus à l'écriture.** Une image ajoutée
+après un lien aurait sinon décalé la numérotation, et les liens auraient
+pointé sur les images.
 
 ---
 
 ## Ce que le contrôle vérifie, et ce qu'il ne vérifie pas
 
-`verifier.mjs` relit l'archive produite, décompresse chaque entrée, fait
-analyser les 162 parties XML par un vrai analyseur — celui du navigateur, pas
-un comptage de balises —, puis vérifie que chaque relation pointe sur une
-partie existante et que chaque partie est déclarée.
+`verifier.mjs` relit l'archive, décompresse chaque entrée, fait analyser les
+164 parties XML par l'analyseur du navigateur, et vérifie que chaque relation
+interne pointe sur une partie existante.
 
-**Il ne vérifie pas le rendu.** Aucune suite bureautique n'est installée sur ce
-poste : les débordements de texte, les chevauchements et le placement des
-images n'ont pas pu être regardés dans PowerPoint. C'est le premier passage à
-faire à l'ouverture.
-
----
-
-## Plan des 73 diapositives
-
-| | Partie | Diapositives |
-|---|---|---|
-| | Ouverture | Page de titre, plan, le projet en un coup d'œil |
-| 01 | Contexte et organisme | J2HB, ses produits, la transposition du modèle, le marché, les manques, la mission, le calendrier |
-| 02 | Analyse des besoins | Problématique, objectifs, acteurs, cas d'utilisation, besoins fonctionnels et non fonctionnels, règles de gestion |
-| 03 | Conception | Livrables, benchmark, récits utilisateurs, Merise, UML, maquettes, identité, fondation visuelle, système de design, architecture, technologies, sécurité |
-| 04 | Développement | Organisation, site public, espace établissement, back-office, secrétariat, CRM, facturation, journal d'audit, contrat d'API |
-| 05 | Tests et bilan | Stratégie de tests, plan de tests, déploiement, exploitation, données personnelles, avancement, décisions attendues, difficultés, bilan, perspectives |
+**Il ne vérifie pas le rendu.** Aucune suite bureautique n'est installée ici :
+les débordements de texte et les chevauchements n'ont pas pu être regardés
+dans PowerPoint. C'est le premier passage à faire à l'ouverture.

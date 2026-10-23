@@ -88,8 +88,11 @@ for (const nom of entrees.keys()) {
 for (const [nom, contenu] of entrees) {
   if (!nom.endsWith('.rels')) continue;
   const base = path.posix.dirname(path.posix.dirname(nom));
-  for (const lien of contenu.toString('utf8').matchAll(/Target="([^"]+)"/g)) {
+  // Les cibles externes — liens vers un site ou vers un fichier posé à côté
+  // de la présentation — ne sont pas des parties de l'archive.
+  for (const lien of contenu.toString('utf8').matchAll(/<Relationship[^>]*Target="([^"]+)"[^>]*>/g)) {
     const cible = lien[1];
+    if (/TargetMode="External"/.test(lien[0])) continue;
     if (/^https?:/.test(cible)) continue;
     const resolu = path.posix.normalize(path.posix.join(base === '.' ? '' : base, cible));
     if (!entrees.has(resolu)) problemes.push(`relation cassée : ${nom} → ${cible}`);

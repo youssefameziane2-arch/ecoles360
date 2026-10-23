@@ -24,6 +24,32 @@ const EMU_PAR_POINT = 12700;
 export const LARGEUR = 1440;
 export const HAUTEUR = 810;
 
+/**
+ * Dimensions réelles d'une image PNG, lues dans son en-tête.
+ *
+ * SANS CETTE LECTURE, LES IMAGES SE DÉFORMENT : la hauteur était calculée à
+ * partir d'un rapport saisi à la main dans le contenu, et la moindre reprise
+ * d'une capture changeait ses proportions sans que personne ne corrige le
+ * nombre. Le fichier porte sa taille : autant la lui demander.
+ */
+export function dimensions(chemin) {
+  const entete = Buffer.alloc(24);
+  const descripteur = fs.openSync(chemin, 'r');
+  fs.readSync(descripteur, entete, 0, 24, 0);
+  fs.closeSync(descripteur);
+
+  if (entete.readUInt32BE(0) !== 0x89504e47) {
+    throw new Error(`${path.basename(chemin)} : seul le format PNG est lu ici`);
+  }
+
+  return { largeur: entete.readUInt32BE(16), hauteur: entete.readUInt32BE(20) };
+}
+
+export const rapport = (chemin) => {
+  const { largeur, hauteur } = dimensions(chemin);
+  return largeur / hauteur;
+};
+
 const SQUELETTE = path.join(import.meta.dirname, 'squelette');
 
 /** Les parties du squelette, recopiées telles quelles dans l'archive. */
@@ -176,6 +202,7 @@ class Diapositive {
     this.presentation = presentation;
     this.formes = [];
     this.images = [];
+    this.liens = [];
     this.animes = [];
     this.prochainId = 2;
     this.fond = options.fond ?? 'FFFFFF';
@@ -186,6 +213,19 @@ class Diapositive {
 
   id() {
     return this.prochainId++;
+  }
+
+  /**
+   * Déclare un lien et rend la balise à poser dans le descripteur de la forme.
+   *
+   * LES IDENTIFIANTS DE RELATION SONT DES JETONS, résolus à l'écriture : une
+   * image ajoutée après un lien aurait sinon décalé toute la numérotation, et
+   * les liens auraient pointé sur les images.
+   */
+  lien(cible) {
+    if (!cible) return '';
+    if (!this.liens.includes(cible)) this.liens.push(cible);
+    return `<a:hlinkClick xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="{{LIEN:${this.liens.indexOf(cible)}}}"/>`;
   }
 
   /** Retient la forme et, si elle est animée, l'ordre de son apparition. */
@@ -206,6 +246,7 @@ class Diapositive {
     ombre = false,
     rotation,
     anime = true,
+    vers,
   }) {
     const id = this.id();
     const ajustement =
@@ -220,7 +261,7 @@ class Diapositive {
 
     const xml =
       '<p:sp><p:nvSpPr>' +
-      `<p:cNvPr id="${id}" name="Forme ${id}"/><p:cNvSpPr/><p:nvPr/>` +
+      `<p:cNvPr id="${id}" name="Forme ${id}">${this.lien(vers)}</p:cNvPr><p:cNvSpPr/><p:nvPr/>` +
       '</p:nvSpPr><p:spPr><a:xfrm' +
       (rotation ? ` rot="${Math.round(rotation * 60000)}"` : '') +
       `><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(l)}" cy="${emu(h)}"/></a:xfrm>` +
@@ -254,6 +295,7 @@ class Diapositive {
     majuscules = false,
     anime = true,
     ajuster = false,
+    vers,
   }) {
     const id = this.id();
     const liste = Array.isArray(lignes) ? lignes : [lignes];
@@ -299,7 +341,7 @@ class Diapositive {
 
     const xml =
       '<p:sp><p:nvSpPr>' +
-      `<p:cNvPr id="${id}" name="Texte ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/>` +
+      `<p:cNvPr id="${id}" name="Texte ${id}">${this.lien(vers)}</p:cNvPr><p:cNvSpPr txBox="1"/><p:nvPr/>` +
       '</p:nvSpPr><p:spPr>' +
       `<a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(l)}" cy="${emu(h)}"/></a:xfrm>` +
       '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln>' +
@@ -336,11 +378,22 @@ class Diapositive {
     return this.poser(xml, id, anime);
   }
 
-  image({ x, y, l, h, fichier, trait, anime = true, rayon }) {
+  image({ x, y, l, h, fichier, trait, anime = true, rayon, vers }) {
     const id = this.id();
     const nom = this.presentation.enregistrerImage(fichier);
-    const indice = this.images.indexOf(nom) === -1 ? this.images.push(nom) - 1 : this.images.indexOf(nom);
-    const rId = `rId${indice + 1}`;
+    if (!this.images.includes(nom)) this.images.push(nom);
+    const rId = `{{IMG:${this.images.indexOf(nom)}}}`;
+
+    // UNE IMAGE DÉFORMÉE NE SE VOIT QU'À LA PROJECTION. Mieux vaut un
+    // avertissement à la construction qu'un visage écrasé devant le jury.
+    const naturel = rapport(fichier);
+    const demande = l / h;
+    if (Math.abs(demande - naturel) / naturel > 0.02) {
+      console.warn(
+        `  ! ${path.basename(fichier)} : déformée de ${Math.round((demande / naturel - 1) * 100)} %` +
+        ` (rapport naturel ${naturel.toFixed(3)}, demandé ${demande.toFixed(3)})`,
+      );
+    }
 
     const geom =
       rayon !== undefined
@@ -349,7 +402,8 @@ class Diapositive {
 
     const xml =
       '<p:pic><p:nvPicPr>' +
-      `<p:cNvPr id="${id}" name="Image ${id}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/>` +
+      `<p:cNvPr id="${id}" name="Image ${id}">${this.lien(vers)}</p:cNvPr>` +
+      '<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/>' +
       '</p:nvPicPr>' +
       `<p:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
       '<p:spPr>' +
@@ -425,13 +479,20 @@ class Diapositive {
     );
   }
 
+  /** Les jetons de relation deviennent des identifiants, images d'abord. */
+  resoudre(xml) {
+    return xml
+      .replace(/\{\{IMG:(\d+)\}\}/g, (_, n) => `rId${Number(n) + 1}`)
+      .replace(/\{\{LIEN:(\d+)\}\}/g, (_, n) => `rId${this.images.length + Number(n) + 1}`);
+  }
+
   xml({ animations }) {
     const transition =
       this.transition === 'aucune'
         ? ''
         : `<p:transition spd="med"><p:${this.transition}/></p:transition>`;
 
-    return (
+    return this.resoudre(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' +
       ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' +
@@ -497,7 +558,16 @@ export class Presentation {
         (nomImage, i) =>
           `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${nomImage}"/>`,
       );
-      const rangDisposition = d.images.length + 1;
+
+      d.liens.forEach((cible, i) => {
+        liens.push(
+          `<Relationship Id="rId${d.images.length + i + 1}"` +
+          ' Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"' +
+          ` Target="${echapper(cible)}" TargetMode="External"/>`,
+        );
+      });
+
+      const rangDisposition = d.images.length + d.liens.length + 1;
       liens.push(
         `<Relationship Id="rId${rangDisposition}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>`,
       );
