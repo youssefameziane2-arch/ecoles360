@@ -12,7 +12,7 @@
  * un bloc conteneur et déplacé tout ce qui est positionné.
  *
  * Usage : node docs/rapport-pfa/capturer.mjs
- * Suppose le front sur 5174 et l'API sur 3000 (docker compose -f docker-compose.dev.yml up).
+ * Suppose le front sur 5173 et l'API sur 3000 (docker compose -f docker-compose.dev.yml up).
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -20,7 +20,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const SITE = 'http://127.0.0.1:5174';
+const SITE = 'http://127.0.0.1:5173';
 const PORT = 9333;
 const MOT_DE_PASSE = 'motdepasse-de-demonstration';
 

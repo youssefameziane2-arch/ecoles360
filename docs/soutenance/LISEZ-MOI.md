@@ -52,7 +52,7 @@ retrouve dans les photos de la salle ; celui-ci n'ouvre qu'un jeu de données
 de développement, mais l'habitude, elle, se prend.
 
 Avant de commencer, démarrez les services puis le serveur de développement,
-et vérifiez que `http://127.0.0.1:5174` répond. Ouvrez-le **avant** la
+et vérifiez que `http://localhost:5173` répond. Ouvrez-le **avant** la
 soutenance, dans un onglet déjà connecté si possible : une démonstration qui
 commence par un écran de connexion qui rame coûte une minute sur vingt.
 

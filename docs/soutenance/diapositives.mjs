@@ -67,7 +67,7 @@ const LIENS = {
   maquettes: 'livrables/maquettes.html',
   fondation: 'livrables/fondation-visuelle.html',
   systeme: 'livrables/design-system.html',
-  site: 'http://127.0.0.1:5174',
+  site: 'http://localhost:5173',
 };
 
 /**
