@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, ApiError } from '@/api/client';
+import { ApiError } from '@/api/client';
+import {
+  chargerParametresFacturation,
+  CLE_CACHE_PARAMETRES,
+  enregistrerParametreFacturation,
+  PLANCHER_ABONNEMENT,
+  PLANCHER_VUE,
+  type ParametreFacturation,
+} from '@/api/admin';
 import { AvecIdentite, CoquilleEspace } from '@/components/CoquilleEspace';
 import { Button, Toast } from '@/ds/composants';
 import { formaterDate } from '@/lib/formats';
 import { useTitrePage } from '@/lib/titre';
-
-interface ParametreFacturation {
-  cle: string;
-  valeur: string;
-  libelle: string;
-  maj_le: string | null;
-}
 
 /** Unité affichée à côté du champ — la valeur stockée reste un nombre nu. */
 const UNITE: Record<string, string> = {
@@ -23,15 +24,9 @@ const UNITE: Record<string, string> = {
   // Oublié à l'ajout du paramètre : le seul taux de l'écran sans son signe,
   // sur la ligne où une erreur d'unité se paierait en salaire (RG18).
   commission_pct: '%',
+  [PLANCHER_ABONNEMENT]: 'MAD / mois',
+  [PLANCHER_VUE]: 'MAD / vue',
 };
-
-const chargerParametres = () => apiFetch<ParametreFacturation[]>('/admin/parametres-facturation');
-
-const enregistrerParametre = (cle: string, valeur: string) =>
-  apiFetch<void>(`/admin/parametres-facturation/${cle}`, {
-    method: 'PUT',
-    body: JSON.stringify({ valeur }),
-  });
 
 /**
  * Paramètres de facturation — livrable 11 §3.4, livrable 10 §5.
@@ -67,8 +62,8 @@ function Contenu() {
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; texte: string } | null>(null);
 
   const parametres = useQuery({
-    queryKey: ['admin', 'parametres-facturation'],
-    queryFn: chargerParametres,
+    queryKey: CLE_CACHE_PARAMETRES,
+    queryFn: chargerParametresFacturation,
   });
 
   if (parametres.isPending) {
@@ -112,10 +107,10 @@ function LigneParametre({
   const [valeur, setValeur] = useState(parametre.valeur);
 
   const enregistrement = useMutation({
-    mutationFn: () => enregistrerParametre(parametre.cle, valeur),
+    mutationFn: () => enregistrerParametreFacturation(parametre.cle, valeur),
     onSuccess: () => {
       onMessage({ tone: 'success', texte: `« ${parametre.libelle} » mis à jour.` });
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'parametres-facturation'] });
+      void queryClient.invalidateQueries({ queryKey: CLE_CACHE_PARAMETRES });
     },
     onError: (erreur: unknown) => {
       onMessage({

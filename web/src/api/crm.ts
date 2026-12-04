@@ -123,12 +123,30 @@ export interface CommercialAdmin {
   telephone: string | null;
   statut: 'actif' | 'suspendu';
   cree_le: string;
+  /** Nul quand rien n'a été négocié : le compte suit alors le taux global. */
+  commission_pct: number | null;
+  /** Le taux qui s'applique réellement — propre, ou global à défaut. */
+  commission_pct_effectif: number;
   prospects: number;
   transformes: number;
   perdus: number;
   relances_dues: number;
   commissions: number;
   commissions_mad: string;
+  /**
+   * TROIS ÉTATS, PAS UN SEUL TOTAL (RG18 : commission calculée à la
+   * facturation, réglée seulement après validation Direction). Les additionner
+   * masquerait ce que la Direction doit encore regarder.
+   */
+  commissions_a_valider_mad: string;
+  commissions_validees_mad: string;
+  commissions_reglees_mad: string;
+  /** Vues de la page profil facturées à l'établissement (RG12). */
+  ca_recherche_ht: string;
+  ca_abonnements_ht: string;
+  /** Sponsorings : la maquette n'a pas de colonne, le schéma connaît l'origine. */
+  ca_autres_ht: string;
+  ca_total_ht: string;
 }
 
 export const chargerIndicateursCrm = () => apiFetch<IndicateursCrm>('/crm/indicateurs');
@@ -168,3 +186,41 @@ export const assignerProspect = (prospectId: string, commercialId: string | null
     method: 'PATCH',
     body: JSON.stringify({ commercial_id: commercialId === null ? null : Number(commercialId) }),
   });
+
+/**
+ * Une inscription commencée au formulaire public et jamais terminée.
+ *
+ * UN NOM, UN TÉLÉPHONE, ET RIEN D'AUTRE — c'est tout ce que la personne a
+ * laissé avant de s'arrêter. C'est aussi tout ce qu'il faut pour la rappeler.
+ */
+export interface InscriptionIncomplete {
+  id: string;
+  contact_nom: string;
+  telephone: string;
+  statut_pipeline: StatutProspect;
+  cree_le: string;
+  commercial: { id: string; name: string } | null;
+}
+
+/**
+ * `GET /crm/inscriptions-incompletes`.
+ *
+ * SANS PORTÉE, contrairement au reste du CRM : ces prospects n'ont pas de
+ * commercial attribué, et les borner au portefeuille de chacun reviendrait à
+ * ne les montrer à personne. Celles de la dernière heure sont écartées par le
+ * serveur — la personne est peut-être encore en train de remplir l'écran
+ * suivant.
+ */
+export const chargerInscriptionsIncompletes = () =>
+  apiFetch<InscriptionIncomplete[]>('/crm/inscriptions-incompletes');
+
+/**
+ * `POST /crm/inscriptions-incompletes/:id/prendre`.
+ *
+ * LE PREMIER QUI LA PREND LA GARDE : elle disparaît de la liste des autres
+ * commerciaux et entre dans son portefeuille. Un 409 signifie qu'un collègue
+ * vient de la prendre — l'écran le dit plutôt que de laisser croire à une
+ * panne.
+ */
+export const prendreInscription = (id: string) =>
+  apiFetch<void>(`/crm/inscriptions-incompletes/${id}/prendre`, { method: 'POST' });

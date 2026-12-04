@@ -62,3 +62,6 @@ web/public/heros/
 # Photos de galerie, rapatriées d'Unsplash — régénérables par
 #     node web/scripts/telecharger-galerie.mjs
 web/public/galerie/
+
+# Enregistrement de la démonstration : fourni par l'auteur, hors dépôt.
+docs/soutenance/demonstration/*.mp4

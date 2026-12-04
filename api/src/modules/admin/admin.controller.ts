@@ -31,7 +31,9 @@ import {
   type EtablissementType,
 } from '../../generated/prisma';
 import type { UtilisateurAuthentifie } from '../auth/session.types';
+import { EspaceService } from '../espace/espace.service';
 import { FicheProposalService } from '../espace/fiche-proposal.service';
+import { TransitionDemandeDto } from '../espace/dto/transition-demande.dto';
 import { AdminEtablissementsService } from './admin-etablissements.service';
 import { ParametresFacturationService } from './parametres-facturation.service';
 import { AuditLectureService } from './audit-lecture.service';
@@ -54,6 +56,8 @@ import { FaqService } from '../contenu/faq.service';
 import { FaqItemDto } from '../contenu/dto/faq-item.dto';
 import { OrdreFaqDto } from '../contenu/dto/ordre-faq.dto';
 import { PageAProposDto } from '../contenu/dto/page-a-propos.dto';
+import { PageInscriptionDto } from '../contenu/dto/page-inscription.dto';
+import { PiedDePageDto } from '../contenu/dto/pied-de-page.dto';
 import { CLES_LEGALES, PagesCmsService, type CleLegale } from '../contenu/pages-cms.service';
 import { PageLegaleDto } from '../contenu/dto/page-legale.dto';
 import { ProposerFicheDto } from '../espace/dto/proposer-fiche.dto';
@@ -64,6 +68,7 @@ import { OrdrePhotosDto } from '../photos/dto/ordre-photos.dto';
 import { FORMULAIRE_PHOTO, FORMULAIRE_PHOTOS, PHOTOS_PAR_ENVOI } from '../photos/televersement';
 import { BadgesEtablissementDto } from './dto/badges-etablissement.dto';
 import { CreerEtablissementDto } from './dto/creer-etablissement.dto';
+import { ModifierCompteDto } from './dto/modifier-compte.dto';
 import { PorteeSecretariatDto } from './dto/portee-secretariat.dto';
 import { StatutCompteDto } from './dto/statut-compte.dto';
 import { ComptesService } from './comptes.service';
@@ -76,17 +81,33 @@ import { FacturationService } from '../facturation/facturation.service';
 import { FacturationLectureService } from '../facturation/facturation-lecture.service';
 import { OuvrirAbonnementDto } from '../facturation/dto/ouvrir-abonnement.dto';
 import { EmettreFactureDto } from '../facturation/dto/emettre-facture.dto';
+import { OuvrirPaiementVueDto } from '../facturation/dto/ouvrir-paiement-vue.dto';
+import { PaiementsVueService } from '../facturation/paiements-vue.service';
 import { ParametreFacturationDto } from './dto/parametre-facturation.dto';
 import { DecisionPropositionDto } from './dto/decision-proposition.dto';
 import { TransitionStatutEtablissementDto } from './dto/transition-statut-etablissement.dto';
 
 /**
- * Back-office admin — établissements et propositions de fiche.
+ * Back-office admin — établissements, propositions de fiche, gouvernance.
  *
- * livrable 11 §3.4. Réservé au Super Admin (RG25) : les autres rôles du
- * back-office (commercial) n'ont pas accès aux établissements, à
- * l'abonnement ni aux propositions — seulement à leurs prospects (hors
- * périmètre de cette passe).
+ * livrable 11 §3.4. RÉSERVÉ AU SUPER ADMIN PAR DÉFAUT (RG25) : le `@Roles` de
+ * la classe ferme tout, et chaque route qui s'ouvre plus largement le dit
+ * elle-même en le surchargeant.
+ *
+ * LE SECRÉTARIAT DU SITE TRAVAILLE ICI depuis le 13 octobre 2026. Il n'est
+ * plus rattaché à une école — décision du client — et ses portées valent donc
+ * pour tout le site : `fiches` ouvre toutes les fiches et la file des
+ * propositions, `avis` toute la modération, `contacts` toutes les demandes,
+ * `blog` la relecture. Les routes correspondantes portent
+ * `@Roles(superadmin, secretariat)` ET `@Scopes(…)` : la première condition
+ * dit QUI peut entrer, la seconde CE QU'IL FAUT PORTER, et aucune ne suffit
+ * seule.
+ *
+ * CE QUI RESTE FERMÉ AU SECRÉTARIAT, et ce n'est pas un oubli : créer ou
+ * supprimer une fiche, changer son statut (RG03, RG14), poser ses badges de
+ * plateforme (RG27), l'abonnement et la facturation, le CRM, les comptes, les
+ * paramètres, le journal d'audit et l'explorateur de base. Ce sont des actes
+ * d'administration de la plateforme, pas du traitement de contenu.
  */
 @ApiTags('admin')
 @Roles(RoleCode.superadmin)
@@ -95,6 +116,9 @@ export class AdminController {
   constructor(
     private readonly etablissements: AdminEtablissementsService,
     private readonly propositions: FicheProposalService,
+    // Les demandes de contact du site entier : la file de traitement (RG09)
+    // n'a qu'une implementation, quel que soit l'ecran par lequel on y entre.
+    private readonly espace: EspaceService,
     private readonly parametresFacturation: ParametresFacturationService,
     private readonly sponsoringsService: SponsoringsService,
     private readonly faqService: FaqService,
@@ -110,6 +134,7 @@ export class AdminController {
     private readonly crmLecture: CrmLectureService,
     private readonly facturation: FacturationService,
     private readonly facturationLecture: FacturationLectureService,
+    private readonly paiementsVue: PaiementsVueService,
     private readonly audit: AuditLectureService,
     private readonly tableauDeBordService: TableauDeBordAdminService,
     private readonly statistiquesService: StatistiquesAdminService,
@@ -139,12 +164,16 @@ export class AdminController {
   }
 
   @Get('etablissements')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Liste des établissements, filtrable par statut et type' })
   lister(@Query('statut') statut?: EtablissementStatut, @Query('type') type?: EtablissementType) {
     return this.etablissements.lister({ statut, type });
   }
 
   @Get('etablissements/referentiel')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({
     summary: 'Villes, types et caractéristiques — alimente le formulaire de création',
     description: 'Une seule requête : le formulaire ne doit pas s’ouvrir vide puis se remplir.',
@@ -170,6 +199,8 @@ export class AdminController {
   }
 
   @Get('etablissements/:id/photos')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Galerie d’une fiche, dans l’ordre d’affichage' })
   photos(@Param('id', ParseIntPipe) id: number) {
     return this.photosService.lister(BigInt(id));
@@ -190,6 +221,8 @@ export class AdminController {
    * passerait sans broncher.
    */
   @Post('etablissements/:id/photos')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
     FilesInterceptor('photos', PHOTOS_PAR_ENVOI, {
@@ -208,11 +241,13 @@ export class AdminController {
   ) {
     return this.photosService.ajouter(BigInt(id), fichiers, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Put('etablissements/:id/photos/ordre')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({
     summary: 'Réordonner la galerie',
     description: 'La liste envoyée doit contenir toutes les photos de la fiche.',
@@ -225,11 +260,13 @@ export class AdminController {
   ) {
     return this.photosService.reordonner(BigInt(id), dto.ids, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Put('etablissements/:id/photos/:photoId')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: POIDS_MAX_OCTETS } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: FORMULAIRE_PHOTO })
@@ -253,11 +290,13 @@ export class AdminController {
 
     return this.photosService.remplacer(BigInt(id), BigInt(photoId), fichier, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Patch('etablissements/:id/photos/:photoId')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Modifier la légende d’une photo' })
   legenderPhoto(
     @Utilisateur() utilisateur: UtilisateurAuthentifie,
@@ -267,11 +306,13 @@ export class AdminController {
   ) {
     return this.photosService.legender(BigInt(id), BigInt(photoId), dto.alt, {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
   @Get('etablissements/:id/profil')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'Profil complet d’une fiche, pour l’écran d’édition' })
   profilEtablissement(@Param('id', ParseIntPipe) id: number) {
     return this.etablissements.profil(BigInt(id));
@@ -286,6 +327,8 @@ export class AdminController {
    * qu'elle crée une fiche.
    */
   @Put('etablissements/:id/profil')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Écrire le profil complet d’une fiche — action journalisée (RG15)',
@@ -323,6 +366,8 @@ export class AdminController {
   }
 
   @Delete('etablissements/:id/photos/:photoId')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({
     summary: 'Retirer une photo',
     description: 'Le fichier quitte le volume ; son chemin reste au journal (RG15).',
@@ -334,7 +379,7 @@ export class AdminController {
   ) {
     return this.photosService.supprimer(BigInt(id), BigInt(photoId), {
       userId: utilisateur.userId,
-      role: RoleCode.superadmin,
+      role: utilisateur.role,
     });
   }
 
@@ -469,6 +514,68 @@ export class AdminController {
     return this.facturation.encaisser(BigInt(id), utilisateur.userId);
   }
 
+  @Get('etablissements/:id/paiements-vue')
+  @ApiOperation({
+    summary: 'Contrats au paiement à la vue, mois par mois (RG12)',
+    description:
+      'Une ligne par période : le mois en cours porte son compteur, les précédents ' +
+      'disent ce qui reste à facturer.',
+  })
+  listerPaiementsVue(@Param('id', ParseIntPipe) id: number) {
+    return this.facturationLecture.paiementsVue(BigInt(id));
+  }
+
+  @Post('etablissements/:id/paiement-vue')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Ouvrir un contrat au paiement à la vue (RG12)',
+    description:
+      'Le prix par vue ne peut pas descendre sous le plancher `plancher_vue_mad`. ' +
+      'Le contrat court de mois en mois jusqu’à sa suspension.',
+  })
+  @ApiResponse({ status: 409, description: 'Un contrat court déjà.' })
+  @ApiResponse({ status: 422, description: 'Prix sous le plancher.' })
+  ouvrirPaiementVue(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: OuvrirPaiementVueDto,
+  ) {
+    return this.paiementsVue.ouvrir(BigInt(id), dto, utilisateur.userId);
+  }
+
+  @Delete('etablissements/:id/paiement-vue')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Suspendre le contrat au paiement à la vue',
+    description:
+      'Le comptage s’arrête ; les vues déjà comptées restent dues et leur facture ' +
+      'reste à émettre.',
+  })
+  @ApiResponse({ status: 404, description: 'Aucun contrat ne court.' })
+  suspendrePaiementVue(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.paiementsVue.suspendre(BigInt(id), utilisateur.userId);
+  }
+
+  @Post('paiements-vue/:id/facture')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Émettre la facture des vues d’une période (RG12, RG18)',
+    description:
+      'Le nombre de vues vient du compteur, borné au plafond — jamais de la requête. ' +
+      'Une commission naît en « à valider » si un commercial a apporté l’affaire.',
+  })
+  @ApiResponse({ status: 409, description: 'Période déjà facturée, ou aucune vue comptée.' })
+  facturerVues(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: EmettreFactureDto,
+  ) {
+    return this.paiementsVue.facturer(BigInt(id), utilisateur.userId, dto.commission_pct);
+  }
+
   @Post('etablissements/:id/essai-gratuit')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
@@ -524,6 +631,56 @@ export class AdminController {
   @ApiResponse({ status: 409, description: 'Un compte existe déjà avec cette adresse.' })
   creerCompte(@Utilisateur() utilisateur: UtilisateurAuthentifie, @Body() dto: CreerCompteDto) {
     return this.comptes.creer(dto, utilisateur.userId);
+  }
+
+  @Patch('comptes/:id')
+  @ApiOperation({
+    summary: 'Modifier un compte de personnel',
+    description:
+      'Nom, adresse, ligne directe, et selon le rôle le taux de commission (commercial) ' +
+      'ou le rattachement (secrétariat). Ni rôle, ni statut, ni mot de passe : chacun a son geste.',
+  })
+  @ApiResponse({ status: 403, description: 'Compte administrateur.' })
+  @ApiResponse({ status: 409, description: 'Un compte existe déjà avec cette adresse.' })
+  @ApiResponse({ status: 422, description: 'Champ réservé à un autre rôle.' })
+  modifierCompte(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ModifierCompteDto,
+  ) {
+    return this.comptes.modifier(BigInt(id), dto, utilisateur.userId);
+  }
+
+  @Patch('comptes/:id/statut')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Suspendre ou réactiver un compte de personnel (RG25)',
+    description: 'La suspension DÉTRUIT les sessions en cours — elle n’attend pas leur expiration.',
+  })
+  @ApiResponse({ status: 403, description: 'Compte administrateur.' })
+  basculerStatutPersonnel(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: StatutCompteDto,
+  ) {
+    return this.comptes.basculerStatut(BigInt(id), dto.suspendu, utilisateur.userId);
+  }
+
+  @Delete('comptes/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Supprimer un compte de personnel créé par erreur',
+    description:
+      'Refusé dès que le compte porte des commissions, des relances, des propositions ou ' +
+      'une fiche : son historique doit rester rattaché à quelqu’un. Il se suspend alors (RG15, RG25).',
+  })
+  @ApiResponse({ status: 403, description: 'Compte administrateur.' })
+  @ApiResponse({ status: 409, description: 'Le compte porte un historique — à suspendre.' })
+  supprimerCompte(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.comptes.supprimer(BigInt(id), utilisateur.userId);
   }
 
   @Post('comptes/:id/mot-de-passe')
@@ -693,7 +850,51 @@ export class AdminController {
     return this.audit.statistiques();
   }
 
+  /**
+   * Les demandes de contact de TOUT LE SITE — portée `contacts` (RG05, RG09).
+   *
+   * CET ÉCRAN N'EXISTE PAS DANS LA MAQUETTE, et il n'avait pas à y être : elle
+   * décrit un secrétariat rattaché à une école, qui lisait les demandes de sa
+   * seule fiche depuis `/mon-espace`. Le client a corrigé ce modèle le
+   * 13 octobre 2026 — le secrétariat est le personnel du site — et la portée
+   * `contacts` n'ouvrait alors plus aucun écran. Sans cette route, elle serait
+   * devenue une case à cocher sans effet.
+   *
+   * LES COORDONNÉES DE PARENTS SONT DES DONNÉES PERSONNELLES (loi 09-08,
+   * RG09) : c'est bien pour cela que la portée existe, et que les comptes qui
+   * ne la portent pas reçoivent 403 ici.
+   */
+  @Get('demandes')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.contacts)
+  @ApiOperation({
+    summary: 'File des demandes de contact, toutes fiches confondues (RG09)',
+    description: 'Les plus récentes d’abord, avec le nom de l’établissement destinataire.',
+  })
+  demandes(@Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number) {
+    return this.espace.demandes(null, page);
+  }
+
+  @Patch('demandes/:id')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.contacts)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Faire avancer une demande — nouvelle → en cours → traitée (RG09)',
+    description: 'Le passage en « traitée » est horodaté et porte qui l’a traitée.',
+  })
+  @ApiResponse({ status: 404, description: 'Demande inconnue.' })
+  avancerDemande(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: TransitionDemandeDto,
+  ) {
+    return this.espace.transitionDemande(null, BigInt(id), utilisateur.userId, dto);
+  }
+
   @Get('avis')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.avis)
   @ApiOperation({
     summary: 'File de modération des avis (RG06)',
     description: 'Les plus anciens d’abord — un avis qui attend ne doit pas se faire doubler.',
@@ -703,6 +904,8 @@ export class AdminController {
   }
 
   @Patch('avis/:id')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.avis)
   @ApiOperation({
     summary: 'Publier ou rejeter un avis',
     description:
@@ -938,6 +1141,36 @@ export class AdminController {
     return this.pagesCms.modifierAPropos(dto, utilisateur.userId);
   }
 
+  @Put('pages/inscription')
+  @ApiOperation({
+    summary: 'Publier la page « Inscrire mon établissement » — journalisée (RG15)',
+    description:
+      'Accroche, avantages, étapes, chiffres, témoignages de directeurs et FAQ. ' +
+      'La page entière : une liste vidée disparaît du site.',
+  })
+  @ApiResponse({ status: 422, description: 'Bloc manquant, trop long ou champ inconnu.' })
+  modifierPageInscription(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Body() dto: PageInscriptionDto,
+  ) {
+    return this.pagesCms.modifierInscription(dto, utilisateur.userId);
+  }
+
+  @Put('pages/pied-de-page')
+  @ApiOperation({
+    summary: 'Publier le pied de page et les réseaux sociaux d’écoles360 (RG15)',
+    description:
+      'Ces liens sont servis sur CHAQUE page publique. Les plateformes sont ' +
+      'une liste close et les adresses doivent être en http(s).',
+  })
+  @ApiResponse({ status: 422, description: 'Plateforme inconnue ou adresse invalide.' })
+  modifierPiedDePage(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Body() dto: PiedDePageDto,
+  ) {
+    return this.pagesCms.modifierPiedDePage(dto, utilisateur.userId);
+  }
+
   /**
    * LA CLÉ EST VALIDÉE ICI, PAS DANS UN DTO : elle vient de l'URL, où
    * `ValidationPipe` ne l'atteint pas. Sans ce contrôle, `a-propos` passerait
@@ -969,12 +1202,16 @@ export class AdminController {
   }
 
   @Get('propositions-fiche')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @ApiOperation({ summary: 'File des modifications de fiche en attente (RG20)' })
   propositionsEnAttente() {
     return this.propositions.listerEnAttente();
   }
 
   @Patch('propositions-fiche/:id')
+  @Roles(RoleCode.superadmin, RoleCode.secretariat)
+  @Scopes(PermissionPortee.fiches)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Décider une proposition',

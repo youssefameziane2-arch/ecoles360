@@ -3,17 +3,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   chargerCommissions,
   chargerIndicateursCrm,
+  chargerInscriptionsIncompletes,
+  prendreInscription,
   chargerRelancesDues,
   effectuerRelance,
   LIBELLE_STATUT_PROSPECT,
   type CommissionCrm,
   type StatutCommission,
 } from '@/api/crm';
+import { ApiError } from '@/api/client';
 import { CalendrierRelances, cleLocale } from '@/components/CalendrierRelances';
 import { AvecIdentite, CoquilleEspace } from '@/components/CoquilleEspace';
 import { PipelineCrm } from '@/components/PipelineCrm';
 import { Badge, Button, EmptyState } from '@/ds/composants';
-import { formaterDate, formaterMad } from '@/lib/formats';
+import { formaterDate, formaterDepuis, formaterMad } from '@/lib/formats';
 import { lienTelephone } from '@/lib/telephone';
 import { useTitrePage } from '@/lib/titre';
 
@@ -338,8 +341,152 @@ function LigneCommission({ commission }: { commission: CommissionCrm }) {
 export function TableauDeBordCommercial() {
   return (
     <Ecran titre="Tableau de bord" sousTitre="Votre portefeuille en un coup d’œil">
+      <InscriptionsIncompletes />
       <PipelineCrm administration={false} />
     </Ecran>
+  );
+}
+
+/**
+ * « Inscriptions à rappeler » — en tête du tableau de bord, avant le pipeline.
+ *
+ * CE SONT LES PROSPECTS LES PLUS CHAUDS DU LOT. Quelqu'un a laissé son nom et
+ * son numéro sur le formulaire public, puis s'est arrêté : il voulait
+ * s'inscrire, il a commencé, quelque chose l'a interrompu. Avant, il ne
+ * restait rien de ce geste — la demande n'était enregistrée qu'une fois les
+ * onze champs remplis.
+ *
+ * EN PREMIER PARCE QUE CELA SE PÉRIME. Un directeur rappelé dans l'heure se
+ * souvient de sa démarche ; rappelé trois jours plus tard, il a trouvé
+ * ailleurs ou oublié. Le pipeline, lui, attend sans s'abîmer.
+ *
+ * RIEN NE S'AFFICHE QUAND IL N'Y EN A PAS. Un bloc vide intitulé
+ * « Inscriptions à rappeler » apprendrait chaque matin qu'il n'y a rien à
+ * faire, et finirait par ne plus être lu le jour où il y aurait quelque chose.
+ */
+function InscriptionsIncompletes() {
+  const queryClient = useQueryClient();
+  const [message, setMessage] = useState<string | null>(null);
+
+  const liste = useQuery({
+    queryKey: ['crm', 'inscriptions-incompletes'],
+    queryFn: chargerInscriptionsIncompletes,
+  });
+
+  const prendre = useMutation({
+    mutationFn: prendreInscription,
+    onSuccess: () => {
+      setMessage(null);
+      void queryClient.invalidateQueries({ queryKey: ['crm'] });
+    },
+    /**
+     * UN 409 N'EST PAS UNE PANNE : un collègue vient de prendre la ligne.
+     * L'écran le dit et se rafraîchit — elle disparaît alors d'elle-même.
+     */
+    onError: (erreur) => {
+      setMessage(
+        erreur instanceof ApiError && erreur.statut === 409
+          ? 'Un collègue vient de prendre cette inscription.'
+          : 'L’inscription n’a pas pu être prise. Réessayez.',
+      );
+      void queryClient.invalidateQueries({ queryKey: ['crm', 'inscriptions-incompletes'] });
+    },
+  });
+
+  if (!liste.data?.length) return null;
+
+  return (
+    <section
+      style={{
+        background: '#fff',
+        border: '1px solid #F0CDD0',
+        borderRadius: 14,
+        overflow: 'hidden',
+        marginBottom: 18,
+      }}
+    >
+      <div style={{ padding: '18px 22px 14px', display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+        <h2 style={{ margin: 0, font: "700 16px/1.3 'Inter', sans-serif" }}>
+          Inscriptions à rappeler
+        </h2>
+        <span style={{ ...texteDoux, fontSize: 12.5 }}>
+          {liste.data.length} personne(s) ont laissé leurs coordonnées sans terminer
+        </span>
+      </div>
+
+      {message && (
+        <p role="alert" style={{ margin: 0, padding: '0 22px 12px', fontSize: 13, color: '#C42B38' }}>
+          {message}
+        </p>
+      )}
+
+      {liste.data.map((inscription) => {
+        const mienne = inscription.commercial !== null;
+
+        return (
+          <div
+            key={inscription.id}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+              padding: '13px 22px',
+              borderTop: '1px solid #F7EEEF',
+            }}
+          >
+            <span style={{ font: "600 14px/1.3 'Inter', sans-serif", minWidth: 150 }}>
+              {inscription.contact_nom}
+            </span>
+
+            {/*
+              « Non contactée » tant que personne ne l'a prise, « Je m'en
+              occupe » une fois prise. C'est l'état qui compte : un commercial
+              doit savoir d'un coup d'œil si la ligne attend encore quelqu'un.
+            */}
+            <Badge tone={mienne ? 'green' : 'amber'}>
+              {mienne ? 'Je m’en occupe' : 'Non contactée'}
+            </Badge>
+
+            <span style={{ ...texteDoux, fontSize: 13 }}>
+              commencée {formaterDepuis(inscription.cree_le)}
+            </span>
+            <span style={{ flex: 1 }} />
+
+            {/*
+              PRENDRE AVANT D'APPELER. Rien n'y oblige techniquement — le
+              numéro est juste à côté —, mais l'ordre proposé est celui qui
+              évite que deux commerciaux composent le même numéro à la même
+              minute.
+            */}
+            {!mienne && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={prendre.isPending}
+                onClick={() => prendre.mutate(inscription.id)}
+              >
+                Je m’en occupe
+              </Button>
+            )}
+
+            <a
+              href={lienTelephone(inscription.telephone)}
+              style={{
+                font: "700 13.5px/1 'Inter', sans-serif",
+                color: '#fff',
+                background: '#E63946',
+                borderRadius: 9,
+                padding: '10px 16px',
+                textDecoration: 'none',
+              }}
+            >
+              Appeler {inscription.telephone}
+            </a>
+          </div>
+        );
+      })}
+    </section>
   );
 }
 

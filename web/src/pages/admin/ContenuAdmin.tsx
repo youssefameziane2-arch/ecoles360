@@ -15,6 +15,8 @@ import { Badge, Button, Checkbox, Icon, Input, Tabs, Textarea, Toast } from '@/d
 import { useTitrePage } from '@/lib/titre';
 import { CategoriesArticlesAdmin } from './CategoriesArticlesAdmin';
 import { PageAProposAdmin } from './PageAProposAdmin';
+import { PageInscriptionAdmin } from './PageInscriptionAdmin';
+import { PiedDePageAdmin } from './PiedDePageAdmin';
 import { PageLegaleAdmin } from './PageLegaleAdmin';
 import { CLES_LEGALES, type CleLegale } from '@/api/pages';
 
@@ -62,6 +64,8 @@ export function ContenuAdmin() {
 const ONGLETS = [
   { key: 'faq', label: 'Questions fréquentes' },
   { key: 'a-propos', label: 'Page « À propos »' },
+  { key: 'inscription', label: 'Page d’inscription' },
+  { key: 'pied-de-page', label: 'Pied de page' },
   { key: 'categories', label: 'Catégories d’articles' },
   { key: 'mentions-legales', label: 'Mentions légales' },
   { key: 'confidentialite', label: 'Confidentialité' },
@@ -76,6 +80,8 @@ function Onglets() {
       <Tabs tabs={ONGLETS} value={onglet} onChange={setOnglet} />
       {onglet === 'faq' && <Faq />}
       {onglet === 'a-propos' && <PageAProposAdmin />}
+      {onglet === 'inscription' && <PageInscriptionAdmin />}
+      {onglet === 'pied-de-page' && <PiedDePageAdmin />}
       {onglet === 'categories' && <CategoriesArticlesAdmin />}
       {/*
         Les trois pages légales partagent un composant : elles ne diffèrent

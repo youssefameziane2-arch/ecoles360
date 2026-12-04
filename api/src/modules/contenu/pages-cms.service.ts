@@ -4,9 +4,13 @@ import { AppException, ERROR_CODES } from '../../common/errors';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma, RoleCode } from '../../generated/prisma';
 import type { PageAProposDto } from './dto/page-a-propos.dto';
+import type { PageInscriptionDto } from './dto/page-inscription.dto';
+import type { PiedDePageDto } from './dto/pied-de-page.dto';
 import type { PageLegaleDto } from './dto/page-legale.dto';
 
 export const CLE_A_PROPOS = 'a-propos';
+export const CLE_INSCRIPTION = 'inscription';
+export const CLE_PIED_DE_PAGE = 'pied-de-page';
 
 /**
  * Les trois pages légales — loi 09-08 (RG09).
@@ -76,59 +80,93 @@ export class PagesCmsService {
    * données » — et il faut pouvoir dire ce qu'il disait avant.
    */
   async modifierAPropos(dto: PageAProposDto, adminId: bigint) {
-    return this.db.$transaction(async (tx) => {
-      const avant = await tx.pageCms.findUnique({
-        where: { cle: CLE_A_PROPOS },
-        select: { id: true, titre: true, blocs: true },
-      });
-
-      if (!avant) {
-        throw new AppException(
-          HttpStatus.NOT_FOUND,
-          ERROR_CODES.RESSOURCE_INTROUVABLE,
-          'La page « À propos » n’existe pas encore : relancez le semis des référentiels.',
-        );
-      }
-
-      const blocs = versBlocs(dto);
-
-      const page = await tx.pageCms.update({
-        where: { cle: CLE_A_PROPOS },
-        data: {
-          titre: dto.titre,
-          blocs,
-          modifiee_par: adminId,
-          modifiee_le: new Date(),
-        },
-        select: { cle: true, titre: true, blocs: true, modifiee_le: true },
-      });
-
-      await this.audit.journaliser(tx, {
-        userId: adminId,
-        roleActeur: RoleCode.superadmin,
-        action: 'page_cms.modifiee',
-        cibleType: 'page_cms',
-        cibleId: avant.id,
-        details: {
-          cle: CLE_A_PROPOS,
-          avant: { titre: avant.titre, blocs: avant.blocs },
-          apres: { titre: page.titre, blocs: page.blocs },
-        },
-      });
-
-      return page;
-    });
+    return this.remplacer(CLE_A_PROPOS, dto.titre, versBlocs(dto), adminId, '« À propos »');
   }
 
   /**
-   * Remplace une page légale — RG09, RG15.
+   * Remplace la page « Inscrire mon établissement » — RG15.
    *
-   * MÊME TRACE QUE « À PROPOS », ET POUR UNE RAISON PLUS FORTE ENCORE : ces
-   * trois textes engagent l'éditeur du site devant la loi 09-08. Le jour où
-   * l'on demande ce que la politique de confidentialité disait à telle date,
-   * la réponse doit exister — le journal garde l'avant et l'après.
+   * C'EST LA PAGE QUI VEND. Témoignages de directeurs, chiffres de résultats,
+   * FAQ : tout cela était écrit en dur dans le composant, donc hors de portée
+   * du client et impossible à corriger sans livraison. Or ce sont exactement
+   * les contenus qui vieillissent — un directeur qui a changé d'établissement,
+   * un nombre de parents qui n'est plus vrai —, et un argument commercial faux
+   * coûte plus cher que pas d'argument du tout.
    */
-  async modifierPageLegale(cle: CleLegale, dto: PageLegaleDto, adminId: bigint) {
+  async modifierInscription(dto: PageInscriptionDto, adminId: bigint) {
+    const { blocs } = dto;
+
+    return this.remplacer(
+      CLE_INSCRIPTION,
+      dto.titre,
+      {
+        accroche: blocs.accroche,
+        sous_titre: blocs.sous_titre,
+        avantages: blocs.avantages.map(({ titre, texte, icone }) => ({
+          titre,
+          texte,
+          ...(icone ? { icone } : {}),
+        })),
+        etapes: blocs.etapes.map(({ titre, texte }) => ({ titre, texte })),
+        chiffres: blocs.chiffres.map(({ valeur, libelle }) => ({ valeur, libelle })),
+        temoignages: blocs.temoignages.map(({ nom, fonction, texte }) => ({
+          nom,
+          fonction,
+          texte,
+        })),
+        faq: blocs.faq.map(({ question, reponse }) => ({ question, reponse })),
+      },
+      adminId,
+      '« Inscrire mon établissement »',
+    );
+  }
+
+  /**
+   * Remplace le pied de page — RG15.
+   *
+   * CES LIENS SONT SERVIS SUR CHAQUE PAGE PUBLIQUE, ce qui en fait le contenu
+   * le plus exposé du site. Leur validation est donc la même que celle des
+   * réseaux d'un établissement : plateformes d'une liste close, adresses
+   * analysées par `new URL` et bornées à http(s).
+   */
+  async modifierPiedDePage(dto: PiedDePageDto, adminId: bigint) {
+    return this.remplacer(
+      CLE_PIED_DE_PAGE,
+      dto.titre,
+      {
+        signature: dto.blocs.signature,
+        reseaux: dto.blocs.reseaux.map(({ plateforme, url, libelle }) => ({
+          plateforme,
+          url,
+          ...(libelle ? { libelle } : {}),
+        })),
+      },
+      adminId,
+      'Le pied de page',
+    );
+  }
+
+  /**
+   * Le tronc commun des cinq écritures — remplacement, trace, et refus si la
+   * page n'a pas été semée.
+   *
+   * EXTRAIT APRÈS COUP, quand il a fallu en ajouter deux. Les trois premières
+   * méthodes recopiaient quarante lignes identiques ; la quatrième aurait
+   * figé cette duplication, et la cinquième l'aurait rendue définitive. Ce
+   * qui change d'une page à l'autre tient en deux arguments : sa clé et la
+   * forme de ses blocs.
+   *
+   * LA TRACE GARDE L'AVANT ET L'APRÈS. Ce sont des textes publics qui engagent
+   * la plateforme — « les avis sont relus », « 85 000 parents chaque mois » —
+   * et il faut pouvoir dire ce qu'ils disaient avant.
+   */
+  private async remplacer(
+    cle: string,
+    titre: string,
+    blocs: Prisma.InputJsonObject,
+    adminId: bigint,
+    libelle: string,
+  ) {
     return this.db.$transaction(async (tx) => {
       const avant = await tx.pageCms.findUnique({
         where: { cle },
@@ -139,17 +177,13 @@ export class PagesCmsService {
         throw new AppException(
           HttpStatus.NOT_FOUND,
           ERROR_CODES.RESSOURCE_INTROUVABLE,
-          'Cette page légale n’existe pas encore : relancez le semis des référentiels.',
+          `${libelle} n’existe pas encore : relancez le semis des référentiels.`,
         );
       }
 
-      const blocs: Prisma.InputJsonObject = {
-        sections: dto.sections.map(({ titre, corps }) => ({ titre, corps })),
-      };
-
       const page = await tx.pageCms.update({
         where: { cle },
-        data: { titre: dto.titre, blocs, modifiee_par: adminId, modifiee_le: new Date() },
+        data: { titre, blocs, modifiee_par: adminId, modifiee_le: new Date() },
         select: { cle: true, titre: true, blocs: true, modifiee_le: true },
       });
 
@@ -168,6 +202,24 @@ export class PagesCmsService {
 
       return page;
     });
+  }
+
+  /**
+   * Remplace une page légale — RG09, RG15.
+   *
+   * MÊME TRACE QUE « À PROPOS », ET POUR UNE RAISON PLUS FORTE ENCORE : ces
+   * trois textes engagent l'éditeur du site devant la loi 09-08. Le jour où
+   * l'on demande ce que la politique de confidentialité disait à telle date,
+   * la réponse doit exister — le journal garde l'avant et l'après.
+   */
+  async modifierPageLegale(cle: CleLegale, dto: PageLegaleDto, adminId: bigint) {
+    return this.remplacer(
+      cle,
+      dto.titre,
+      { sections: dto.sections.map(({ titre, corps }) => ({ titre, corps })) },
+      adminId,
+      'Cette page légale',
+    );
   }
 }
 

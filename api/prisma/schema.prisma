@@ -73,7 +73,6 @@ model User {
   email                     String     @unique @db.VarChar(160)
   passwordHash              String     @map("password") @db.VarChar(255) // Argon2id (livrable 7 §6)
   role_id                   BigInt     @db.UnsignedBigInt
-  etablissement_rattache_id BigInt?    @db.UnsignedBigInt // obligatoire si role = secretariat (RG25)
   /// Ligne directe, affichée au public pour les COMMERCIAUX uniquement.
   ///
   /// La bannière d'aide du site public annonce « un conseiller vous rappelle »
@@ -82,12 +81,23 @@ model User {
   /// façade.
   telephone                 String?    @db.VarChar(30)
   blog_actif                Boolean    @default(false) // RG27 — blog activable par compte
+  /// Taux de commission propre à ce commercial (RG18).
+  ///
+  /// NUL : il suit le paramètre global `commission_pct`. Y recopier la valeur
+  /// du jour figerait le taux et viderait le paramètre global de son sens.
+  /// Nul pour les autres rôles — eux ne touchent aucune commission.
+  commission_pct            Decimal?   @db.Decimal(5, 2)
   statut                    UserStatut @default(actif)
   derniere_connexion_le     DateTime?  @db.Timestamp(0)
   cree_le                   DateTime   @default(now()) @db.Timestamp(0)
 
+  /// AUCUN RATTACHEMENT À UN ÉTABLISSEMENT — décision du client du 13 octobre
+  /// 2026. Le secrétariat est le personnel du SITE : une portée déléguée vaut
+  /// pour TOUTES les fiches, tous les avis, toutes les demandes. La colonne
+  /// `etablissement_rattache_id` qui le bornait à une école a été supprimée.
+  /// Un compte établissement, lui, reste lié par `proprietaire_user_id`, dans
+  /// l'autre sens.
   role                  Role           @relation(fields: [role_id], references: [id], onDelete: Restrict)
-  etablissementRattache Etablissement? @relation("SecretariatRattachement", fields: [etablissement_rattache_id], references: [id], onDelete: SetNull)
 
   // Aucune relation de session : les sessions Passport vivent dans Redis.
   jetonsReinitialisation PasswordResetToken[]
@@ -297,7 +307,6 @@ model Etablissement {
   groupe            GroupeScolaire?       @relation(fields: [groupe_id], references: [id], onDelete: SetNull)
   ville             Ville                 @relation(fields: [ville_id], references: [id], onDelete: Restrict)
   proprietaire      User?                 @relation("Proprietaire", fields: [proprietaire_user_id], references: [id], onDelete: SetNull)
-  secretariat       User[]                @relation("SecretariatRattachement")
   niveaux           EtablissementNiveau[]
   photos            Photo[]
   avis              Avis[]
@@ -638,8 +647,14 @@ model Prospect {
   id               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
   etablissement_id BigInt?        @unique @db.UnsignedBigInt
   commercial_id    BigInt?        @db.UnsignedBigInt
-  etablissement_nom String        @db.VarChar(180)
+  /// NUL TANT QUE L'INSCRIPTION N'EST PAS ALLÉE AU BOUT. La première étape du
+  /// formulaire public ne demande qu'un nom de personne et un téléphone ; le
+  /// nom de l'établissement n'arrive qu'à la seconde.
+  etablissement_nom String?       @db.VarChar(180)
   ville            String?        @db.VarChar(100)
+  /// « Quartier / adresse » du formulaire — un commercial qui rappelle à
+  /// Casablanca a besoin de savoir si c'est Maârif ou Aïn Diab.
+  quartier         String?        @db.VarChar(120)
   type_vise        String?        @db.VarChar(40)
   contact_nom      String         @db.VarChar(120)
   contact_fonction String?        @db.VarChar(100)
@@ -653,6 +668,16 @@ model Prospect {
   /// canal » — un prospect saisi au téléphone par un commercial —, jamais
   /// « refusé ». Le formulaire public, lui, REFUSE la demande sans lui.
   consentement     Boolean        @default(false)
+  /// Nul : la demande s'est arrêtée à la première étape. Le prospect existe,
+  /// il est « nouveau » comme les autres, mais il lui manque des champs — et
+  /// c'est exactement celui qu'un appel rattrape.
+  ///
+  /// SÉPARÉ DE `statut_pipeline`, qui dit OÙ EN EST la négociation. Mêler les
+  /// deux aurait ajouté une septième colonne au kanban, qui en dessine six.
+  complete_le      DateTime?      @db.Timestamp(0)
+  /// Relie les deux étapes sans exposer l'identifiant du prospect — la route
+  /// publique s'en garde, le publier donnerait le compte des demandes reçues.
+  jeton_reprise    String?        @unique(map: "idx_pros_jeton") @db.VarChar(64)
   cree_le          DateTime       @default(now()) @db.Timestamp(0)
 
   etablissement Etablissement? @relation(fields: [etablissement_id], references: [id], onDelete: SetNull)
@@ -660,6 +685,7 @@ model Prospect {
   relances      Relance[]
 
   @@index([statut_pipeline, commercial_id], map: "idx_pros_pipeline")
+  @@index([complete_le, cree_le], map: "idx_pros_incompletes")
   @@map("prospects")
 }
 
@@ -784,6 +810,12 @@ model Permission {
 /// la relecture du blog « est un privilège que l'admin peut céder à la
 /// secrétaire lors de l'ajout ». Elle ouvre la décision sur les articles
 /// soumis — et donc, par ricochet, l'adoption d'une catégorie inédite (B-50).
+///
+/// CHAQUE PORTÉE VAUT POUR TOUT LE SITE depuis le 13 octobre 2026 : le
+/// secrétariat est le personnel d'écoles360, pas celui d'une école. `avis`
+/// modère TOUS les avis, `fiches` agit sur TOUTES les fiches, `contacts` lit
+/// TOUTES les demandes. Elles ne bornaient auparavant que la seule fiche
+/// rattachée, colonne depuis supprimée.
 enum PermissionPortee {
   fiches
   contacts

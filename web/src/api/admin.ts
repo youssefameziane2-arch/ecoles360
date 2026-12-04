@@ -1,10 +1,17 @@
 import { apiFetch, apiFetchPage } from './client';
 import type { EntreeAudit } from './audit';
 import type { TypeEtablissement } from './etablissements';
-import type { ChampsModifies } from './espace';
+import type { ChampsModifies, DemandeEspace, StatutDemande } from './espace';
 import type { StatutProspect } from './crm';
 
-/** Back-office admin — livrable 11 §3.4. Réservé au Super Admin (RG25). */
+/**
+ * Back-office admin — livrable 11 §3.4.
+ *
+ * RÉSERVÉ AU SUPER ADMIN PAR DÉFAUT (RG25). Les routes que le secrétariat du
+ * site atteint aussi, selon sa portée déléguée (RG05), le disent à leur
+ * endroit : fiches et propositions, modération des avis, demandes de contact,
+ * relecture du blog.
+ */
 
 export type StatutEtablissement = 'en_attente' | 'validee' | 'masquee' | 'suspendue';
 
@@ -330,11 +337,20 @@ export const LIBELLE_PORTEE: Record<PorteeDeleguee, string> = {
   blog: 'Relecture du blog',
 };
 
-/** Ce que chaque portée ouvre réellement — l'écran doit le dire, pas le supposer. */
+/**
+ * Ce que chaque portée ouvre réellement — l'écran doit le dire, pas le
+ * supposer.
+ *
+ * CHACUNE VAUT POUR TOUT LE SITE depuis le 13 octobre 2026, et les libellés le
+ * disent mot pour mot. Ils parlaient auparavant de « la fiche » au singulier,
+ * parce qu'un secrétariat était rattaché à une école ; le client a corrigé le
+ * modèle, et laisser ces textes aurait fait accorder une permission en croyant
+ * en donner une bien plus étroite.
+ */
 export const EFFET_PORTEE: Record<PorteeDeleguee, string> = {
-  fiches: 'Voir et proposer des modifications de la fiche.',
-  contacts: 'Lire les demandes de parents et les faire avancer.',
-  avis: 'Répondre aux avis publiés et les signaler.',
+  fiches: 'Corriger le profil et la galerie de TOUTES les fiches, et décider leurs modifications.',
+  contacts: 'Lire les demandes de parents sur TOUTES les fiches, et les faire avancer.',
+  avis: 'Publier ou rejeter TOUS les avis du site, et traiter les signalements.',
   // Approuver adopte au passage une catégorie inédite (B-50) : cette portée
   // enrichit le référentiel que toute la rédaction se verra proposer.
   blog: 'Relire les articles soumis, les approuver ou les refuser — et adopter leur catégorie.',
@@ -346,7 +362,6 @@ export interface CompteSecretariat {
   email: string;
   statut: 'actif' | 'suspendu';
   cree_le: string;
-  etablissementRattache: { id: string; nom: string; slug: string } | null;
   portees: PorteeDeleguee[];
   accordees: { portee: PorteeDeleguee; accordee_le: string; accordeur: { name: string } }[];
 }
@@ -529,6 +544,124 @@ export const chargerAbonnements = (etablissementId: string) =>
   apiFetch<AbonnementAdmin[]>(`/admin/etablissements/${etablissementId}/abonnements`);
 
 // ---------------------------------------------------------------------------
+//  Paiement à la vue — RG12
+// ---------------------------------------------------------------------------
+
+/**
+ * Un contrat au paiement à la vue, mois par mois.
+ *
+ * UNE LIGNE PAR PÉRIODE, et toutes sont rendues : le mois en cours pour son
+ * compteur, les précédents pour savoir lesquels restent à facturer. Ne montrer
+ * que le mois courant cacherait une créance d'un mois oublié.
+ */
+export interface PaiementVueAdmin {
+  id: string;
+  prix_unitaire_mad: string;
+  plafond_mensuel: number;
+  /** « AAAA-MM ». */
+  periode: string;
+  compteur_mois_courant: number;
+  statut: 'actif' | 'suspendu';
+  periode_courante: boolean;
+  /** Le compteur borné au plafond — ce qui sera réellement facturé (RG12). */
+  vues_facturables: number;
+  apercu: {
+    base_ht: string;
+    remise_pct: number;
+    remise_mad: string;
+    montant_ht: string;
+    tva_pct: number;
+    tva: string;
+    total_ttc: string;
+  };
+  factures: { id: string; numero: string; total_ttc: string; statut_paiement: StatutPaiement }[];
+}
+
+export const chargerPaiementsVue = (etablissementId: string) =>
+  apiFetch<PaiementVueAdmin[]>(`/admin/etablissements/${etablissementId}/paiements-vue`);
+
+/** Le prix ne peut pas descendre sous `plancher_vue_mad` — vérifié au serveur. */
+export const ouvrirPaiementVue = (
+  etablissementId: string,
+  saisie: { prix_unitaire_mad: number; plafond_mensuel: number },
+) =>
+  apiFetch<PaiementVueAdmin>(`/admin/etablissements/${etablissementId}/paiement-vue`, {
+    method: 'POST',
+    body: JSON.stringify(saisie),
+  });
+
+/** Le comptage s'arrête ; les vues déjà comptées restent dues. */
+export const suspendrePaiementVue = (etablissementId: string) =>
+  apiFetch<void>(`/admin/etablissements/${etablissementId}/paiement-vue`, { method: 'DELETE' });
+
+/** Le nombre de vues vient du compteur, borné au plafond — jamais de la requête. */
+export const facturerVues = (paiementVueId: string, commission_pct?: number) =>
+  apiFetch<FactureAdmin>(`/admin/paiements-vue/${paiementVueId}/facture`, {
+    method: 'POST',
+    body: JSON.stringify(commission_pct === undefined ? {} : { commission_pct }),
+  });
+
+// ---------------------------------------------------------------------------
+//  Demandes de contact du site — portée `contacts` (RG05, RG09)
+// ---------------------------------------------------------------------------
+
+/**
+ * Une demande de contact, vue depuis le back-office.
+ *
+ * MÊME LIGNE QUE CÔTÉ ÉTABLISSEMENT, avec le nom de l'école en plus : la file
+ * mélange ici toutes les fiches, et sans lui on ne saurait pas qui rappeler.
+ */
+export interface DemandeDuSite extends DemandeEspace {
+  etablissement: { id: string; nom: string; slug: string };
+}
+
+export const chargerDemandesDuSite = (page = 1) =>
+  apiFetchPage<DemandeDuSite>(`/admin/demandes?page=${page}`);
+
+export const avancerDemandeDuSite = (id: string, statut: StatutDemande) =>
+  apiFetch<void>(`/admin/demandes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ statut }),
+  });
+
+// ---------------------------------------------------------------------------
+//  Paramètres de facturation — constantes globales, réservées au superadmin
+// ---------------------------------------------------------------------------
+
+export interface ParametreFacturation {
+  cle: string;
+  valeur: string;
+  libelle: string;
+  maj_le: string | null;
+}
+
+/**
+ * LES DEUX PLANCHERS, dont l'écran « Commerciaux » porte sa propre carte.
+ *
+ * Ils vivent avec les autres constantes parce que seule l'administration les
+ * déplace — c'est une décision de politique commerciale, pas un réglage de
+ * vendeur, et la route d'écriture est déjà réservée au `superadmin`.
+ */
+export const PLANCHER_ABONNEMENT = 'plancher_abonnement_mad';
+export const PLANCHER_VUE = 'plancher_vue_mad';
+
+/**
+ * DEUX ÉCRANS LES LISENT DÉSORMAIS — « Paramètres de facturation » et la carte
+ * « Planchers de tarification » de « Commerciaux ». Ils partagent donc la même
+ * clé de cache : poser une valeur d'un côté doit la montrer de l'autre.
+ */
+export const CLE_CACHE_PARAMETRES = ['admin', 'parametres-facturation'] as const;
+
+export const chargerParametresFacturation = () =>
+  apiFetch<ParametreFacturation[]>('/admin/parametres-facturation');
+
+export const enregistrerParametreFacturation = (cle: string, valeur: string) =>
+  apiFetch<void>(`/admin/parametres-facturation/${cle}`, {
+    method: 'PUT',
+    body: JSON.stringify({ valeur }),
+  });
+
+// ---------------------------------------------------------------------------
 //  Création de compte — RG25
 // ---------------------------------------------------------------------------
 
@@ -550,8 +683,6 @@ export interface NouveauCompte {
   nom: string;
   role: 'secretariat' | 'commercial';
   telephone?: string;
-  /** Secrétariat seulement — l'API refuse un commercial rattaché. */
-  etablissement_id?: string;
 }
 
 export const creerCompte = (compte: NouveauCompte) =>
@@ -563,6 +694,51 @@ export const reinitialiserMotDePasse = (id: string) =>
     `/admin/comptes/${id}/mot-de-passe`,
     { method: 'POST' },
   );
+
+/**
+ * Ce qu'un compte de personnel laisse corriger — bouton « Modifier ».
+ *
+ * NI RÔLE NI STATUT NI MOT DE PASSE : chacun a son geste. `null` sur le
+ * téléphone ou le taux les retire ; un champ ABSENT n'est pas un champ vidé,
+ * et c'est bien un `PATCH`.
+ */
+export interface ModificationCompte {
+  email?: string;
+  nom?: string;
+  telephone?: string | null;
+  /** Commercial seulement. `null` ramène le compte au taux global (RG18). */
+  commission_pct?: number | null;
+}
+
+export const modifierCompte = (id: string, modification: ModificationCompte) =>
+  apiFetch<{ id: string; email: string; nom: string }>(`/admin/comptes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(modification),
+  });
+
+/**
+ * Suspend ou réactive n'importe quel compte de personnel (RG25).
+ *
+ * DISTINCTE DE `basculerStatutCompte`, qui rend la liste du secrétariat : ici
+ * rien ne revient, et l'écran recharge ce qu'il affiche. L'écran
+ * « Commerciaux » n'a pas de liste de portées à reposer.
+ */
+export const basculerStatutPersonnel = (id: string, suspendu: boolean) =>
+  apiFetch<void>(`/admin/comptes/${id}/statut`, {
+    method: 'PATCH',
+    body: JSON.stringify({ suspendu }),
+  });
+
+/**
+ * Supprime un compte créé par erreur.
+ *
+ * REFUSÉE EN 409 dès que le compte porte des commissions, des relances, des
+ * propositions ou une fiche : son historique doit rester rattaché à
+ * quelqu'un. Le message dit alors de le suspendre, et l'écran l'affiche tel
+ * quel — il n'a rien à reformuler.
+ */
+export const supprimerCompte = (id: string) =>
+  apiFetch<void>(`/admin/comptes/${id}`, { method: 'DELETE' });
 
 // ---------------------------------------------------------------------------
 //  Explorateur de base — lecture seule, six tables

@@ -22,6 +22,11 @@ export const ROLES_CREABLES = [RoleCode.secretariat, RoleCode.commercial] as con
  * surtout le ferait exister ailleurs que dans la tête de son titulaire. Le
  * statut naît `actif` ; le suspendre est un autre geste, déjà outillé (RG25).
  *
+ * AUCUN RATTACHEMENT À UN ÉTABLISSEMENT, et le champ n'existe plus : un
+ * secrétariat est le personnel du SITE depuis le 13 octobre 2026, et ses
+ * portées valent pour toutes les fiches. `forbidNonWhitelisted` refuse donc
+ * désormais `etablissement_id` en 422, plutôt que de l'accepter sans effet.
+ *
  * `superadmin` ET `etablissement` NE SONT PAS CRÉABLES ICI. Le premier se pose
  * par `compte:creer` en ligne de commande — c'est le recours quand plus
  * personne ne peut entrer, et il ne doit pas dépendre d'un écran accessible
@@ -56,15 +61,4 @@ export class CreerCompteDto {
   })
   @MaxLength(30)
   telephone?: string;
-
-  /**
-   * Un secrétariat SANS ÉTABLISSEMENT RATTACHÉ ne peut rien faire : toutes ses
-   * routes passent par `etablissementId`. Le rattachement reste facultatif
-   * ici — on crée parfois le compte avant de savoir pour quelle école — et
-   * l'écran le signale tant qu'il manque.
-   */
-  @ApiPropertyOptional({ description: 'Établissement rattaché — secrétariat seulement.' })
-  @IsOptional()
-  @IsString()
-  etablissement_id?: string;
 }

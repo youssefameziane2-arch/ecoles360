@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
 import { AuditService } from '../../common/audit/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType, ProspectSource, ProspectStatut } from '../../generated/prisma';
+import { DebutInscriptionDto } from './dto/debut-inscription.dto';
 import { InscriptionDto } from './dto/inscription.dto';
 
 /**
@@ -30,11 +32,81 @@ export class InscriptionsService {
     private readonly notifications: NotificationsService,
   ) {}
 
+  /**
+   * Première étape — un nom, un téléphone, et la promesse d'un rappel.
+   *
+   * LE PROSPECT NAÎT INCOMPLET, ET C'EST TOUT L'INTÉRÊT. Avant, un directeur
+   * qui laissait ses coordonnées puis fermait l'onglet ne laissait rien : la
+   * demande n'était enregistrée qu'une fois les onze champs remplis. Il avait
+   * pourtant fait la moitié du chemin, et c'est précisément celui qu'un appel
+   * rattrape. `complete_le` reste nul tant que la seconde étape n'est pas
+   * venue ; l'écran du commercial cherche exactement cela.
+   *
+   * LE JETON N'EST PAS L'IDENTIFIANT DU PROSPECT. Cette route publique ne rend
+   * jamais d'identifiant — le publier donnerait le compte des demandes reçues
+   * à quiconque en dépose deux. Un aléa de 32 octets ne permet que de
+   * compléter sa propre demande, et c'est tout ce qu'on lui demande.
+   */
+  async commencer(dto: DebutInscriptionDto) {
+    const jeton = randomBytes(32).toString('hex');
+
+    const prospect = await this.db.prospect.create({
+      data: {
+        contact_nom: dto.contact_nom,
+        telephone: dto.telephone,
+        consentement: dto.consentement,
+        source: ProspectSource.formulaire,
+        statut_pipeline: ProspectStatut.nouveau,
+        jeton_reprise: jeton,
+      },
+      select: { id: true, cree_le: true },
+    });
+
+    await this.audit.journaliser(this.db, {
+      userId: null,
+      roleActeur: 'systeme',
+      action: 'inscription.commencee',
+      cibleType: 'prospect',
+      cibleId: prospect.id,
+      details: { consentement: dto.consentement },
+    });
+
+    this.logger.log(`Inscription commencée — ${dto.contact_nom}`);
+
+    /**
+     * L'ADMINISTRATION N'EST PAS PRÉVENUE ICI, contrairement à une demande
+     * complète. Une inscription commencée se termine le plus souvent dans la
+     * minute : alerter à la première étape enverrait deux notifications pour
+     * un seul dossier, et la seconde annulerait la première. Les demandes qui
+     * restent en plan sont ramassées par l'écran du commercial, pas par une
+     * alerte à l'unité.
+     */
+    return { recue_le: prospect.cree_le, jeton_reprise: jeton };
+  }
+
   async deposer(dto: InscriptionDto) {
+    /**
+     * REPRENDRE PLUTÔT QUE DUPLIQUER. Sans cela, un directeur qui va au bout
+     * du formulaire laisserait DEUX lignes dans le CRM : celle de son nom et
+     * de son numéro, puis celle de sa demande complète. Le commercial
+     * rappellerait quelqu'un qui a déjà tout dit.
+     */
+    const reprise = dto.jeton_reprise
+      ? await this.db.prospect.findUnique({
+          where: { jeton_reprise: dto.jeton_reprise },
+          select: { id: true, complete_le: true },
+        })
+      : null;
+
+    if (reprise) {
+      return this.completer(reprise.id, dto);
+    }
+
     const prospect = await this.db.prospect.create({
       data: {
         etablissement_nom: dto.etablissement_nom,
         ville: dto.ville ?? null,
+        quartier: dto.quartier ?? null,
         type_vise: dto.type_vise ?? null,
         contact_nom: dto.contact_nom,
         contact_fonction: dto.contact_fonction ?? null,
@@ -45,6 +117,8 @@ export class InscriptionsService {
         consentement: dto.consentement,
         source: ProspectSource.formulaire,
         statut_pipeline: ProspectStatut.nouveau,
+        // Remplie d'une traite : complète dès sa naissance.
+        complete_le: new Date(),
       },
       select: { id: true, etablissement_nom: true, cree_le: true },
     });
@@ -114,6 +188,69 @@ export class InscriptionsService {
      * quiconque en déposerait deux — une information commerciale que rien
      * n'oblige à donner.
      */
+    return {
+      recue_le: prospect.cree_le,
+      message: 'Votre demande est enregistrée. Un conseiller vous rappelle sous 48 heures ouvrées.',
+    };
+  }
+
+  /**
+   * Complète une demande commencée à l'étape précédente.
+   *
+   * LE JETON EST CONSOMMÉ, PAS SEULEMENT VÉRIFIÉ. Le laisser en place
+   * permettrait de réécrire la demande autant de fois qu'on veut, des heures
+   * après, depuis n'importe où — et le commercial travaillerait sur une fiche
+   * qui change sous ses yeux.
+   *
+   * LE CONSENTEMENT N'EST PAS RÉÉCRIT À LA BAISSE. Il a été donné à la
+   * première étape, sans quoi rien n'aurait été enregistré ; la seconde ne
+   * peut que le confirmer. Le DTO l'exige de toute façon à `true`.
+   */
+  private async completer(id: bigint, dto: InscriptionDto) {
+    const prospect = await this.db.prospect.update({
+      where: { id },
+      data: {
+        etablissement_nom: dto.etablissement_nom,
+        ville: dto.ville ?? null,
+        quartier: dto.quartier ?? null,
+        type_vise: dto.type_vise ?? null,
+        contact_nom: dto.contact_nom,
+        contact_fonction: dto.contact_fonction ?? null,
+        telephone: dto.telephone,
+        email: dto.email ?? null,
+        formule_visee: dto.formule_visee ?? null,
+        message: dto.message ?? null,
+        consentement: dto.consentement,
+        complete_le: new Date(),
+        jeton_reprise: null,
+      },
+      select: { id: true, etablissement_nom: true, cree_le: true },
+    });
+
+    await this.audit.journaliser(this.db, {
+      userId: null,
+      roleActeur: 'systeme',
+      action: 'inscription.completee',
+      cibleType: 'prospect',
+      cibleId: prospect.id,
+      details: {
+        etablissement_nom: prospect.etablissement_nom,
+        formule_visee: dto.formule_visee ?? null,
+      },
+    });
+
+    this.logger.log(`Inscription complétée — ${prospect.etablissement_nom}`);
+
+    // L'alerte part MAINTENANT, et pas à la première étape : c'est ici que le
+    // dossier devient exploitable par l'administration (B-46).
+    await this.notifications.sansRompre(() =>
+      this.notifications.pourAdministration(
+        this.db,
+        NotificationType.inscription,
+        `${prospect.etablissement_nom}${dto.ville ? ` (${dto.ville})` : ''} demande à être référencé.`,
+      ),
+    );
+
     return {
       recue_le: prospect.cree_le,
       message: 'Votre demande est enregistrée. Un conseiller vous rappelle sous 48 heures ouvrées.',

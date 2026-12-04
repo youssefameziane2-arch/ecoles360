@@ -1,0 +1,359 @@
+%==============================================================================
+%  Discours de soutenance — une demi-page par diapositive
+%
+%  Compilation : pdflatex discours.tex
+%  Produit par docs/soutenance/diapositives.mjs : ne pas corriger ici, mais
+%  dans le discours de la diapositive, pour que les notes du .pptx et ce
+%  document ne divergent jamais.
+%==============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2cm,top=2.2cm,bottom=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+\definecolor{navy}{HTML}{1D3557}
+\definecolor{rouge}{HTML}{E63946}
+\definecolor{gris}{HTML}{5A6472}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{navy}\bfseries\small Discours de soutenance}
+\fancyhead[R]{\color{gris}\small ecoles360.com \;·\; 17~min 31~s}
+\fancyfoot[C]{\color{gris}\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}
+\onehalfspacing
+
+\begin{document}
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 01}\par\vspace{4pt}
+{\color{navy}\bfseries\large Page de titre}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 30 secondes \;·\; 81 mots}\par\vspace{8pt}
+Bonjour. Je m'appelle Youssef AMEZIANE, je suis élève ingénieur en deuxième année, filière Génie des Systèmes Communicants et Sécurité Informatique. J'ai effectué mon stage d'application de trois mois dans la société J2HB, à Fès, du 15 juin au 15 septembre. Mon sujet : concevoir et développer un annuaire digital des établissements scolaires privés au Maroc, le site ecoles360.com. Je remercie monsieur MOUTAIB, mon encadrant à l'école, monsieur EL AMRANI, mon encadrant en entreprise, et monsieur ELOUAZZANI d'avoir accepté d'évaluer ce travail.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 02}\par\vspace{4pt}
+{\color{navy}\bfseries\large Plan de la présentation}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 32 secondes \;·\; 84 mots}\par\vspace{8pt}
+Ma présentation suit cinq parties. D'abord le contexte : l'entreprise qui m'a accueilli, le modèle qu'elle exploite déjà, et le marché visé. Ensuite l'analyse des besoins : la problématique, les acteurs, et les règles de gestion du produit. La troisième partie porte sur la conception : l'étude de l'existant, la modélisation des données et des comportements, les maquettes et l'architecture. La quatrième montre ce qui a été développé, avec une démonstration du site. Et je terminerai par les tests, le déploiement et le bilan.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 03 \;·\; 01 · CONTEXTE ET ORGANISME D’ACCUEIL}\par\vspace{4pt}
+{\color{navy}\bfseries\large Contexte et organisme d’accueil}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 12 secondes \;·\; 33 mots}\par\vspace{8pt}
+Première partie : le contexte. Je vais vous présenter l'entreprise, le modèle économique qu'elle fait déjà fonctionner sur un autre secteur, le marché que nous visons, et ce qu'on m'a demandé de faire.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 04 \;·\; 01 · CONTEXTE ET ORGANISME D’ACCUEIL}\par\vspace{4pt}
+{\color{navy}\bfseries\large J2HB et le modèle qu’elle exploite déjà}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 34 secondes \;·\; 91 mots}\par\vspace{8pt}
+J2HB est une société de Fès, créée en 2003. Elle a commencé par équiper les auto-écoles, puis elle est devenue éditeur de logiciels pour le même secteur : un logiciel de gestion, une application pour le code de la route, et surtout un annuaire public, autoecoles.ma, que je peux vous montrer en direct. Cet annuaire a prouvé une chose : un site gratuit pour le grand public attire des gens qui cherchent, et cette audience se vend ensuite aux professionnels. Mon stage consiste à transposer ce modèle vers les écoles privées.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 05 \;·\; 01 · CONTEXTE ET ORGANISME D’ACCUEIL}\par\vspace{4pt}
+{\color{navy}\bfseries\large Transposer un modèle, ce n’est pas le copier}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 34 secondes \;·\; 90 mots}\par\vspace{8pt}
+Transposer n'est pas copier. Une auto-école, c'est un seul métier. Une école privée peut couvrir sept types différents, de la crèche au centre de formation, et plusieurs cycles en même temps. La recherche ne se fait plus seulement par ville, mais aussi par quartier, par filière, par langue et par budget. Les avis doivent être modérés avant publication, et l'école a un droit de réponse. Enfin, il y a quatre façons de gagner de l'argent au lieu d'une seule. Chaque ligne de ce tableau est devenue une décision de modélisation.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 06 \;·\; 01 · CONTEXTE ET ORGANISME D’ACCUEIL}\par\vspace{4pt}
+{\color{navy}\bfseries\large Un marché massif, et peu lisible pour les familles}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 35 secondes \;·\; 92 mots}\par\vspace{8pt}
+Le marché est important. Un million deux cent soixante mille élèves sont inscrits dans le privé, sur huit millions deux cent mille élèves au total. Le nombre d'établissements privés a presque doublé en dix ans, pour un chiffre d'affaires d'environ vingt milliards de dirhams. Et soixante pour cent se concentrent sur trois régions seulement. Mais regardez les frais : de dix mille à deux cent mille dirhams par an. Ils augmentent à chaque rentrée, sans aucune grille publique qui permette de comparer. C'est exactement là que se situe le besoin des familles.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 07 \;·\; 01 · CONTEXTE ET ORGANISME D’ACCUEIL}\par\vspace{4pt}
+{\color{navy}\bfseries\large La mission, et comment elle s’est déroulée}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 37 secondes \;·\; 99 mots}\par\vspace{8pt}
+Ma mission couvrait tout le cycle de vie de l'application, pas seulement la programmation : concevoir, développer, vérifier, et préparer la mise en service. Le travail s'est déroulé en quatre phases sur trois mois, comme vous le voyez en bas de la diapositive. Ces phases se recouvrent, parce que plusieurs règles métier n'ont été décidées qu'au moment où on a vu un écran fonctionner. Une contrainte a tenu tout le stage : les règles viennent du client. Inventer une règle qui manque, c'est créer un défaut qu'on ne découvre qu'à la recette — c'est-à-dire au moment le plus cher.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 08 \;·\; 02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS}\par\vspace{4pt}
+{\color{navy}\bfseries\large Problématique et analyse des besoins}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 12 secondes \;·\; 32 mots}\par\vspace{8pt}
+Deuxième partie : l'analyse des besoins. Je vais poser la problématique, présenter les cinq acteurs de la plateforme, et expliquer ce que sont les règles de gestion et pourquoi elles comptent autant.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 09 \;·\; 02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS}\par\vspace{4pt}
+{\color{navy}\bfseries\large Problématique}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 32 secondes \;·\; 84 mots}\par\vspace{8pt}
+Voici la problématique. D'un côté, la face publique doit rester simple : une famille compare, puis elle appelle. Pas de compte à créer, pas de frais. Si ce parcours s'alourdit, l'annuaire perd sa raison d'être. De l'autre côté, ce parcours est alimenté par des processus internes lourds : une chaîne commerciale, une facturation, une modération, des permissions qu'on accorde et qu'on retire, et un journal qui garde la trace de tout. Toute la difficulté est là : deux exigences opposées, dans un seul produit.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 10 \;·\; 02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS}\par\vspace{4pt}
+{\color{navy}\bfseries\large Cinq acteurs, cinq périmètres}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 36 secondes \;·\; 96 mots}\par\vspace{8pt}
+La plateforme compte cinq acteurs. Le parent n'a pas de compte : il cherche, il compare, il contacte et il peut déposer un avis. L'établissement a un espace où il propose des modifications de sa fiche, mais il ne publie rien lui-même. Le secrétariat, c'est le personnel du site : il traite les fiches, les demandes et les avis sur tout le catalogue, dans la limite des permissions qu'on lui donne. Le commercial suit ses prospects et ses relances. Et l'administration publie, facture, gère les comptes et consulte le journal. Chaque rôle a une limite stricte.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 11 \;·\; 02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS}\par\vspace{4pt}
+{\color{navy}\bfseries\large Diagramme de cas d’utilisation}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 29 secondes \;·\; 76 mots}\par\vspace{8pt}
+Ce diagramme de cas d'utilisation résume la même chose, en notation UML. À gauche, les deux acteurs qui créent du contenu : le parent et l'établissement. À droite, les trois rôles internes. Au centre, la frontière du système, avec seize cas d'utilisation. Vous voyez qu'aucun acteur ne touche à tout, et que les cas de gauche et de droite ne se recouvrent presque pas. C'est cette séparation qui a guidé toute la suite de la conception.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 12 \;·\; 02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS}\par\vspace{4pt}
+{\color{navy}\bfseries\large Vingt-sept règles de gestion}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 34 secondes \;·\; 91 mots}\par\vspace{8pt}
+Le produit repose sur vingt-sept règles de gestion. En voici huit, les plus structurantes. Je n'en commente que deux. La règle trois : une fiche qui n'est pas validée répond « introuvable », jamais « interdit ». Parce que refuser en disant qu'elle existe, c'est déjà donner une information. La règle quatorze : pas de publication tant que l'abonnement n'est pas encaissé. Sinon on rend le service avant d'être payé. La colonne de droite dit, pour chaque règle, ce qui se passerait si elle n'existait pas. C'est ça qui les justifie.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 13 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Conception de la solution}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 13 secondes \;·\; 35 mots}\par\vspace{8pt}
+Troisième partie : la conception. C'est la phase la plus longue du stage. Elle a produit quatre livrables que je peux ouvrir devant vous, la modélisation des données et des comportements, et les choix d'architecture.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 14 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Quatre livrables, consultables maintenant}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 34 secondes \;·\; 91 mots}\par\vspace{8pt}
+La conception a produit quatre livrables, que je peux ouvrir devant vous. Le benchmark d'abord : une étude du marché avec ses sources. Son résultat central est simple : le concurrent le plus abouti référence sept cent quatre-vingt-sept écoles, mais seulement trente-sept à Casablanca, alors qu'un annuaire généraliste en affiche quatre cent quatre-vingt-trois pour la même ville. Et il s'arrête au lycée. Personne ne couvre tout le parcours avec des avis vérifiés : c'est notre créneau. Les trois autres livrables sont les maquettes, la fondation visuelle et le système de design.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 15 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Modélisation des données : le modèle conceptuel}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 32 secondes \;·\; 84 mots}\par\vspace{8pt}
+J'ai modélisé les données avec la méthode Merise. Au centre, l'établissement, puisque tout tourne autour de lui. À gauche la ville où il se situe, à droite l'utilisateur qui le possède. En dessous : l'abonnement qu'il souscrit, les avis qu'il reçoit, les demandes de contact qui lui sont adressées, et les permissions que porte un utilisateur. Les chiffres sur les traits sont les cardinalités : « un, un » veut dire qu'un avis porte sur un seul établissement. Le modèle complet compte trente-trois entités.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 16 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Du conceptuel au relationnel}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 29 secondes \;·\; 78 mots}\par\vspace{8pt}
+Le modèle conceptuel se traduit ensuite en tables. Chaque association devient une clé étrangère, les traits en pointillés sur ce schéma. Vous remarquerez trois colonnes dans la table établissement : sponsorisé, vérifié et premium. Ce sont des attributs de plateforme : seule l'administration peut les écrire. Et la table journal d'audit, en bas à droite, conserve le rôle de l'acteur au moment de l'action — pas son rôle actuel. Un changement de rôle ne doit pas réécrire l'histoire.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 17 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Diagramme de classes}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 30 secondes \;·\; 79 mots}\par\vspace{8pt}
+Le diagramme de classes reprend les mêmes objets, mais du côté du code. Ce qui m'intéresse ici, ce sont les opérations, en rouge. La classe Établissement porte « est publique » et « recalculer la note ». La classe Utilisateur porte « peut » et « révoquer les sessions ». Autrement dit : les règles vivent dans les objets métier, à un seul endroit. Elles ne sont pas réécrites dans chaque écran, ce qui éviterait qu'on en oublie une.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 18 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Diagramme de séquence : rechercher, puis contacter}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 31 secondes \;·\; 82 mots}\par\vspace{8pt}
+Voici le parcours principal, en sept étapes. Le parent choisit un type et une ville. L'interface demande les fiches à l'API, qui ne lit que les fiches validées. Les résultats remontent, les sponsorisés en tête. Le parent ouvre une fiche, clique sur « contacter », coche le consentement, et la demande est enregistrée puis envoyée à l'école. Deux points importants, en bas : sans consentement, l'étape cinq est refusée. Et une fiche non validée répond « introuvable », jamais « interdit ».
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 19 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Diagramme d’activité : de la demande à la publication}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 30 secondes \;·\; 79 mots}\par\vspace{8pt}
+Ce diagramme montre comment une école entre dans l'annuaire. Elle remplit une demande de référencement, ce qui crée un prospect. Un commercial le qualifie et négocie la formule. L'administration émet la facture et enregistre l'encaissement. Puis vient le test : l'abonnement est-il encaissé ? Si oui, la fiche est publiée. Si non, la validation est refusée et la fiche reste privée. C'est la règle quatorze, et elle est portée par le serveur, pas par un bouton grisé dans l'interface.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 20 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Identité de marque et fondation visuelle}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 32 secondes \;·\; 86 mots}\par\vspace{8pt}
+L'identité tient deux registres. Le bleu marine, c'est la confiance : la couleur des uniformes et des institutions. Il porte la marque, la navigation et les preuves. Le rouge, c'est l'engagement : il est réservé aux actions, chercher, contacter, s'inscrire. Il ne veut jamais dire « erreur ». Détail qui compte : il y a deux rouges. Celui du logo est trop clair pour porter du texte blanc en petit. J'en ai donc ajouté un plus sombre pour les boutons, qui atteint le niveau AA d'accessibilité.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 21 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Des maquettes au système de design}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 32 secondes \;·\; 86 mots}\par\vspace{8pt}
+J'ai d'abord dessiné vingt et un écrans en fil de fer, en noir et blanc. Ce n'est pas une étape bâclée : tant qu'il n'y a pas de couleur, on juge la structure et pas l'apparence. Plusieurs décisions sont nées là, comme la séparation entre les demandes de contact et le suivi commercial, qui étaient au départ sur le même écran. Ensuite seulement vient le système de design : quarante-quatre composants réutilisables, qui font que tous les écrans se ressemblent sans qu'on ait à y penser.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 22 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large L’architecture technique}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 31 secondes \;·\; 83 mots}\par\vspace{8pt}
+L'architecture sépare trois couches. En haut, l'interface web : elle affiche, elle saisit, elle ne décide de rien. Au milieu, l'interface de programmation : c'est le seul endroit où une décision est prise. Elle porte les vingt-sept règles, les sessions, les autorisations et la journalisation. En bas, la base relationnelle pour les données durables, et un serveur de sessions pour pouvoir couper une session à la seconde. Toute réponse porte la même enveloppe, ce qui évite de réinventer le dialogue à chaque écran.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 23 \;·\; 03 · CONCEPTION DE LA SOLUTION}\par\vspace{4pt}
+{\color{navy}\bfseries\large La conception de la sécurité}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 36 secondes \;·\; 97 mots}\par\vspace{8pt}
+La sécurité se résume à quatre questions, posées dans cet ordre avant qu'une route protégée ne s'exécute. Qui êtes-vous : le mot de passe n'est jamais conservé, seulement une empreinte. Votre session est-elle valable : elle vit côté serveur, et une suspension la détruit tout de suite. En avez-vous le droit : le rôle d'abord, puis la permission. Et enfin : que contient la requête ? Un champ non déclaré fait échouer la requête. Le point important est en bas : une interface qui masque un bouton ne protège rien. Tout contrôle est porté par le serveur.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 24 \;·\; 04 · DÉVELOPPEMENT ET DÉMONSTRATION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Développement et démonstration}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 10 secondes \;·\; 26 mots}\par\vspace{8pt}
+Quatrième partie : ce qui a été développé. Je vais passer vite sur les captures, parce que la démonstration qui suit montre tout cela en fonctionnement.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 25 \;·\; 04 · DÉVELOPPEMENT ET DÉMONSTRATION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Le site public}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 31 secondes \;·\; 83 mots}\par\vspace{8pt}
+Le site public, en trois écrans. L'accueil : la recherche tient en deux gestes, un type d'établissement et une ville. Les résultats : des cartes qui portent exactement ce qui permet de choisir, avec une carte géographique à côté, et les fiches sponsorisées en tête sans qu'elles écrasent les autres. Et la fiche : les informations pédagogiques passent avant le budget, les avis sont modérés et datés, et les boutons de contact restent visibles. Tout cela se fait sans compte et sans frais.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 26 \;·\; 04 · DÉVELOPPEMENT ET DÉMONSTRATION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Les espaces connectés}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 29 secondes \;·\; 78 mots}\par\vspace{8pt}
+Il y a trois espaces connectés. Celui de l'établissement, où l'école voit son audience, ses demandes et ses avis — mais où elle propose, sans publier. Le back-office d'administration, qui donne l'état du site en un écran. Et le suivi commercial. Les dix-sept écrans d'administration partagent la même structure : les compteurs dans la navigation, les accès rapides au même endroit, et les quatre états d'écran dessinés pour chacun. Un back-office se juge au temps qu'il fait perdre.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 27 \;·\; 04 · DÉVELOPPEMENT ET DÉMONSTRATION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Le CRM : pourquoi un annuaire en a besoin}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 37 secondes \;·\; 99 mots}\par\vspace{8pt}
+J'insiste sur ce point, parce qu'il porte le modèle économique. Le site public est gratuit : il ne rapporte rien tout seul. L'argent vient des écoles qui achètent leur visibilité. Or une école ne s'inscrit presque jamais d'elle-même : il faut l'identifier, l'appeler, la relancer, la convaincre. Le CRM n'est donc pas un module en plus : c'est l'un des quatre espaces. Un prospect avance en six étapes, de « nouveau » jusqu'à « transformé » ou « perdu ». Et l'attribution d'un dossier est un acte d'administration : un commercial ne s'attribue pas lui-même la commission qu'il touchera.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 28 \;·\; 04 · DÉVELOPPEMENT ET DÉMONSTRATION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Du prospect à la commission}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 37 secondes \;·\; 98 mots}\par\vspace{8pt}
+Quand un prospect devient client, trois gestes se succèdent, et ils restent distincts : ouvrir le contrat, émettre la facture, enregistrer l'encaissement. Les fondre en un seul bouton aurait écrit dans les comptes un règlement qui n'a pas eu lieu. La commission du commercial suit le même principe : elle naît « à valider », passe « validée » après contrôle de la direction, et seulement ensuite elle est réglée. Deux points techniques : la numérotation des factures et le plafond de vues sont protégés par des verrous, parce que deux requêtes simultanées liraient sinon le même compteur.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 29 \;·\; 04 · DÉVELOPPEMENT ET DÉMONSTRATION}\par\vspace{4pt}
+{\color{navy}\bfseries\large Démonstration}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 37 secondes \;·\; 99 mots}\par\vspace{8pt}
+Je vous propose maintenant de parcourir le site en direct, plutôt que de vous montrer des captures. Je vais suivre six moments : la recherche et la fiche d'un établissement, une demande de contact avec le consentement, une modification que l'école propose, sa validation par l'administration, un prospect que je fais avancer dans le CRM, et enfin le journal d'audit. Vous voyez ici les quatre comptes de démonstration, un par rôle. Je me connecterai avec chacun pour vous montrer ce qu'il voit, et surtout ce qu'il ne voit pas. Le mot de passe est commun au jeu de démonstration.
+\par\vspace{8pt}{\color{gris}\itshape\footnotesize Mot de passe des quatre comptes : motdepasse-de-demonstration — sauf si les variables SEED\_*\_PASSWORD sont renseignées dans votre fichier d’environnement. Ne pas l’afficher à l’écran.}
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 30 \;·\; 05 · TESTS, DÉPLOIEMENT ET BILAN}\par\vspace{4pt}
+{\color{navy}\bfseries\large Tests, déploiement et bilan}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 8 secondes \;·\; 22 mots}\par\vspace{8pt}
+Dernière partie : comment j'ai vérifié que tout cela fonctionne, comment le site se déploie, et où en est le projet aujourd'hui.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 31 \;·\; 05 · TESTS, DÉPLOIEMENT ET BILAN}\par\vspace{4pt}
+{\color{navy}\bfseries\large La campagne de vérification}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 32 secondes \;·\; 85 mots}\par\vspace{8pt}
+J'ai écrit quatre cent cinquante et un tests, répartis en vingt-quatre suites, et ils passent tous. Trois choix expliquent leur forme. D'abord, des tests d'intégration plutôt qu'unitaires : je démarre l'application entière et je l'interroge par de vraies requêtes. Ensuite, contre de vrais services, jamais une base allégée : les transactions et les verrous n'existent que sur le vrai moteur. Enfin, des invariants plutôt que des valeurs fixes : « ce compteur a augmenté d'une unité », plutôt que « ce compteur vaut trois ».
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 32 \;·\; 05 · TESTS, DÉPLOIEMENT ET BILAN}\par\vspace{4pt}
+{\color{navy}\bfseries\large Du poste de travail au serveur}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 36 secondes \;·\; 96 mots}\par\vspace{8pt}
+Le déploiement suit quatre étapes. Le code est versionné avec Git, une branche par tâche. Chaque proposition déclenche l'intégration continue, qui monte une base neuve et joue les quatre cent cinquante et un tests. Une version ne part en production que si la totalité des tests est passée. Et le serveur ne compile rien : il reçoit une version déjà éprouvée. En bas, j'ai séparé ce qui est vérifié de ce qui reste à éprouver sur le serveur définitif — je n'en ai pas eu un à disposition pendant le stage, et je préfère le dire.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 33 \;·\; 05 · TESTS, DÉPLOIEMENT ET BILAN}\par\vspace{4pt}
+{\color{navy}\bfseries\large Où en est le projet}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 36 secondes \;·\; 95 mots}\par\vspace{8pt}
+Trente-sept écrans sur quarante-cinq sont achevés. La chaîne complète fonctionne de bout en bout : on peut démarcher une école, la facturer, la publier, et une famille peut la trouver et la contacter. Les huit écrans restants ne sont pas un travail inabouti : neuf points attendent une décision du client. Par exemple, la place du paiement à la vue par rapport à la règle de publication, ou les montants des planchers de tarification. Je les ai écrits plutôt que devinés : une règle inventée se découvre à la recette, au moment le plus cher.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 34 \;·\; 05 · TESTS, DÉPLOIEMENT ET BILAN}\par\vspace{4pt}
+{\color{navy}\bfseries\large Difficultés rencontrées et bilan}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 35 secondes \;·\; 92 mots}\par\vspace{8pt}
+Trois difficultés m'ont marqué. D'abord, un modèle corrigé en cours de route : je concevais le secrétariat comme l'employé d'une école, le client a corrigé, c'est le personnel du site. La conséquence a traversé toutes les couches. Ensuite, une documentation qui se contredisait sur treize points : j'ai tout relevé et soumis au client, plutôt que de trancher seul. Enfin, j'ai perdu du temps à douter de mon code alors que le problème venait de l'environnement. Au fond, ce stage m'a appris la différence entre faire marcher un programme et en répondre.
+\end{minipage}
+
+\clearpage
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 35 \;·\; 05 · TESTS, DÉPLOIEMENT ET BILAN}\par\vspace{4pt}
+{\color{navy}\bfseries\large Les perspectives}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 32 secondes \;·\; 85 mots}\par\vspace{8pt}
+Pour finir, les perspectives. À court terme : clôturer les décisions en attente, éprouver le chiffrement sur le serveur définitif, tester une restauration de sauvegarde, et ouvrir le service. À moyen terme : mesurer les performances sous charge, faire passer une revue de sécurité par quelqu'un d'autre que moi, et ajouter un comparateur d'établissements. À long terme : le rendu côté serveur pour le référencement, et une version en arabe. Rien de tout cela ne remet en cause l'architecture : la chaîne principale fonctionne déjà.
+\end{minipage}
+
+\vfill
+
+\begin{minipage}[t][0.46\textheight][t]{\linewidth}
+\noindent{\color{rouge}\bfseries\small DIAPOSITIVE 36 \;·\; 05 · TESTS, DÉPLOIEMENT ET BILAN}\par\vspace{4pt}
+{\color{navy}\bfseries\large Merci}\par\vspace{3pt}
+{\color{gris}\itshape\footnotesize environ 6 secondes \;·\; 15 mots}\par\vspace{8pt}
+Je vous remercie de votre attention, et je suis à votre disposition pour vos questions.
+\end{minipage}
+
+\end{document}

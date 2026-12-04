@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Infographies de la soutenance</title>
+
+<!--
+  Les infographies de la présentation, dessinées ici puis photographiées par
+  capturer-visuels.mjs.
+
+  POURQUOI PAS DES FORMES POWERPOINT : une frise, un entonnoir ou un graphique
+  demandent des dizaines de formes positionnées au point près. Les décrire en
+  HTML et en SVG se relit, se corrige en une ligne, et donne le même rendu sur
+  toutes les machines — la diapositive, elle, ne porte qu'une image.
+
+  Chaque bloc .visuel a un identifiant : c'est lui que le script découpe.
+-->
+
+<style>
+  :root {
+    --navy: #1D3557;
+    --navy-fonce: #15233A;
+    --navy-teinte: #E7EDF5;
+    --rouge: #E63946;
+    --rouge-teinte: #FDE8EA;
+    --vert: #2E9E5B;
+    --vert-teinte: #E6F4EC;
+    --ambre: #E9A23B;
+    --ambre-teinte: #FCF1DE;
+    --encre: #1A1A1A;
+    --corps: #3A424E;
+    --gris: #5A6472;
+    --faible: #9AA3AF;
+    --filet: #E1E5EA;
+    --fond: #F5F6F8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--encre);
+    background: #CCC;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .visuel { background: #fff; padding: 36px 40px; position: relative }
+
+  .eyebrow {
+    font-size: 15px; font-weight: 700; letter-spacing: 2.2px;
+    text-transform: uppercase; color: var(--rouge); margin-bottom: 18px;
+  }
+
+  h2 { font-size: 30px; font-weight: 700; margin-bottom: 8px }
+  .sous { font-size: 19px; color: var(--gris); margin-bottom: 26px; line-height: 1.45 }
+
+  .carte {
+    border: 1.5px solid var(--filet); border-radius: 14px;
+    padding: 20px 22px; background: #fff;
+  }
+
+  .note { font-size: 16px; color: var(--gris); line-height: 1.5 }
+  b, strong { font-weight: 700 }
+
+  /* ---------------------------------------------------- frise des phases -- */
+  .frise { display: flex; gap: 0; margin-top: 10px }
+  .phase { flex: 1; position: relative; padding-right: 14px }
+  .phase .puce {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--navy);
+    color: #fff; font-size: 21px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+    position: relative; z-index: 2;
+  }
+  .phase:nth-child(2) .puce { background: #2A4A73 }
+  .phase:nth-child(3) .puce { background: #3D6290 }
+  .phase:nth-child(4) .puce { background: var(--rouge) }
+  .phase .rail {
+    position: absolute; top: 22px; left: 46px; right: 0; height: 3px;
+    background: var(--filet); z-index: 1;
+  }
+  .phase:last-child .rail { display: none }
+  .phase h3 { font-size: 21px; margin-bottom: 6px }
+  .phase .periode { font-size: 14px; font-weight: 700; color: var(--rouge); letter-spacing: 1.2px; margin-bottom: 10px }
+  .phase ul { list-style: none; font-size: 16px; color: var(--corps); line-height: 1.75 }
+  .phase li::before { content: "— "; color: var(--faible) }
+
+  /* ------------------------------------------------------------- chiffres -- */
+  .chiffres { display: flex; gap: 22px }
+  .chiffre { flex: 1; border-left: 4px solid var(--rouge); padding-left: 18px }
+  .chiffre .valeur { font-size: 46px; font-weight: 700; color: var(--navy); line-height: 1 }
+  .chiffre .libelle { font-size: 16px; color: var(--gris); margin-top: 8px; line-height: 1.45 }
+
+  /* --------------------------------------------------------------- barres -- */
+  .barres { margin-top: 24px }
+  .barre { display: flex; align-items: center; gap: 16px; margin-bottom: 14px }
+  .barre .nom { width: 230px; font-size: 17px; text-align: right; color: var(--corps) }
+  .barre .piste { flex: 1; height: 26px; background: var(--fond); border-radius: 13px; overflow: hidden }
+  .barre .valeur { height: 100%; border-radius: 13px; background: var(--navy) }
+  .barre .montant { width: 150px; font-size: 16px; font-weight: 700; color: var(--navy) }
+
+  /* -------------------------------------------------------------- acteurs -- */
+  .acteurs { display: flex; gap: 16px }
+  .acteur { flex: 1; border-radius: 14px; border: 1.5px solid var(--filet); overflow: hidden }
+  .acteur .tete { padding: 14px 16px; color: #fff; font-size: 19px; font-weight: 700 }
+  .acteur .corps { padding: 14px 16px; font-size: 15.5px; color: var(--corps); line-height: 1.55 }
+  .acteur .badge {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    padding: 3px 9px; border-radius: 20px; margin-bottom: 10px;
+  }
+
+  /* ------------------------------------------------------------- pipeline -- */
+  .pipeline { display: flex; align-items: stretch; gap: 10px; margin-top: 6px }
+  .etape { flex: 1; text-align: center }
+  .etape .boite {
+    border-radius: 12px; padding: 16px 10px; font-size: 18px; font-weight: 700;
+    color: #fff; margin-bottom: 10px;
+  }
+  .etape .desc { font-size: 15px; color: var(--gris); line-height: 1.5 }
+  .fleche-h { align-self: center; color: var(--faible); font-size: 24px; padding: 0 2px }
+
+  /* --------------------------------------------------------------- chaine -- */
+  .chaine { display: flex; align-items: center; gap: 8px }
+  .maillon { flex: 1; border: 1.5px solid var(--filet); border-radius: 14px; padding: 18px 16px; background: #fff }
+  .maillon .num { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; color: var(--rouge); margin-bottom: 8px }
+  .maillon h4 { font-size: 19px; margin-bottom: 6px }
+  .maillon p { font-size: 15px; color: var(--gris); line-height: 1.5 }
+
+  /* ----------------------------------------------------------- avancement -- */
+  .jauge { height: 54px; border-radius: 10px; overflow: hidden; display: flex; margin: 10px 0 18px }
+  .jauge div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 19px; font-weight: 700 }
+
+  .legende { display: flex; gap: 28px; font-size: 16px; color: var(--corps) }
+  .legende span::before {
+    content: ""; display: inline-block; width: 14px; height: 14px;
+    border-radius: 4px; margin-right: 8px; vertical-align: -2px;
+  }
+  .legende .ok::before { background: var(--vert) }
+  .legende .partiel::before { background: var(--ambre) }
+  .legende .reste::before { background: var(--filet) }
+
+  /* --------------------------------------------------------------- piliers -- */
+  .piliers { display: flex; gap: 16px }
+  .pilier { flex: 1; border-top: 5px solid var(--navy); background: var(--fond); border-radius: 0 0 14px 14px; padding: 20px 18px }
+  .pilier:nth-child(2) { border-top-color: #2A4A73 }
+  .pilier:nth-child(3) { border-top-color: #3D6290 }
+  .pilier:nth-child(4) { border-top-color: var(--rouge) }
+  .pilier .q { font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: var(--rouge); margin-bottom: 8px }
+  .pilier h4 { font-size: 20px; margin-bottom: 10px }
+  .pilier p { font-size: 15.5px; color: var(--corps); line-height: 1.55 }
+
+  /* ---------------------------------------------------------- architecture -- */
+  .couche { border-radius: 14px; padding: 18px 22px; margin-bottom: 12px; display: flex; align-items: center; gap: 20px }
+  .couche .etiquette { width: 190px; font-size: 20px; font-weight: 700 }
+  .couche .detail { flex: 1; font-size: 16px; line-height: 1.5 }
+  .lien { text-align: center; font-size: 14px; color: var(--gris); margin: -6px 0 6px; letter-spacing: 1px }
+</style>
+
+<!-- ======================================================= 1 · CALENDRIER -->
+<section class="visuel" id="calendrier" style="width:1240px">
+  <div class="eyebrow">Déroulement du stage · 15 juin → 15 septembre</div>
+  <h2>Quatre phases, trois mois</h2>
+  <p class="sous">Les phases se recouvrent : plusieurs règles métier n'ont été arrêtées qu'à la vue d'un écran en fonctionnement.</p>
+
+  <div class="frise">
+    <div class="phase">
+      <div class="rail"></div><div class="puce">1</div>
+      <div class="periode">SEMAINES 1 À 4</div>
+      <h3>Conception</h3>
+      <ul><li>Étude de l'existant</li><li>Récits utilisateurs</li><li>Merise et UML</li><li>Maquettes et identité</li></ul>
+    </div>
+    <div class="phase">
+      <div class="rail"></div><div class="puce">2</div>
+      <div class="periode">SEMAINES 3 À 11</div>
+      <h3>Développement</h3>
+      <ul><li>Base de données</li><li>Interface de programmation</li><li>Interface web</li><li>Parcours par parcours</li></ul>
+    </div>
+    <div class="phase">
+      <div class="rail"></div><div class="puce">3</div>
+      <div class="periode">SEMAINES 5 À 12</div>
+      <h3>Tests</h3>
+      <ul><li>Campagne automatisée</li><li>Services réels</li><li>Intégration continue</li><li>Recette manuelle</li></ul>
+    </div>
+    <div class="phase">
+      <div class="puce">4</div>
+      <div class="periode">SEMAINES 10 À 13</div>
+      <h3>Déploiement</h3>
+      <ul><li>Intégration continue</li><li>Serveur privé virtuel</li><li>Exploitation</li><li>Données personnelles</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== 2 · MARCHÉ -->
+<section class="visuel" id="marche" style="width:1240px">
+  <div class="eyebrow">Le marché de l'enseignement privé au Maroc</div>
+  <h2>Un secteur massif, en croissance, et peu lisible pour les familles</h2>
+
+  <div class="chiffres" style="margin:26px 0 30px">
+    <div class="chiffre"><div class="valeur">1,26 M</div><div class="libelle">élèves dans le privé en 2025-2026,<br>sur 8,27 millions au total</div></div>
+    <div class="chiffre"><div class="valeur">6 922</div><div class="libelle">établissements privés en 2019-2020,<br>contre 3 861 dix ans plus tôt</div></div>
+    <div class="chiffre"><div class="valeur">20 Md</div><div class="libelle">de dirhams de chiffre d'affaires<br>pour le secteur</div></div>
+    <div class="chiffre"><div class="valeur">60,3 %</div><div class="libelle">des établissements concentrés<br>sur trois régions</div></div>
+  </div>
+
+  <div class="carte">
+    <div style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:var(--gris);margin-bottom:14px">
+      FOURCHETTES DE FRAIS ANNUELS OBSERVÉES, EN DIRHAMS
+    </div>
+    <div class="barres">
+      <div class="barre"><div class="nom">Privé marocain standard</div><div class="piste"><div class="valeur" style="width:15%"></div></div><div class="montant">10 à 30 k</div></div>
+      <div class="barre"><div class="nom">Privé marocain premium</div><div class="piste"><div class="valeur" style="width:30%;background:#2A4A73"></div></div><div class="montant">30 à 60 k</div></div>
+      <div class="barre"><div class="nom">Réseau français</div><div class="piste"><div class="valeur" style="width:40%;background:#3D6290"></div></div><div class="montant">30 à 80 k</div></div>
+      <div class="barre"><div class="nom">Britannique / international</div><div class="piste"><div class="valeur" style="width:100%;background:var(--rouge)"></div></div><div class="montant">60 à 200 k</div></div>
+    </div>
+    <p class="note" style="margin-top:8px">Hors inscription, transport, cantine et sorties. Les frais augmentent à chaque rentrée, sans grille publique permettant de comparer.</p>
+  </div>
+</section>
+
+<!-- ========================================================== 3 · ACTEURS -->
+<section class="visuel" id="acteurs" style="width:1300px">
+  <div class="eyebrow">Analyse des besoins</div>
+  <h2>Cinq acteurs, cinq périmètres qui ne se recouvrent pas</h2>
+  <p class="sous">Le périmètre de chacun est une décision de conception : ce qu'un rôle ne peut pas faire compte autant que ce qu'il peut faire.</p>
+
+  <div class="acteurs">
+    <div class="acteur">
+      <div class="tete" style="background:var(--gris)">Parent</div>
+      <div class="corps">
+        <span class="badge" style="background:var(--fond);color:var(--gris)">ANONYME</span><br>
+        Rechercher et comparer les établissements, consulter une fiche, contacter l'école, déposer un avis soumis à modération.
+      </div>
+    </div>
+    <div class="acteur">
+      <div class="tete" style="background:var(--navy)">Établissement</div>
+      <div class="corps">
+        <span class="badge" style="background:var(--navy-teinte);color:var(--navy)">CONNECTÉ</span><br>
+        Proposer des modifications de sa fiche, répondre aux avis, suivre ses demandes de contact, son audience et sa facturation.
+      </div>
+    </div>
+    <div class="acteur">
+      <div class="tete" style="background:#2A4A73">Secrétariat</div>
+      <div class="corps">
+        <span class="badge" style="background:var(--navy-teinte);color:var(--navy)">CONNECTÉ</span><br>
+        Traiter fiches, demandes et avis <b>sur tout le site</b>, dans la seule limite des permissions accordées, révocables à tout moment.
+      </div>
+    </div>
+    <div class="acteur">
+      <div class="tete" style="background:#3D6290">Commercial</div>
+      <div class="corps">
+        <span class="badge" style="background:var(--navy-teinte);color:var(--navy)">CONNECTÉ</span><br>
+        Suivre son portefeuille de prospects, planifier ses relances, reprendre les inscriptions en cours, consulter ses commissions.
+      </div>
+    </div>
+    <div class="acteur">
+      <div class="tete" style="background:var(--rouge)">Administration</div>
+      <div class="corps">
+        <span class="badge" style="background:var(--rouge-teinte);color:var(--rouge)">CONNECTÉ</span><br>
+        Publier les fiches, gérer comptes et permissions, facturer et encaisser, arbitrer la modération, consulter le journal d'audit.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4 · PIPELINE CRM -->
+<section class="visuel" id="pipeline-crm" style="width:1300px">
+  <div class="eyebrow">Gestion de la relation client</div>
+  <h2>Le pipeline de prospection</h2>
+  <p class="sous">Un prospect entre par un formulaire laissé en cours, un appel entrant ou une saisie manuelle. Il avance d'une étape à l'autre, et chaque passage est daté.</p>
+
+  <div class="pipeline">
+    <div class="etape"><div class="boite" style="background:var(--navy)">Nouveau</div><div class="desc">Le dossier vient d'entrer, personne ne l'a encore pris</div></div>
+    <div class="fleche-h">›</div>
+    <div class="etape"><div class="boite" style="background:#24416A">À contacter</div><div class="desc">Qualifié et attribué, l'appel reste à passer</div></div>
+    <div class="fleche-h">›</div>
+    <div class="etape"><div class="boite" style="background:#2A4A73">Chaud</div><div class="desc">L'établissement a manifesté son intérêt</div></div>
+    <div class="fleche-h">›</div>
+    <div class="etape"><div class="boite" style="background:var(--ambre)">Relance</div><div class="desc">Un rappel est programmé à une date précise</div></div>
+    <div class="fleche-h">›</div>
+    <div class="etape"><div class="boite" style="background:var(--vert)">Transformé</div><div class="desc">Devenu client : la facturation prend le relais</div></div>
+    <div class="etape" style="max-width:150px"><div class="boite" style="background:var(--faible)">Perdu</div><div class="desc">Conservé avec son motif, jamais supprimé</div></div>
+  </div>
+
+  <div class="carte" style="margin-top:26px;background:var(--navy-teinte);border-color:#C9D8EA">
+    <p class="note" style="color:var(--navy)">
+      <b>L'attribution d'un dossier est un acte d'administration, pas un libre-service.</b>
+      Laisser un conseiller s'attribuer lui-même un prospect reviendrait à le laisser s'attribuer la commission qui en découlera.
+      Seule exception arbitrée par le client : une inscription laissée en cours sur le site appartient au premier conseiller qui s'en saisit, et le second reçoit un refus explicite.
+    </p>
+  </div>
+</section>
+
+<!-- ====================================================== 5 · FACTURATION -->
+<section class="visuel" id="facturation" style="width:1300px">
+  <div class="eyebrow">Du prospect à l'encaissement</div>
+  <h2>Trois gestes distincts, et une commission qui attend son contrôle</h2>
+
+  <div style="display:flex;gap:34px;margin-top:24px">
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:var(--gris);margin-bottom:14px">LA CHAÎNE DE FACTURATION</div>
+      <div class="pipeline">
+        <div class="etape"><div class="boite" style="background:var(--navy)">Contrat</div><div class="desc">Formule et tarif négocié</div></div>
+        <div class="fleche-h">›</div>
+        <div class="etape"><div class="boite" style="background:#2A4A73">Facture</div><div class="desc">Numéro continu, sous verrou</div></div>
+        <div class="fleche-h">›</div>
+        <div class="etape"><div class="boite" style="background:var(--vert)">Encaissement</div><div class="desc">Enregistré à part</div></div>
+      </div>
+      <p class="note" style="margin-top:16px">Les fondre en un seul bouton aurait écrit dans les comptes un règlement qui n'a pas eu lieu.</p>
+    </div>
+
+    <div style="width:2px;background:var(--filet)"></div>
+
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:var(--gris);margin-bottom:14px">LA COMMISSION DU COMMERCIAL</div>
+      <div class="pipeline">
+        <div class="etape"><div class="boite" style="background:var(--ambre)">À valider</div><div class="desc">Créée à l'émission de la facture</div></div>
+        <div class="fleche-h">›</div>
+        <div class="etape"><div class="boite" style="background:#2A4A73">Validée</div><div class="desc">Après contrôle de la direction</div></div>
+        <div class="fleche-h">›</div>
+        <div class="etape"><div class="boite" style="background:var(--vert)">Réglée</div><div class="desc">Versée au conseiller</div></div>
+      </div>
+      <p class="note" style="margin-top:16px">Une commission versée avant contrôle se reprend mal : le taux est propre à chaque commercial, et les planchers de tarification ne se franchissent que vers le haut.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================== 6 · LIVRAISON -->
+<section class="visuel" id="livraison" style="width:1300px">
+  <div class="eyebrow">Déploiement</div>
+  <h2>Du poste de travail au serveur, sans geste manuel sur la machine</h2>
+
+  <div class="chaine" style="margin-top:22px">
+    <div class="maillon">
+      <div class="num">01</div><h4>Git et GitHub</h4>
+      <p>Une branche par tâche, un message par intention. La branche principale reste toujours en état de fonctionner.</p>
+    </div>
+    <div class="fleche-h">›</div>
+    <div class="maillon">
+      <div class="num">02</div><h4>Intégration continue</h4>
+      <p>Chaque proposition monte une base de données et un serveur de sessions neufs, applique le schéma, sème, puis joue les 451 tests.</p>
+    </div>
+    <div class="fleche-h">›</div>
+    <div class="maillon">
+      <div class="num">03</div><h4>Version candidate</h4>
+      <p>Une version ne part en production que si la totalité des tests est passée sur une base neuve. Aucune exception, y compris pour une correction d'une ligne.</p>
+    </div>
+    <div class="fleche-h">›</div>
+    <div class="maillon">
+      <div class="num">04</div><h4>Serveur privé virtuel</h4>
+      <p>Le serveur ne compile rien : il reçoit une version déjà éprouvée, et la met en service.</p>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:18px;margin-top:26px">
+    <div class="carte" style="flex:1;background:var(--vert-teinte);border-color:#BFE3CD">
+      <div style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:#1F7A45;margin-bottom:10px">VÉRIFIÉ</div>
+      <p class="note" style="color:#165A33">Intégration continue sur chaque proposition, contrôles de santé des services, durcissement du serveur (clé seule, pare-feu à trois ports, bannissement des tentatives), éléments techniques de la déclaration des données personnelles.</p>
+    </div>
+    <div class="carte" style="flex:1;background:var(--ambre-teinte);border-color:#EBD7AC">
+      <div style="font-size:14px;font-weight:700;letter-spacing:1.4px;color:#8A5712;margin-bottom:10px">RESTE À ÉPROUVER SUR LE SERVEUR DÉFINITIF</div>
+      <p class="note" style="color:#6B4410">Chiffrement du transport et serveur frontal, renouvellement automatique des certificats, déploiement de bout en bout, restauration d'une sauvegarde.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 7 · AVANCEMENT -->
+<section class="visuel" id="avancement" style="width:1240px">
+  <div class="eyebrow">Où en est le projet</div>
+  <h2>37 écrans sur 45 sont achevés</h2>
+
+  <div class="jauge">
+    <div style="flex:37;background:var(--vert)">37 complets</div>
+    <div style="flex:7;background:var(--ambre)">7 partiels</div>
+    <div style="flex:1;background:var(--filet);color:var(--gris)">1</div>
+  </div>
+  <div class="legende">
+    <span class="ok">Écran construit et éprouvé</span>
+    <span class="partiel">Écran construit, en attente d'une décision du client</span>
+    <span class="reste">Écran non commencé</span>
+  </div>
+
+  <div class="carte" style="margin-top:24px">
+    <p class="note" style="font-size:18px;color:var(--encre)">
+      <b>La chaîne complète fonctionne de bout en bout :</b> un établissement peut être démarché, qualifié, référencé, facturé puis publié ;
+      une famille peut le trouver, consulter sa fiche, le contacter et l'évaluer ; l'exploitant peut piloter, modérer et conserver la trace de chaque décision.
+    </p>
+  </div>
+
+  <div class="chiffres" style="margin-top:26px">
+    <div class="chiffre"><div class="valeur">33</div><div class="libelle">entités de données</div></div>
+    <div class="chiffre"><div class="valeur">135</div><div class="libelle">routes exposées</div></div>
+    <div class="chiffre"><div class="valeur">18</div><div class="libelle">modules fonctionnels</div></div>
+    <div class="chiffre"><div class="valeur">44</div><div class="libelle">composants d'interface</div></div>
+    <div class="chiffre"><div class="valeur">451</div><div class="libelle">tests passants</div></div>
+  </div>
+</section>
+
+<!-- =================================================== 8 · CONTRÔLE D'ACCÈS -->
+<section class="visuel" id="controle-acces" style="width:1300px">
+  <div class="eyebrow">Sécurité</div>
+  <h2>Quatre questions posées avant qu'une route protégée ne s'exécute</h2>
+  <p class="sous">Elles sont posées de façon transversale, et non réécrites route par route : c'est ce qui évite l'oubli ponctuel qui ouvrirait un accès sans que rien ne le signale.</p>
+
+  <div class="piliers">
+    <div class="pilier">
+      <div class="q">QUESTION 1</div><h4>Qui êtes-vous ?</h4>
+      <p>Le mot de passe n'est jamais conservé : seule une empreinte produite par une fonction de dérivation lente, avec un sel propre à chaque compte, est stockée. La comparaison se fait en temps constant.</p>
+    </div>
+    <div class="pilier">
+      <div class="q">QUESTION 2</div><h4>Votre session est-elle encore valable ?</h4>
+      <p>La session vit côté serveur, le cookie est inaccessible au script de la page, un jeton distinct accompagne chaque écriture. Une suspension détruit la session sans attendre son expiration.</p>
+    </div>
+    <div class="pilier">
+      <div class="q">QUESTION 3</div><h4>En avez-vous le droit ?</h4>
+      <p>Le rôle d'abord, puis la permission exigée par l'écran. Une permission accordée ouvre son écran sur tout le site ; révoquée, elle le referme immédiatement.</p>
+    </div>
+    <div class="pilier">
+      <div class="q">QUESTION 4</div><h4>Que contient la requête ?</h4>
+      <p>Un champ non déclaré fait échouer la requête. C'est ce qui écarte par construction les attributs de plateforme d'une charge utile cliente, sans règle écrite pour chacun.</p>
+    </div>
+  </div>
+
+  <div class="carte" style="margin-top:22px;background:var(--rouge-teinte);border-color:#F2C7CB">
+    <p class="note" style="color:#A61B29;font-size:18px">
+      <b>Une interface qui masque un bouton ne protège rien.</b> Tout contrôle est porté par le serveur ; l'interface ne fait que refléter ce que le serveur autorise déjà.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 9 · ARCHITECTURE -->
+<section class="visuel" id="architecture" style="width:1180px">
+  <div class="eyebrow">Architecture technique</div>
+  <h2>Une interface sans pouvoir, une API qui porte seule les règles</h2>
+
+  <div style="margin-top:24px">
+    <div class="couche" style="background:var(--navy-teinte);border:1.5px solid #C9D8EA">
+      <div class="etiquette" style="color:var(--navy)">Interface web</div>
+      <div class="detail" style="color:var(--navy)">Application de pages, rendu dans le navigateur. Elle affiche, elle saisit, elle ne décide de rien.</div>
+    </div>
+    <div class="lien">↓ &nbsp; requêtes chiffrées · enveloppe unique de réponse</div>
+
+    <div class="couche" style="background:var(--navy);color:#fff">
+      <div class="etiquette">Interface de programmation</div>
+      <div class="detail">Les 27 règles de gestion, les sessions, les autorisations, la validation des entrées et la journalisation. Le seul endroit où une décision est prise.</div>
+    </div>
+    <div class="lien">↓ &nbsp; accès typé · transactions et verrous de ligne</div>
+
+    <div style="display:flex;gap:14px">
+      <div class="couche" style="flex:1;background:var(--fond);border:1.5px solid var(--filet)">
+        <div class="etiquette">Base relationnelle</div>
+        <div class="detail" style="color:var(--corps)">Comptes, fiches, avis, factures, journal. 33 entités, contraintes d'intégrité et unicité.</div>
+      </div>
+      <div class="couche" style="flex:1;background:var(--fond);border:1.5px solid var(--filet)">
+        <div class="etiquette">Serveur de sessions</div>
+        <div class="detail" style="color:var(--corps)">Sessions révocables à la seconde et limitation du débit des requêtes.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="carte" style="margin-top:20px">
+    <p class="note"><b>Le contrat d'échange.</b> Toute réponse porte la même enveloppe : les données, leurs métadonnées, les liens de pagination.
+    Les erreurs portent un code stable destiné au programme et un message en français affiché tel quel. Identifiants et montants circulent en chaînes de caractères, pour qu'aucun centime ne se perde en route.</p>
+  </div>
+</section>
+
+<!-- =========================================================== 10 · TESTS -->
+<section class="visuel" id="tests" style="width:1240px">
+  <div class="eyebrow">Campagne de vérification</div>
+  <h2>451 tests, joués contre de véritables services</h2>
+
+  <div style="display:flex;gap:18px;margin-top:22px">
+    <div class="carte" style="flex:1">
+      <div style="font-size:40px;font-weight:700;color:var(--navy)">Intégration</div>
+      <p class="note" style="margin-top:10px">plutôt qu'unitaire. L'application entière est démarrée et interrogée par de vraies requêtes : c'est le comportement observable qui est vérifié, pas une fonction isolée de son contexte.</p>
+    </div>
+    <div class="carte" style="flex:1">
+      <div style="font-size:40px;font-weight:700;color:var(--navy)">Services réels</div>
+      <p class="note" style="margin-top:10px">et jamais une base allégée. Transactions, contraintes d'unicité et verrous de ligne n'existent que sur le vrai moteur ; les éprouver ailleurs n'aurait rien prouvé.</p>
+    </div>
+    <div class="carte" style="flex:1">
+      <div style="font-size:40px;font-weight:700;color:var(--navy)">Invariants</div>
+      <p class="note" style="margin-top:10px">plutôt que valeurs figées. « Ce compteur a augmenté d'une unité », « cette fiche n'apparaît pas dans la liste » : un test qui attend un décompte exact passe une fois, puis échoue.</p>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:18px;margin-top:18px">
+    <div class="carte" style="flex:1;background:var(--vert-teinte);border-color:#BFE3CD">
+      <p class="note" style="color:#165A33"><b>24 suites, 451 tests, tous passants.</b> Zéro erreur de types et zéro alerte d'analyse statique, seuil fixé à aucun avertissement toléré.</p>
+    </div>
+    <div class="carte" style="flex:1">
+      <p class="note"><b>Trois invariants protégés par verrou</b> sont éprouvés avec des clients distincts : le plafond de vues jamais dépassé, la numérotation des factures sans trou ni doublon, et l'unicité de la proposition de fiche en attente.</p>
+    </div>
+  </div>
+</section>
+</html>

@@ -653,24 +653,33 @@ describe('Back-office admin — fiches et galerie (intégration)', () => {
     });
 
     /**
-     * RG05 — la portée déléguée vaut aussi pour la galerie.
-     *
-     * Yassine porte `fiches` et `contacts` ; le test vérifie qu'il PEUT, là où
-     * une portée absente refuserait. Sans cette assertion, on ne saurait pas
-     * si le décorateur `@PorteeEspace(fiches)` a bien été posé sur ces routes.
+     * LE SECRÉTARIAT N'ENTRE PLUS DANS CET ESPACE depuis le 13 octobre 2026 :
+     * il est le personnel du SITE, et sa portée `fiches` lui ouvre TOUTES les
+     * galeries depuis le back-office, pas celle d'une école rattachée.
      */
-    it('autorise un secrétariat qui porte la portée « fiches »', async () => {
+    it('refuse un secrétariat, même porteur de la portée « fiches » (RG25)', async () => {
       const yassine = await connecte('yassine.b@ecoles360.com');
 
-      await yassine.get('/mon-espace/fiche/photos').expect(200);
+      await yassine.get('/mon-espace/fiche/photos').expect(403);
     });
 
-    it('journalise avec le rôle réel de l’acteur, pas « établissement »', async () => {
+    /**
+     * ET IL LA RETROUVE CÔTÉ BACK-OFFICE, sur n'importe quelle fiche — avec
+     * son VRAI RÔLE au journal.
+     *
+     * Le rôle journalisé était écrit `superadmin` en dur sur ces routes : la
+     * trace aurait attribué à l'administration un geste qu'un secrétariat
+     * venait de faire, et la relecture du journal (RG15) aurait été fausse
+     * sans que rien ne le signale.
+     */
+    it('ouvre la galerie de n’importe quelle fiche à la portée « fiches », et journalise son rôle', async () => {
       const yassine = await connecte('yassine.b@ecoles360.com');
       const fiche = await ficheDuCompte();
 
+      await yassine.get(`/admin/etablissements/${fiche.id}/photos`).expect(200);
+
       const galerie = await yassine
-        .post('/mon-espace/fiche/photos')
+        .post(`/admin/etablissements/${fiche.id}/photos`)
         .attach('photos', png(), 'salle-informatique.png')
         .expect(201);
 
@@ -683,7 +692,7 @@ describe('Back-office admin — fiches et galerie (intégration)', () => {
 
       expect(trace!.role_acteur).toBe('secretariat');
 
-      await yassine.delete(`/mon-espace/fiche/photos/${ajoutee.id}`).expect(200);
+      await yassine.delete(`/admin/etablissements/${fiche.id}/photos/${ajoutee.id}`).expect(200);
     });
 
     it('refuse de remplacer la photo d’une autre école', async () => {

@@ -1,0 +1,208 @@
+%==============================================================================
+%  Questions du jury — anticipation et réponses
+%
+%  Compilation : pdflatex questions.tex
+%  Produit par docs/soutenance/questions.mjs : corriger là-bas, pas ici.
+%==============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.2cm,top=2.4cm,bottom=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+
+\definecolor{navy}{HTML}{1D3557}
+\definecolor{rouge}{HTML}{E63946}
+\definecolor{gris}{HTML}{5A6472}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{navy}\bfseries\small Questions du jury}
+\fancyhead[R]{\color{gris}\small ecoles360.com \;·\; 45 questions}
+\fancyfoot[C]{\color{gris}\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\partie}[1]{%
+  \vspace{10pt}{\color{navy}\rule{\linewidth}{1.4pt}}\par\vspace{2pt}%
+  {\color{navy}\bfseries\large #1}\par\vspace{6pt}}
+
+\newcommand{\question}[1]{%
+  \vspace{8pt}\noindent{\color{rouge}\rule{2pt}{10pt}}\;{\color{navy}\bfseries #1}\par\vspace{2pt}}
+
+\newcommand{\rappel}[1]{%
+  \par\vspace{3pt}\hspace{14pt}{\color{gris}\itshape\footnotesize— #1}\par}
+
+\begin{document}
+
+{\color{gris}\itshape Les réponses sont écrites comme on les dirait, en deux à cinq
+phrases. Une réponse apprise par cœur s'entend ; une réponse de trois minutes
+coûte deux autres questions. Les limites y sont écrites aussi : un jury ne
+sanctionne pas ce qui n'a pas été fait, il sanctionne ce qu'on prétend avoir fait.}
+
+\partie{Sur le sujet et le modèle économique}
+
+\question{Des annuaires d’écoles, il en existe déjà. Qu’apportez-vous de plus ?}
+Les annuaires généralistes donnent des coordonnées, pas de quoi comparer : ni frais, ni cycles, ni langues décrits de la même façon. Le concurrent le plus abouti du secteur fait mieux, mais il ne couvre que trente-sept écoles à Casablanca, quand un annuaire généraliste en affiche quatre cent quatre-vingt-trois, et son parcours s’arrête au lycée. Notre créneau, c’est le parcours complet, de la crèche au supérieur, avec des avis vérifiés et une fiche normalisée. C’est la ligne que personne ne remplit dans la grille comparative.
+
+\question{Comment le site gagne-t-il de l’argent si tout est gratuit ?}
+Il est gratuit pour les familles, et c’est une condition de son fonctionnement : dès qu’on demande une inscription pour voir une information, on perd les parents. Les recettes viennent des établissements, sous quatre formes : un abonnement, un paiement à la vue, une mise en avant sponsorisée, et les commissions des commerciaux sur ces ventes. C’est exactement le modèle que l’entreprise fait déjà fonctionner sur son annuaire d’auto-écoles.
+
+\question{Comment allez-vous remplir le catalogue au lancement ? Un annuaire vide ne sert à rien.}
+C’est le point le plus sensible du lancement, et il est identifié comme tel. La réponse prévue est d’amorcer le catalogue à partir des listes officielles d’établissements autorisés, puis d’inviter les écoles à enrichir leur fiche. Le fichier de départ fait partie des points qui attendent une décision du client : c’est lui qui dispose des données.
+\rappel{Ne pas promettre un volume. Le fichier d’amorçage n’est pas encore fourni.}
+
+\question{Pourquoi cette entreprise vous a-t-elle confié un projet complet ?}
+Parce qu’elle avait déjà le modèle, pas le produit. J2HB exploite un annuaire d’auto-écoles depuis plusieurs années : elle savait ce qu’elle voulait obtenir, et cherchait quelqu’un pour le transposer sur un secteur plus riche. Mon encadrant en entreprise a tenu le rôle de porteur fonctionnel tout au long du stage, et c’est lui qui a tranché les règles métier.
+
+\question{Le nom « écoles360 » : pourquoi ce choix ?}
+Il associe l’objet du service aux écoles, et le « 360 » à l’idée d’une vue complète : un établissement présenté sous tous ses aspects, et un parcours suivi de la crèche au supérieur. C’est aussi ce qui nous distingue du concurrent, qui s’arrête au lycée. Le nom et le logo existaient avant mon arrivée ; j’ai construit l’identité visuelle autour.
+
+\partie{Sur la conception}
+
+\question{Pourquoi avoir utilisé Merise et UML ? L’un des deux ne suffisait-il pas ?}
+Ils ne répondent pas à la même question. Merise m’a servi à stabiliser les données : quelles entités existent, et comment elles se relient. UML m’a servi à décrire les comportements : qui déclenche quoi, dans quel ordre, et par quels états passe une fiche ou un avis. J’ai fait Merise d’abord, parce qu’une erreur sur le modèle de données coûte beaucoup plus cher à corriger qu’une erreur sur un enchaînement d’écrans.
+
+\question{Trente-trois entités, n’est-ce pas beaucoup pour un annuaire ?}
+C’est ce que le périmètre impose. Un annuaire d’auto-écoles aurait besoin de beaucoup moins. Ici, une même fiche peut couvrir sept types d’établissement et plusieurs cycles, avec des filières, des langues, des activités, des photos, des horaires. Et le produit ne s’arrête pas à la fiche : il porte aussi la prospection, la facturation, les permissions et le journal d’audit. Chaque bloc métier apporte ses entités.
+
+\question{D’où viennent vos vingt-sept règles de gestion ? Les avez-vous inventées ?}
+Non, et c’est un point sur lequel j’ai été strict. Elles viennent des livrables du projet et des arbitrages du client. Quand une règle manquait ou que deux documents se contredisaient — ce qui est arrivé sur treize points — je l’ai écrit et soumis, plutôt que de trancher seul. Une règle inventée compile, passe les tests, et ne se découvre qu’à la recette : c’est le moment le plus coûteux pour s’en apercevoir.
+
+\question{Pourquoi séparer l’interface web de l’interface de programmation ?}
+Pour qu’il n’y ait qu’un seul endroit où une décision est prise. L’interface affiche et saisit, elle ne décide de rien : si elle masque un bouton, cela ne protège rien, puisqu’on peut appeler le serveur directement. En plaçant les vingt-sept règles, les sessions et les autorisations dans l’interface de programmation, j’ai un seul endroit à vérifier et un seul endroit à tester.
+
+\question{Qu’est-ce qu’un système de design, et pourquoi en faire un pour un projet de trois mois ?}
+C’est un ensemble de décisions nommées et documentées : les couleurs, les tailles de texte, les arrondis, les espacements, et une bibliothèque de composants réutilisables. Sans cela, les interfaces développées écran par écran dérivent : les teintes et les espacements se multiplient jusqu’à ce que plus rien ne se ressemble. Avec quarante-cinq écrans à produire en trois mois, c’est l’investissement qui se rentabilise le plus vite.
+
+\question{Vous avez fait des maquettes en noir et blanc. N’est-ce pas du temps perdu ?}
+C’est l’inverse. Tant qu’il n’y a pas de couleur, on discute la structure et la hiérarchie de l’information, pas l’apparence. Plusieurs décisions sont nées à ce stade, dont la séparation entre la file des demandes de contact et le suivi commercial, qui occupaient d’abord le même écran. Et parce que les écrans ont été arbitrés avant le développement, aucune reprise n’a été nécessaire ensuite pour une raison d’apparence.
+
+\partie{Sur les choix techniques}
+
+\question{Pourquoi ces technologies plutôt que d’autres ?}
+Chaque choix répond à une contrainte du sujet. Un typage statique des deux côtés, parce qu’une interface qui affiche un champ inexistant doit échouer à la compilation, pas en production. Un cadriciel à modules et intercepteurs côté serveur, pour que les contrôles de session, de rôle et de permission s’appliquent de façon transversale au lieu d’être réécrits route par route. Une base relationnelle, parce que les transactions, les contraintes d’unicité et les verrous sont exactement ce sur quoi reposent les règles du produit.
+
+\question{Que se passe-t-il si deux personnes font la même action en même temps ?}
+Trois endroits du produit ne supportent pas la concurrence, et ils sont protégés par des verrous de ligne, à l’intérieur d’une transaction. Le comptage des vues, pour que le plafond mensuel ne soit jamais dépassé. La numérotation des factures, qui doit former une séquence continue, sans trou ni doublon. Et l’unicité de la proposition de fiche en attente. Dans les trois cas, une lecture suivie d’une écriture aurait laissé passer deux requêtes simultanées. Ces trois invariants sont éprouvés par des tests avec des clients distincts.
+
+\question{Comment stockez-vous les mots de passe ?}
+Ils ne sont jamais conservés. On stocke une empreinte produite par une fonction de dérivation lente, avec un sel propre à chaque compte. À la connexion, l’empreinte est recalculée et comparée en temps constant, pour qu’aucune information ne filtre par la durée de la réponse. Même avec un accès complet à la base, on ne peut pas remonter aux mots de passe.
+
+\question{Pourquoi faire circuler les identifiants et les montants en chaînes de caractères ?}
+Parce que les nombres du langage côté navigateur perdent en précision au-delà d’un certain rang. Un identifiant long arrondi désignerait un autre établissement, et un montant arrondi fausserait une facture. En les transmettant comme du texte, on garantit que ce qui part de la base est exactement ce qui arrive à l’écran.
+
+\question{Comment gérez-vous les photos des établissements ?}
+Les images ne sont jamais mises en base : seul leur chemin y est conservé. Le fichier est écrit sur le disque, sous un nom tiré au sort — jamais celui fourni par le client, qui pourrait servir à écraser un fichier existant. Et le type de l’image est vérifié sur la signature réelle de ses premiers octets, pas sur le type déclaré dans la requête, qui n’engage que celui qui l’envoie.
+
+\question{Et si la base de données tombe ?}
+Une sauvegarde quotidienne de la base et des médias est prévue, conservée en dehors du serveur, et la procédure de remise en service est documentée pas à pas. Je dois être honnête sur un point : je n’ai pas pu éprouver une restauration réelle, faute d’un serveur définitif pendant le stage. Et une sauvegarde qu’on n’a jamais restaurée n’est pas encore une sauvegarde — c’est pour cela que je l’annonce « à éprouver » et non « faite ».
+
+\question{Combien d’utilisateurs le site supporte-t-il ?}
+Je ne l’ai pas mesuré, donc je ne donnerai pas de chiffre. Ce qui est en place côté conception : les listes sont paginées, les images servies à la taille utile, les requêtes les plus fréquentes appuyées sur des index, et une limitation de débit protège les routes sensibles. La campagne de mesure sous charge fait partie des perspectives à court terme.
+\rappel{Ne jamais improviser un nombre d’utilisateurs. « Je ne l’ai pas mesuré » est la bonne réponse.}
+
+\partie{Sur la sécurité et les données personnelles}
+
+\question{Comment protégez-vous les données des familles ?}
+Quatre contrôles s’enchaînent avant qu’une route protégée ne s’exécute : la validité de la session, le rôle du compte, la permission exigée, et la conformité de la requête. Ils sont appliqués de façon transversale, pas route par route, ce qui évite l’oubli ponctuel qui ouvrirait un accès sans que rien ne le signale. Côté données, aucune demande de contact n’est acceptée sans consentement explicite, et les traces d’audience ne contiennent ni identifiant de visiteur ni adresse réseau.
+
+\question{Qu’avez-vous fait concrètement pour la loi 09-08 ?}
+Quatre choses. J’ai recensé ce qui est collecté et pourquoi. J’ai rendu le consentement explicite et bloquant : la case n’est pas pré-cochée et son refus empêche le dépôt. J’ai défini une durée de conservation par catégorie, et le journal d’audit est purgé au-delà de trois ans. Enfin, j’ai réuni les éléments techniques du dossier de déclaration. Le dépôt lui-même relève de l’entreprise, qui est le responsable de traitement — ce n’est pas au stagiaire de le signer.
+
+\question{Comment empêchez-vous un établissement de se déclarer lui-même « vérifié » ?}
+Par la validation des entrées, et non par une règle écrite pour chaque attribut. Tout champ non déclaré dans la description d’une requête la fait échouer. Comme les attributs de plateforme — sponsorisé, vérifié, premium, note moyenne — ne figurent dans aucune description de charge utile cliente, toute tentative de les transmettre est rejetée automatiquement. C’est la règle vingt-sept, et elle est satisfaite par construction.
+
+\question{Et si quelqu’un publie un faux avis, ou un avis diffamatoire ?}
+Un avis naît en attente de modération : il n’est jamais public avant d’avoir été lu. La note moyenne n’est recalculée qu’au moment de la décision, donc un avis en attente n’influence rien. L’établissement dispose en plus d’un droit de réponse public, et peut signaler un avis, ce qui le remet dans la file de modération.
+
+\question{Avez-vous traité les attaques classiques : injection, script injecté, falsification de requête ?}
+L’injection est écartée par l’accès typé à la base, qui construit des requêtes paramétrées et ne concatène jamais de texte. Le script injecté est écarté par la bibliothèque d’interface, qui échappe par défaut tout ce qu’elle affiche. La falsification de requête inter-sites est écartée par un jeton distinct, exigé à chaque écriture, et par un cookie de session inaccessible au script de la page.
+
+\question{Avez-vous fait auditer la sécurité par quelqu’un d’autre ?}
+Non, et c’est une limite que j’assume. J’ai appliqué les recommandations publiques sur l’authentification et la gestion de session, et j’ai écrit des tests qui échouent si un contrôle disparaît. Mais une revue par un tiers reste à faire : on ne peut pas auditer son propre travail. Elle figure dans les perspectives à moyen terme.
+
+\question{Pourquoi répondre « introuvable » plutôt que « interdit » sur une fiche non validée ?}
+Parce que répondre « interdit » confirme que la ressource existe. Sur un annuaire, cela permettrait de découvrir qu’un établissement est en cours de référencement avant qu’il ne l’ait annoncé. La règle est donc : on ne confirme jamais l’existence de ce qu’on n’a pas le droit de voir. Elle vaut pour les brouillons, les fiches non validées et les avis en attente.
+
+\partie{Sur les tests et la qualité}
+
+\question{Quatre cent cinquante et un tests : quel est votre taux de couverture ?}
+Je ne l’ai pas mesuré en pourcentage de lignes, et je préfère le dire. Ce que je peux affirmer, c’est que les règles les plus structurantes ont chacune leur scénario, et que ces scénarios vérifient un comportement observable : une fiche non validée répond introuvable, une proposition double est refusée, un compte suspendu perd sa session. Un taux de couverture élevé sur des tests qui n’affirment rien ne prouverait pas grand-chose.
+\rappel{Ne pas annoncer de pourcentage : il n’a pas été calculé.}
+
+\question{Pourquoi des tests d’intégration plutôt que des tests unitaires ?}
+Parce que ce que je dois garantir, ce sont des règles métier, et une règle se vérifie sur le comportement complet, pas sur une fonction isolée de son contexte. Je démarre donc l’application entière et je l’interroge par de vraies requêtes. Cela coûte plus cher à l’exécution, mais un test unitaire qui passe pendant que la règle est contournée ailleurs ne sert à rien.
+
+\question{Vous testez contre une vraie base de données ? Ce n’est pas lourd ?}
+Si, c’est plus lent. Mais les transactions, les contraintes d’unicité et les verrous de ligne n’existent que sur le vrai moteur. Les éprouver sur une base allégée n’aurait rien prouvé, et c’est précisément sur ces trois mécanismes que reposent les invariants du produit. Le même choix vaut pour le serveur de sessions.
+
+\question{Avez-vous testé l’interface ?}
+Pas automatiquement. L’interface est vérifiée par une recette manuelle, jouée avec un compte de chaque rôle, sur ce que les tests ne savent pas juger : la lisibilité, l’enchaînement des écrans, le rendu sur téléphone. Les tests automatisés portent sur le serveur, c’est-à-dire là où sont les règles.
+
+\question{Qu’est-ce qui vous garantit qu’une modification ne casse rien ?}
+Chaque proposition de modification déclenche une chaîne d’intégration continue, qui monte une base de données et un serveur de sessions neufs, applique le schéma, charge un jeu de données, puis joue les quatre cent cinquante et un tests. Si un seul échoue, la modification n’entre pas. Et le seuil est fixé à zéro avertissement toléré sur l’analyse statique.
+
+\partie{Sur l’état du projet}
+
+\question{Le site est-il en ligne ?}
+Pas encore ouvert au public. L’application fonctionne de bout en bout sur l’environnement de démonstration, celui que je viens de vous montrer. La mise en production proprement dite a été prise en charge par d’autres personnes de l’équipe ; de mon côté, j’ai préparé ce qui en dépend : la procédure d’installation, les contrôles de santé et les éléments de la déclaration des données personnelles.
+\rappel{Adapter cette phrase à la répartition réelle du travail dans l’équipe.}
+
+\question{Trente-sept écrans sur quarante-cinq : pourquoi pas quarante-cinq ?}
+Parce que huit écrans dépendent de décisions qui ne m’appartiennent pas. Neuf points attendent un arbitrage du client ou une information que lui seul détient : la place du paiement à la vue au regard de la règle de publication, les montants des planchers de tarification, la définition de deux indicateurs, un compte d’envoi de courriel, les mentions légales de l’entreprise, le fichier d’alimentation du catalogue. Je les ai consignés avec leurs options plutôt que de décider à sa place.
+
+\question{N’est-ce pas une façon élégante de dire que ce n’est pas fini ?}
+La chaîne principale fonctionne de bout en bout : un établissement peut être démarché, qualifié, référencé, facturé puis publié ; une famille peut le trouver, le contacter et l’évaluer ; l’exploitant peut piloter, modérer et tracer. Ce qui manque n’est pas du travail inabouti, ce sont des décisions. Et sur un produit qui sera exploité, décider à la place du client est précisément l’erreur à ne pas commettre.
+
+\question{Combien de temps faudrait-il pour terminer ?}
+Une fois les décisions prises, les huit écrans restants représentent de l’ordre de deux semaines. Le reste du temps n’est pas du développement : c’est la mesure de performance, la revue de sécurité par un tiers et la restauration éprouvée d’une sauvegarde. Je donne cet ordre de grandeur sous réserve, puisqu’il dépend des arbitrages qui restent à rendre.
+
+\question{Quelle a été votre part exacte dans ce travail ?}
+La conception, le développement de l’interface et du serveur, la base de données et la campagne de tests. L’identité du produit — le nom, le logo — existait avant moi, et j’ai construit la charte visuelle et le système de design autour. Les règles métier viennent du client, qui les a arbitrées au fil du stage. Et la mise en production a été prise en charge par d’autres personnes de l’équipe.
+\rappel{Adapter à la répartition réelle. Une réponse qui s’attribue le travail d’autrui se retourne toujours contre celui qui la donne.}
+
+\partie{Sur votre apprentissage}
+
+\question{Qu’est-ce qui a été le plus difficile ?}
+La correction du modèle en cours de route. J’avais conçu le secrétariat comme l’employé d’une école, rattaché à sa fiche ; le client a corrigé : c’est le personnel du site, et une permission vaut pour tout le catalogue. La conséquence a traversé toutes les couches — le modèle de données, les routes, les écrans, les libellés. Ce que j’en retiens, c’est qu’une erreur de modèle coûte d’autant plus cher qu’elle est découverte tard.
+
+\question{Qu’auriez-vous fait différemment ?}
+Deux choses. J’aurais fait valider le modèle des rôles et des permissions par le client dès la première semaine, en le lui montrant sur un écran plutôt que sur un document — c’est ce qui aurait évité la correction du secrétariat. Et j’aurais rendu les erreurs techniques visibles plus tôt : j’ai perdu du temps à douter de mon code alors que le problème venait de l’environnement de développement.
+
+\question{Qu’est-ce que ce stage vous a appris que l’école ne vous avait pas appris ?}
+La différence entre faire fonctionner un programme et en répondre. Un prototype se juge à ce qu’il montre ; un produit destiné à l’exploitation se juge à ce qu’il refuse, à ce qu’il trace et à ce qu’il laisse vérifier. Les notions d’authentification, de session, de contrôle d’accès et de protection des données, que j’avais vues en cours, ont trouvé ici un terrain où chacune devait produire un comportement observable et testable.
+
+\question{Si vous deviez retenir une seule chose de ce projet ?}
+Qu’une règle non testée n’est pas une règle. Tant qu’aucun test n’échoue lorsqu’on la contredit, ce n’est qu’une intention, et elle finira par être contournée sans que personne ne s’en aperçoive. Les quatre cent cinquante et un tests ne mesurent pas une qualité : ils rendent les règles opposables.
+
+\question{Avez-vous travaillé seul ?}
+Sur la conception et le développement, oui, avec un encadrement fonctionnel serré : mon encadrant en entreprise tranchait les règles, et deux informaticiens de la société relisaient les choix d’architecture. La mise en production, elle, a été prise en charge par d’autres personnes de l’équipe. Le travail en autonomie ne veut pas dire travailler sans personne à qui demander.
+\rappel{Adapter à la répartition réelle.}
+
+\partie{Les questions qui déstabilisent, et comment ne pas s’y perdre}
+
+\question{Au fond, ce n’est qu’un site qui crée, lit, modifie et supprime des fiches.}
+La partie publique, oui, et c’est volontaire : elle doit rester simple. Ce qui ne l’est pas, c’est ce qui l’alimente. Une fiche ne devient publique qu’après l’encaissement d’un abonnement ; l’établissement ne peut pas l’écrire, il propose ; une permission accordée s’applique à tout le catalogue et se retire à la seconde ; un compteur de vues ne doit jamais dépasser son plafond, même sous accès simultanés. Ce sont ces règles, et non les écrans, qui ont demandé le travail.
+
+\question{Vous nous montrez beaucoup de méthode. Où est la difficulté technique ?}
+Elle est dans les endroits où deux requêtes se croisent. La numérotation des factures, le plafond de vues et l’unicité de la proposition en attente ne tolèrent pas la concurrence : il a fallu des verrous de ligne dans des transactions, et des tests qui lancent des clients distincts pour le prouver. Elle est aussi dans le contrôle d’accès, qui doit s’appliquer sans être réécrit à chaque route, parce que c’est l’oubli ponctuel qui ouvre une brèche.
+
+\question{Pourquoi devrions-nous croire vos chiffres ?}
+Ceux du marché viennent du dossier d’analyse que j’ai remis au client : chaque donnée y est rattachée à sa source, avec sa date de consultation. Ceux du produit se recomptent dans le dépôt : les entités, les routes, les écrans et les tests. Et ceux que je n’ai pas mesurés — la performance, la couverture — je ne les donne pas.
+
+\question{Et si le client refuse les choix que vous avez faits ?}
+Les choix structurants ont été validés au fur et à mesure, par des démonstrations régulières plutôt que par un document en fin de parcours. C’est d’ailleurs comme cela que la correction du secrétariat est arrivée, à mi-stage. Sur les points que je ne pouvais pas trancher, je n’ai rien choisi : je les ai consignés avec leurs options et leurs conséquences, pour que la décision se prenne en connaissance de cause.
+
+\question{Une question dont vous ne connaissez pas la réponse.}
+Dites-le. « Je ne l’ai pas vérifié, je ne veux pas vous répondre de travers » vaut infiniment mieux qu’une réponse approximative — un jury d’ingénieurs repère la seconde immédiatement. Vous pouvez enchaîner sur ce que vous savez du sujet, ou sur la façon dont vous iriez le vérifier.
+\rappel{Celle-ci n’est pas une question du jury : c’est la règle à appliquer quand vous êtes pris de court.}
+
+
+\end{document}

@@ -142,21 +142,75 @@ describe('Espace connecté et administration (intégration)', () => {
       await etablissement.get('/admin/etablissements').expect(403);
     });
 
-    it('refuse le secrétariat sur une portée qui ne lui a pas été accordée (RG05)', async () => {
+    /**
+     * LE SECRÉTARIAT N'ENTRE PLUS DANS CET ESPACE, quelle que soit sa dotation
+     * — décision du client du 13 octobre 2026. Il est le personnel du SITE :
+     * ses portées valent pour toutes les fiches, et il travaille dans le
+     * back-office. Un espace borné à une seule école serait exactement la
+     * borne qu'on vient de retirer.
+     *
+     * LE REFUS EST DONC UN REFUS DE RÔLE, pas de portée : il n'y a aucune
+     * portée à accorder qui rouvrirait ces routes.
+     */
+    it('refuse tout compte de secrétariat, même largement doté (RG25)', async () => {
+      const [sara, yassine] = await Promise.all([
+        connecte('sara.s@ecoles360.com'),
+        connecte('yassine.b@ecoles360.com'),
+      ]);
+
+      for (const route of ['/mon-espace/fiche', '/mon-espace/avis', '/mon-espace/demandes']) {
+        const refus = await sara.get(route).expect(403);
+
+        expect(refus.body.code).toBe(ERROR_CODES.ACCES_REFUSE);
+        // Aucune portée manquante à annoncer : ce n'est pas la question.
+        expect(refus.body.details?.portees_manquantes).toBeUndefined();
+
+        await yassine.get(route).expect(403);
+      }
+    });
+
+    /**
+     * CE QUE LE SECRÉTARIAT GAGNE EN ÉCHANGE : les mêmes files, mais pour tout
+     * le site. C'est le sens même de la correction — `avis` modère TOUS les
+     * avis, `contacts` lit TOUTES les demandes.
+     */
+    it('sert au secrétariat les files du site entier, selon sa portée (RG05)', async () => {
+      const sara = await connecte('sara.s@ecoles360.com');
+
+      await sara.get('/admin/avis').expect(200);
+      await sara.get('/admin/demandes').expect(200);
+
       // Yassine porte `fiches` et `contacts`, jamais `avis`.
       const yassine = await connecte('yassine.b@ecoles360.com');
 
-      await yassine.get('/mon-espace/fiche').expect(200);
-      const refus = await yassine.get('/mon-espace/avis').expect(403);
+      await yassine.get('/admin/demandes').expect(200);
+      await yassine.get('/admin/etablissements').expect(200);
 
+      const refus = await yassine.get('/admin/avis').expect(403);
       expect(refus.body.details.portees_manquantes).toEqual(['avis']);
     });
 
-    it('laisse passer le secrétariat sur ses portées accordées (RG05)', async () => {
+    /**
+     * ET CE QU'IL NE GAGNE PAS. Une portée ouvre du traitement de contenu, pas
+     * l'administration de la plateforme : l'argent, les comptes, le CRM et le
+     * journal restent fermés, quelles que soient les portées accordées.
+     */
+    it('ne lui ouvre rien de l’administration de la plateforme (RG25)', async () => {
       const sara = await connecte('sara.s@ecoles360.com');
 
-      await sara.get('/mon-espace/avis').expect(200);
-      await sara.get('/mon-espace/demandes').expect(200);
+      for (const route of [
+        '/admin/tableau-de-bord',
+        '/admin/facturation',
+        '/admin/commerciaux',
+        '/admin/secretariat',
+        '/admin/sponsorings',
+        '/admin/statistiques',
+        '/admin/parametres-facturation',
+        '/admin/audit',
+        '/admin/base',
+      ]) {
+        await sara.get(route).expect(403);
+      }
     });
 
     it('n’exige aucune portée d’un compte établissement — périmètre fixe (RG25)', async () => {
@@ -165,24 +219,6 @@ describe('Espace connecté et administration (intégration)', () => {
       await etablissement.get('/mon-espace/fiche').expect(200);
       await etablissement.get('/mon-espace/avis').expect(200);
       await etablissement.get('/mon-espace/demandes').expect(200);
-    });
-
-    /**
-     * LA FACTURATION N'EST PAS UNE PORTÉE DÉLÉGUÉE. La RG05 n'en connaît que
-     * trois — `fiches`, `contacts`, `avis` — et une secrétaire à qui l'on a
-     * confié la boîte de contacts n'a pas à lire ce que son école paie.
-     *
-     * Ce n'est donc PAS un 403 de portée manquante : il n'existe aucune portée
-     * à accorder. C'est le rôle qui tranche, et le `@Roles` de la méthode
-     * surcharge celui de la classe. Sans cette surcharge, le contrôleur étant
-     * déclaré `@Roles(etablissement, secretariat)`, la route serait ouverte aux
-     * deux — et rien à l'écran ne l'aurait signalé.
-     */
-    it('refuse la facturation à un compte secrétariat, même largement doté (RG05)', async () => {
-      const sara = await connecte('sara.s@ecoles360.com');
-
-      await sara.get('/mon-espace/demandes').expect(200);
-      await sara.get('/mon-espace/facturation').expect(403);
     });
 
     it('sert la facturation au compte établissement', async () => {

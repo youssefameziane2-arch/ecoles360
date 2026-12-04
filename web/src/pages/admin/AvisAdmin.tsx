@@ -39,7 +39,7 @@ export function AvisAdmin() {
 
   return (
     <AvecIdentite
-      role={['superadmin']}
+      role={['superadmin', 'secretariat']}
       rendu={(identite) => (
         <CoquilleEspace
           identite={identite}

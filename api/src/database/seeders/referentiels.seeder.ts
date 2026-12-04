@@ -1,7 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NiveauFiliereCat, Prisma, RoleCode } from '../../generated/prisma';
+import { CLE_INSCRIPTION, CLE_PIED_DE_PAGE } from '../../modules/contenu/pages-cms.service';
 import { PAGES_LEGALES } from './pages-legales';
+import { PAGE_INSCRIPTION, PIED_DE_PAGE } from './page-inscription';
 
 /**
  * Référentiels — livrable 10 §3.
@@ -216,6 +218,44 @@ export class ReferentielsSeeder {
         valeur: '8',
         libelle: 'Taux de commission du commercial apporteur (RG18)',
       },
+      {
+        /**
+         * PLANCHERS DE TARIFICATION — maquette « Commerciaux ».
+         *
+         * CE QUE LE COMMERCIAL NE PEUT PAS DESCENDRE. Le tarif se négocie par
+         * contrat, et c'est la règle du produit : aucun prix n'est public. Mais
+         * sans borne basse, un commercial pressé de signer brade l'abonnement
+         * — et sa commission, calculée en pourcentage, ne l'en dissuade que
+         * mollement puisqu'un petit pourcentage de quelque chose vaut mieux
+         * qu'un gros pourcentage de rien.
+         *
+         * AU-DESSUS, IL FAIT CE QU'IL VEUT : ajouter des options, majorer. La
+         * borne n'existe que par le bas.
+         *
+         * SEULE L'ADMINISTRATION LES MODIFIE — c'est une décision de politique
+         * commerciale, pas un réglage de vendeur. L'écran « Paramètres » et la
+         * carte de l'écran « Commerciaux » y mènent, tous deux réservés au
+         * superadmin.
+         *
+         * SEMÉS À ZÉRO, ET CE N'EST PAS UN OUBLI — même raison que le taux de
+         * commission avant le 7 octobre. Le client a confirmé le PRINCIPE du
+         * plancher ; il n'en a pas donné le MONTANT, et la maquette ne l'écrit
+         * pas davantage. Inventer 1 800 MAD ici fixerait le prix plancher de
+         * l'offre à sa place, et le défaut se découvrirait à la recette.
+         * À zéro, aucune borne n'est appliquée : c'est le comportement
+         * d'aujourd'hui, et il reste celui des bases existantes. La Direction
+         * pose les deux valeurs depuis son écran le jour où elle les a
+         * arrêtées.
+         */
+        cle: 'plancher_abonnement_mad',
+        valeur: '0',
+        libelle: 'Minimum mensuel hors taxe d’un abonnement (MAD) — 0 : aucun plancher',
+      },
+      {
+        cle: 'plancher_vue_mad',
+        valeur: '0',
+        libelle: 'Minimum hors taxe du prix par vue (MAD) — 0 : aucun plancher',
+      },
     ];
 
     for (const parametre of parametres) {
@@ -238,6 +278,7 @@ export class ReferentielsSeeder {
   async contenuSite(): Promise<void> {
     await this.pageAPropos();
     await this.pagesLegales();
+    await this.pagesEditoriales();
 
     /**
      * FAQ DE RÉFÉRENCE — reprise mot pour mot de la maquette « Centre d'aide ».
@@ -468,6 +509,30 @@ export class ReferentielsSeeder {
     }
   }
 
+  /**
+   * Page « Inscrire mon établissement » et pied de page.
+   *
+   * IDEMPOTENT, ET SANS JAMAIS RÉÉCRIRE : un `db:seed` de routine ne doit pas
+   * effacer un témoignage que le client vient de corriger, ni rétablir un
+   * chiffre qu'il a rectifié. Seule l'absence de la page déclenche sa
+   * création — c'est la même garde que pour les pages légales.
+   */
+  private async pagesEditoriales(): Promise<void> {
+    for (const [cle, page] of [
+      [CLE_INSCRIPTION, PAGE_INSCRIPTION] as const,
+      [CLE_PIED_DE_PAGE, PIED_DE_PAGE] as const,
+    ]) {
+      const existante = await this.db.pageCms.findUnique({ where: { cle }, select: { id: true } });
+
+      if (existante) continue;
+
+      await this.db.pageCms.create({
+        data: { cle, titre: page.titre, blocs: page.blocs },
+      });
+
+      this.logger.log(`Page « ${page.titre} » créée`);
+    }
+  }
   /**
    * Les trois pages légales — loi 09-08 (RG09).
    *

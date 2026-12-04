@@ -1,6 +1,6 @@
 # Reprise — où le travail s'est arrêté
 
-*Dernière mise à jour : 10 octobre 2026.*
+*Dernière mise à jour : 4 décembre 2026.*
 
 Ce fichier est écrit pour la **session suivante**, quelle qu'elle soit. Il dit
 l'état exact, ce qui vient ensuite, et les pièges que l'on ne devine pas en
@@ -15,18 +15,29 @@ pas de document, parce qu'on le croit.
 
 | | |
 |---|---|
-| Branche | `feat/purges-loi-09-08`, **20 commits d’avance sur `main`** |
-| Tests | **411 verts, 23 suites** — vérifiés dans le conteneur |
+| Branche | **`docs/reprise-apres-fusion`**, en avance de **18 commits sur `origin/main`** — voir l'avertissement ci-dessous |
+| Tests | **453 verts, 24 suites** — exécutés en conteneur le 4 décembre 2026, 6 min 18 s |
+| Types et lint | **zéro erreur, zéro avertissement** sur l'API comme sur l'interface |
 | Arbre | propre, rien en cours |
-| Migrations | **19**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |
-| Écrans | **36 complets · 8 partiels · 1 restant** sur 45 (`INVENTAIRE-MAQUETTE.md`) |
+| Migrations | **23**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |
+| Écrans | **37 complets · 7 partiels · 1 restant** sur 45 (`INVENTAIRE-MAQUETTE.md`) |
 
-⚠️ **Les 7 derniers commits ne sont pas poussés** (`edfd2e4` … `11b217d`).
-Vérifier avant toute chose :
+⛔ **CES DIX-HUIT COMMITS N'EXISTENT QUE SUR CE POSTE.** `origin/main` est
+resté à `0d275af`, celui du 11 octobre. Tout ce qui a suivi — le modèle du
+secrétariat, le paiement à la vue, la prise d'inscription par le premier
+commercial, le rapport de stage et la présentation de soutenance — n'est sauvé
+nulle part ailleurs. Un disque qui lâche les emporte. **C'est la première chose
+à régler en reprenant.**
 
-```bash
-git log origin/feat/purges-loi-09-08..HEAD --oneline
-```
+✅ **La chaîne de publication est entièrement prouvée.** L'exécution sur `main`
+qui a suivi la fusion a passé les trois jobs, `images` compris : construction,
+authentification `ghcr.io`, poussée et nommage. Les deux images portent le SHA
+`0d275af`. Le tag d'essai `v0.0.0-essai-images` et ses versions ont été retirés
+du dépôt et des paquets.
+
+**Reste non prouvé : le TIRAGE depuis un serveur** — voir le blocage GHCR plus
+bas. Publier marche ; tirer échouera tant que la question de l'accès au
+registre n'est pas tranchée.
 
 ---
 
@@ -47,7 +58,7 @@ une connexion de loin en loin sur une suite complète. Le symptôme est un
 
 ---
 
-## Ce qui vient ensuite : les images Docker depuis la CI
+## Ce qui a été fait, et qui ne demande plus rien : les images Docker
 
 **Le job `images` existe déjà** dans `.github/workflows/ci.yml` (commit
 `fd96269`) : il construit `ecoles360-api` et `ecoles360-web`, les pousse sur
@@ -198,6 +209,60 @@ on soumet au client ce qu'on pouvait faire, ou l'on tranche ce qui ne nous
 appartient pas. Le statut se lit dans l'entrée, pas de mémoire.)*
 
 Ensuite seulement : le déploiement lui-même, qui demande un serveur.
+
+---
+
+## Ce qui s'est passé depuis le 10 octobre
+
+Dix-huit commits, dans cet ordre. Aucun n'est poussé.
+
+**Le modèle du secrétariat a été corrigé, et c'est la plus lourde des reprises.**
+Il était conçu comme l'employé d'un établissement, rattaché à sa fiche ; le
+client a tranché l'inverse : c'est le personnel du site, et une permission vaut
+pour tout le catalogue. La correction a traversé toutes les couches —
+`etablissement_rattache_id` retiré du modèle, `PorteeEspaceGuard` et son
+décorateur supprimés, quatorze routes du back-office ouvertes au secrétariat
+sous condition de portée, un écran `DemandesAdmin` créé parce que la permission
+« demandes de contact » n'ouvrait plus rien.
+
+**Le paiement à la vue existe** (`paiements-vue.service.ts`), avec son plafond
+mensuel sous verrou de ligne, son report de contrat idempotent et sa
+numérotation de facture. **La commission se négocie par personne**
+(`commission.ts`), avec un taux propre à chaque commercial et un repli sur le
+paramètre global.
+
+**Les planchers de tarification sont semés à zéro, et ce n'est pas un oubli** —
+leurs montants appartiennent au client. Les avoir semés à 1 800 MAD avait fait
+échouer six tests, ce qui était le symptôme d'une règle inventée.
+
+**Le rapport de stage** (`docs/rapport-pfa/`) et **la présentation de
+soutenance** (`docs/soutenance/`) sont complets : sources, figures, discours
+minuté et questions du jury. Les deux se régénèrent par script.
+
+---
+
+## Ce qui vient ensuite
+
+**Première chose : pousser.** Dix-huit commits n'existent que sur ce poste.
+
+Ensuite, **rien de technique** : il n'y a plus de tâche non bloquée dans ce
+projet. Le code est éprouvé par l'intégration continue, et les images se
+publient à la demande.
+
+Tout ce qui reste attend une décision ou un contenu du client — voir la section
+suivante. Dans l'ordre de ce qui fait gagner le plus de temps :
+
+1. **La déclaration CNDP.** C'est le seul délai que personne ne peut
+   raccourcir, et il commande la politique de confidentialité, les mentions
+   légales, et par ricochet le reçu de facture. Si elle n'est pas lancée,
+   c'est elle qui fixera la date de mise en ligne, pas le code.
+2. **Les quatre définitions** — quelques minutes de réponse, trois à quatre
+   jours de travail débloqués.
+3. **Le compte SMTP** — cinq lignes dans `.env`, rien à développer.
+4. **Un serveur**, et la décision B-59 sur l'accès au registre.
+
+NE PAS COMBLER CES TROUS EN INVENTANT. Une règle inventée compile, passe les
+tests, et ne se découvre qu'à la recette.
 
 ---
 

@@ -1,0 +1,866 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Pages /Count 18 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R 30 0 R 32 0 R 34 0 R 36 0 R 38 0 R 40 0 R] >>
+endobj
+5 0 obj
+<< /Length 2394 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 01) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Page de titre) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 30 secondes  ·  81 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Bonjour. Je m'appelle Youssef AMEZIANE, je suis élève ingénieur en deuxième année, filière Génie) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (des Systèmes Communicants et Sécurité Informatique. J'ai effectué mon stage d'application de trois) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (mois dans la société J2HB, à Fès, du 15 juin au 15 septembre. Mon sujet : concevoir et développer un) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (annuaire digital des établissements scolaires privés au Maroc, le site ecoles360.com. Je remercie) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (monsieur MOUTAIB, mon encadrant à l'école, monsieur EL AMRANI, mon encadrant en entreprise, et) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (monsieur ELOUAZZANI d'avoir accepté d'évaluer ce travail.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 02) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Plan de la présentation) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 32 secondes  ·  84 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Ma présentation suit cinq parties. D'abord le contexte : l'entreprise qui m'a accueilli, le modèle qu'elle) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (exploite déjà, et le marché visé. Ensuite l'analyse des besoins : la problématique, les acteurs, et les) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (règles de gestion du produit. La troisième partie porte sur la conception : l'étude de l'existant, la) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (modélisation des données et des comportements, les maquettes et l'architecture. La quatrième montre) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (ce qui a été développé, avec une démonstration du site. Et je terminerai par les tests, le déploiement et) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (le bilan.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (1 / 18) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 2017 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 03  ·  01 · CONTEXTE ET ORGANISME D’ACCUEIL) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Contexte et organisme d’accueil) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 12 secondes  ·  33 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Première partie : le contexte. Je vais vous présenter l'entreprise, le modèle économique qu'elle fait déjà) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (fonctionner sur un autre secteur, le marché que nous visons, et ce qu'on m'a demandé de faire.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 04  ·  01 · CONTEXTE ET ORGANISME D’ACCUEIL) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (J2HB et le modèle qu’elle exploite déjà) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 34 secondes  ·  91 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (J2HB est une société de Fès, créée en 2003. Elle a commencé par équiper les auto-écoles, puis elle) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (est devenue éditeur de logiciels pour le même secteur : un logiciel de gestion, une application pour le) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (code de la route, et surtout un annuaire public, autoecoles.ma, que je peux vous montrer en direct. Cet) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (annuaire a prouvé une chose : un site gratuit pour le grand public attire des gens qui cherchent, et cette) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (audience se vend ensuite aux professionnels. Mon stage consiste à transposer ce modèle vers les) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (écoles privées.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (2 / 18) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 2545 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 05  ·  01 · CONTEXTE ET ORGANISME D’ACCUEIL) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Transposer un modèle, ce n’est pas le copier) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 34 secondes  ·  90 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Transposer n'est pas copier. Une auto-école, c'est un seul métier. Une école privée peut couvrir sept) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (types différents, de la crèche au centre de formation, et plusieurs cycles en même temps. La) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (recherche ne se fait plus seulement par ville, mais aussi par quartier, par filière, par langue et par) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (budget. Les avis doivent être modérés avant publication, et l'école a un droit de réponse. Enfin, il y a) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (quatre façons de gagner de l'argent au lieu d'une seule. Chaque ligne de ce tableau est devenue une) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (décision de modélisation.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 06  ·  01 · CONTEXTE ET ORGANISME D’ACCUEIL) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Un marché massif, et peu lisible pour les familles) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 35 secondes  ·  92 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Le marché est important. Un million deux cent soixante mille élèves sont inscrits dans le privé, sur huit) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (millions deux cent mille élèves au total. Le nombre d'établissements privés a presque doublé en dix) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (ans, pour un chiffre d'affaires d'environ vingt milliards de dirhams. Et soixante pour cent se concentrent) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (sur trois régions seulement. Mais regardez les frais : de dix mille à deux cent mille dirhams par an. Ils) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (augmentent à chaque rentrée, sans aucune grille publique qui permette de comparer. C'est exactement) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (là que se situe le besoin des familles.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (3 / 18) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 2079 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 07  ·  01 · CONTEXTE ET ORGANISME D’ACCUEIL) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (La mission, et comment elle s’est déroulée) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 37 secondes  ·  99 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Ma mission couvrait tout le cycle de vie de l'application, pas seulement la programmation : concevoir,) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (développer, vérifier, et préparer la mise en service. Le travail s'est déroulé en quatre phases sur trois) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (mois, comme vous le voyez en bas de la diapositive. Ces phases se recouvrent, parce que plusieurs) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (règles métier n'ont été décidées qu'au moment où on a vu un écran fonctionner. Une contrainte a tenu) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (tout le stage : les règles viennent du client. Inventer une règle qui manque, c'est créer un défaut qu'on) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (ne découvre qu'à la recette — c'est-à-dire au moment le plus cher.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 08  ·  02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Problématique et analyse des besoins) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 12 secondes  ·  32 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Deuxième partie : l'analyse des besoins. Je vais poser la problématique, présenter les cinq acteurs de) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (la plateforme, et expliquer ce que sont les règles de gestion et pourquoi elles comptent autant.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (4 / 18) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 2450 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 09  ·  02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Problématique) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 32 secondes  ·  84 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Voici la problématique. D'un côté, la face publique doit rester simple : une famille compare, puis elle) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (appelle. Pas de compte à créer, pas de frais. Si ce parcours s'alourdit, l'annuaire perd sa raison d'être.) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (De l'autre côté, ce parcours est alimenté par des processus internes lourds : une chaîne commerciale,) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (une facturation, une modération, des permissions qu'on accorde et qu'on retire, et un journal qui garde) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (la trace de tout. Toute la difficulté est là : deux exigences opposées, dans un seul produit.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 10  ·  02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Cinq acteurs, cinq périmètres) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 36 secondes  ·  96 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (La plateforme compte cinq acteurs. Le parent n'a pas de compte : il cherche, il compare, il contacte et il) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (peut déposer un avis. L'établissement a un espace où il propose des modifications de sa fiche, mais il) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (ne publie rien lui-même. Le secrétariat, c'est le personnel du site : il traite les fiches, les demandes et) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (les avis sur tout le catalogue, dans la limite des permissions qu'on lui donne. Le commercial suit ses) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (prospects et ses relances. Et l'administration publie, facture, gère les comptes et consulte le journal.) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (Chaque rôle a une limite stricte.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (5 / 18) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 2364 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 11  ·  02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Diagramme de cas d’utilisation) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 29 secondes  ·  76 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Ce diagramme de cas d'utilisation résume la même chose, en notation UML. À gauche, les deux) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (acteurs qui créent du contenu : le parent et l'établissement. À droite, les trois rôles internes. Au centre,) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (la frontière du système, avec seize cas d'utilisation. Vous voyez qu'aucun acteur ne touche à tout, et) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (que les cas de gauche et de droite ne se recouvrent presque pas. C'est cette séparation qui a guidé) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (toute la suite de la conception.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 12  ·  02 · PROBLÉMATIQUE ET ANALYSE DES BESOINS) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Vingt-sept règles de gestion) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 34 secondes  ·  91 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Le produit repose sur vingt-sept règles de gestion. En voici huit, les plus structurantes. Je n'en) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (commente que deux. La règle trois : une fiche qui n'est pas validée répond « introuvable », jamais «) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (interdit ». Parce que refuser en disant qu'elle existe, c'est déjà donner une information. La règle) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (quatorze : pas de publication tant que l'abonnement n'est pas encaissé. Sinon on rend le service avant) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (d'être payé. La colonne de droite dit, pour chaque règle, ce qui se passerait si elle n'existait pas. C'est) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (ça qui les justifie.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (6 / 18) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Length 2107 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 13  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Conception de la solution) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 13 secondes  ·  35 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Troisième partie : la conception. C'est la phase la plus longue du stage. Elle a produit quatre livrables) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (que je peux ouvrir devant vous, la modélisation des données et des comportements, et les choix) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (d'architecture.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 14  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Quatre livrables, consultables maintenant) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 34 secondes  ·  91 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (La conception a produit quatre livrables, que je peux ouvrir devant vous. Le benchmark d'abord : une) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (étude du marché avec ses sources. Son résultat central est simple : le concurrent le plus abouti) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (référence sept cent quatre-vingt-sept écoles, mais seulement trente-sept à Casablanca, alors qu'un) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (annuaire généraliste en affiche quatre cent quatre-vingt-trois pour la même ville. Et il s'arrête au lycée.) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (Personne ne couvre tout le parcours avec des avis vérifiés : c'est notre créneau. Les trois autres) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (livrables sont les maquettes, la fondation visuelle et le système de design.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (7 / 18) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 17 0 R >>
+endobj
+19 0 obj
+<< /Length 2345 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 15  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Modélisation des données : le modèle conceptuel) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 32 secondes  ·  84 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (J'ai modélisé les données avec la méthode Merise. Au centre, l'établissement, puisque tout tourne) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (autour de lui. À gauche la ville où il se situe, à droite l'utilisateur qui le possède. En dessous :) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (l'abonnement qu'il souscrit, les avis qu'il reçoit, les demandes de contact qui lui sont adressées, et les) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (permissions que porte un utilisateur. Les chiffres sur les traits sont les cardinalités : « un, un » veut) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (dire qu'un avis porte sur un seul établissement. Le modèle complet compte trente-trois entités.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 16  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Du conceptuel au relationnel) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 29 secondes  ·  78 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Le modèle conceptuel se traduit ensuite en tables. Chaque association devient une clé étrangère, les) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (traits en pointillés sur ce schéma. Vous remarquerez trois colonnes dans la table établissement :) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (sponsorisé, vérifié et premium. Ce sont des attributs de plateforme : seule l'administration peut les) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (écrire. Et la table journal d'audit, en bas à droite, conserve le rôle de l'acteur au moment de l'action —) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (pas son rôle actuel. Un changement de rôle ne doit pas réécrire l'histoire.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (8 / 18) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 19 0 R >>
+endobj
+21 0 obj
+<< /Length 2270 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 17  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Diagramme de classes) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 30 secondes  ·  79 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Le diagramme de classes reprend les mêmes objets, mais du côté du code. Ce qui m'intéresse ici, ce) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (sont les opérations, en rouge. La classe Établissement porte « est publique » et « recalculer la note ».) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (La classe Utilisateur porte « peut » et « révoquer les sessions ». Autrement dit : les règles vivent dans) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (les objets métier, à un seul endroit. Elles ne sont pas réécrites dans chaque écran, ce qui éviterait) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (qu'on en oublie une.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 18  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Diagramme de séquence : rechercher, puis contacter) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 31 secondes  ·  82 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Voici le parcours principal, en sept étapes. Le parent choisit un type et une ville. L'interface demande) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (les fiches à l'API, qui ne lit que les fiches validées. Les résultats remontent, les sponsorisés en tête. Le) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (parent ouvre une fiche, clique sur « contacter », coche le consentement, et la demande est enregistrée) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (puis envoyée à l'école. Deux points importants, en bas : sans consentement, l'étape cinq est refusée.) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (Et une fiche non validée répond « introuvable », jamais « interdit ».) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (9 / 18) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 21 0 R >>
+endobj
+23 0 obj
+<< /Length 2351 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 19  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Diagramme d’activité : de la demande à la publication) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 30 secondes  ·  79 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Ce diagramme montre comment une école entre dans l'annuaire. Elle remplit une demande de) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (référencement, ce qui crée un prospect. Un commercial le qualifie et négocie la formule.) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (L'administration émet la facture et enregistre l'encaissement. Puis vient le test : l'abonnement est-il) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (encaissé ? Si oui, la fiche est publiée. Si non, la validation est refusée et la fiche reste privée. C'est la) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (règle quatorze, et elle est portée par le serveur, pas par un bouton grisé dans l'interface.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 20  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Identité de marque et fondation visuelle) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 32 secondes  ·  86 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (L'identité tient deux registres. Le bleu marine, c'est la confiance : la couleur des uniformes et des) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (institutions. Il porte la marque, la navigation et les preuves. Le rouge, c'est l'engagement : il est réservé) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (aux actions, chercher, contacter, s'inscrire. Il ne veut jamais dire « erreur ». Détail qui compte : il y a) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (deux rouges. Celui du logo est trop clair pour porter du texte blanc en petit. J'en ai donc ajouté un plus) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (sombre pour les boutons, qui atteint le niveau AA d'accessibilité.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (10 / 18) Tj ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 23 0 R >>
+endobj
+25 0 obj
+<< /Length 2342 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 21  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Des maquettes au système de design) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 32 secondes  ·  86 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (J'ai d'abord dessiné vingt et un écrans en fil de fer, en noir et blanc. Ce n'est pas une étape bâclée :) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (tant qu'il n'y a pas de couleur, on juge la structure et pas l'apparence. Plusieurs décisions sont nées là,) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (comme la séparation entre les demandes de contact et le suivi commercial, qui étaient au départ sur le) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (même écran. Ensuite seulement vient le système de design : quarante-quatre composants) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (réutilisables, qui font que tous les écrans se ressemblent sans qu'on ait à y penser.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 22  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (L’architecture technique) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 31 secondes  ·  83 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (L'architecture sépare trois couches. En haut, l'interface web : elle affiche, elle saisit, elle ne décide de) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (rien. Au milieu, l'interface de programmation : c'est le seul endroit où une décision est prise. Elle porte) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (les vingt-sept règles, les sessions, les autorisations et la journalisation. En bas, la base relationnelle) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (pour les données durables, et un serveur de sessions pour pouvoir couper une session à la seconde.) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (Toute réponse porte la même enveloppe, ce qui évite de réinventer le dialogue à chaque écran.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (11 / 18) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 25 0 R >>
+endobj
+27 0 obj
+<< /Length 1974 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 23  ·  03 · CONCEPTION DE LA SOLUTION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (La conception de la sécurité) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 36 secondes  ·  97 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (La sécurité se résume à quatre questions, posées dans cet ordre avant qu'une route protégée ne) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (s'exécute. Qui êtes-vous : le mot de passe n'est jamais conservé, seulement une empreinte. Votre) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (session est-elle valable : elle vit côté serveur, et une suspension la détruit tout de suite. En avez-vous) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (le droit : le rôle d'abord, puis la permission. Et enfin : que contient la requête ? Un champ non déclaré) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (fait échouer la requête. Le point important est en bas : une interface qui masque un bouton ne protège) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (rien. Tout contrôle est porté par le serveur.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 24  ·  04 · DÉVELOPPEMENT ET DÉMONSTRATION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Développement et démonstration) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 10 secondes  ·  26 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Quatrième partie : ce qui a été développé. Je vais passer vite sur les captures, parce que la) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (démonstration qui suit montre tout cela en fonctionnement.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (12 / 18) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 27 0 R >>
+endobj
+29 0 obj
+<< /Length 2297 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 25  ·  04 · DÉVELOPPEMENT ET DÉMONSTRATION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Le site public) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 31 secondes  ·  83 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Le site public, en trois écrans. L'accueil : la recherche tient en deux gestes, un type d'établissement et) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (une ville. Les résultats : des cartes qui portent exactement ce qui permet de choisir, avec une carte) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (géographique à côté, et les fiches sponsorisées en tête sans qu'elles écrasent les autres. Et la fiche :) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (les informations pédagogiques passent avant le budget, les avis sont modérés et datés, et les boutons) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (de contact restent visibles. Tout cela se fait sans compte et sans frais.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 26  ·  04 · DÉVELOPPEMENT ET DÉMONSTRATION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Les espaces connectés) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 29 secondes  ·  78 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Il y a trois espaces connectés. Celui de l'établissement, où l'école voit son audience, ses demandes et) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (ses avis — mais où elle propose, sans publier. Le back-office d'administration, qui donne l'état du site) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (en un écran. Et le suivi commercial. Les dix-sept écrans d'administration partagent la même structure :) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (les compteurs dans la navigation, les accès rapides au même endroit, et les quatre états d'écran) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (dessinés pour chacun. Un back-office se juge au temps qu'il fait perdre.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (13 / 18) Tj ET
+endstream
+endobj
+30 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 29 0 R >>
+endobj
+31 0 obj
+<< /Length 2606 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 27  ·  04 · DÉVELOPPEMENT ET DÉMONSTRATION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Le CRM : pourquoi un annuaire en a besoin) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 37 secondes  ·  99 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (J'insiste sur ce point, parce qu'il porte le modèle économique. Le site public est gratuit : il ne rapporte) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (rien tout seul. L'argent vient des écoles qui achètent leur visibilité. Or une école ne s'inscrit presque) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (jamais d'elle-même : il faut l'identifier, l'appeler, la relancer, la convaincre. Le CRM n'est donc pas un) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (module en plus : c'est l'un des quatre espaces. Un prospect avance en six étapes, de « nouveau ») Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (jusqu'à « transformé » ou « perdu ». Et l'attribution d'un dossier est un acte d'administration : un) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (commercial ne s'attribue pas lui-même la commission qu'il touchera.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 28  ·  04 · DÉVELOPPEMENT ET DÉMONSTRATION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Du prospect à la commission) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 37 secondes  ·  98 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Quand un prospect devient client, trois gestes se succèdent, et ils restent distincts : ouvrir le contrat,) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (émettre la facture, enregistrer l'encaissement. Les fondre en un seul bouton aurait écrit dans les) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (comptes un règlement qui n'a pas eu lieu. La commission du commercial suit le même principe : elle) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (naît « à valider », passe « validée » après contrôle de la direction, et seulement ensuite elle est réglée.) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (Deux points techniques : la numérotation des factures et le plafond de vues sont protégés par des) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (verrous, parce que deux requêtes simultanées liraient sinon le même compteur.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (14 / 18) Tj ET
+endstream
+endobj
+32 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 31 0 R >>
+endobj
+33 0 obj
+<< /Length 2276 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 29  ·  04 · DÉVELOPPEMENT ET DÉMONSTRATION) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Démonstration) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 37 secondes  ·  99 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Je vous propose maintenant de parcourir le site en direct, plutôt que de vous montrer des captures. Je) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (vais suivre six moments : la recherche et la fiche d'un établissement, une demande de contact avec le) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (consentement, une modification que l'école propose, sa validation par l'administration, un prospect que) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (je fais avancer dans le CRM, et enfin le journal d'audit. Vous voyez ici les quatre comptes de) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (démonstration, un par rôle. Je me connecterai avec chacun pour vous montrer ce qu'il voit, et surtout) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (ce qu'il ne voit pas. Le mot de passe est commun au jeu de démonstration.) Tj ET
+0.902 0.224 0.275 rg
+54 610.89 3 -32 re f
+0.353 0.392 0.447 rg
+BT /F3 9.5 Tf 66 600.89 Td (Mot de passe des quatre comptes : motdepasse-de-demonstration — sauf si les variables) Tj ET
+BT /F3 9.5 Tf 66 587.89 Td (SEED_*_PASSWORD sont renseignées dans votre fichier d’environnement. Ne pas l’afficher à l’écran.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 30  ·  05 · TESTS, DÉPLOIEMENT ET BILAN) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Tests, déploiement et bilan) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 8 secondes  ·  22 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Dernière partie : comment j'ai vérifié que tout cela fonctionne, comment le site se déploie, et où en est) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (le projet aujourd'hui.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (15 / 18) Tj ET
+endstream
+endobj
+34 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 33 0 R >>
+endobj
+35 0 obj
+<< /Length 2430 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 31  ·  05 · TESTS, DÉPLOIEMENT ET BILAN) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (La campagne de vérification) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 32 secondes  ·  85 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (J'ai écrit quatre cent cinquante et un tests, répartis en vingt-quatre suites, et ils passent tous. Trois) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (choix expliquent leur forme. D'abord, des tests d'intégration plutôt qu'unitaires : je démarre l'application) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (entière et je l'interroge par de vraies requêtes. Ensuite, contre de vrais services, jamais une base) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (allégée : les transactions et les verrous n'existent que sur le vrai moteur. Enfin, des invariants plutôt) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (que des valeurs fixes : « ce compteur a augmenté d'une unité », plutôt que « ce compteur vaut trois ».) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 32  ·  05 · TESTS, DÉPLOIEMENT ET BILAN) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Du poste de travail au serveur) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 36 secondes  ·  96 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Le déploiement suit quatre étapes. Le code est versionné avec Git, une branche par tâche. Chaque) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (proposition déclenche l'intégration continue, qui monte une base neuve et joue les quatre cent) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (cinquante et un tests. Une version ne part en production que si la totalité des tests est passée. Et le) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (serveur ne compile rien : il reçoit une version déjà éprouvée. En bas, j'ai séparé ce qui est vérifié de ce) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (qui reste à éprouver sur le serveur définitif — je n'en ai pas eu un à disposition pendant le stage, et je) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (préfère le dire.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (16 / 18) Tj ET
+endstream
+endobj
+36 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 35 0 R >>
+endobj
+37 0 obj
+<< /Length 2503 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 33  ·  05 · TESTS, DÉPLOIEMENT ET BILAN) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Où en est le projet) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 36 secondes  ·  95 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Trente-sept écrans sur quarante-cinq sont achevés. La chaîne complète fonctionne de bout en bout :) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (on peut démarcher une école, la facturer, la publier, et une famille peut la trouver et la contacter. Les) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (huit écrans restants ne sont pas un travail inabouti : neuf points attendent une décision du client. Par) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (exemple, la place du paiement à la vue par rapport à la règle de publication, ou les montants des) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (planchers de tarification. Je les ai écrits plutôt que devinés : une règle inventée se découvre à la) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (recette, au moment le plus cher.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 34  ·  05 · TESTS, DÉPLOIEMENT ET BILAN) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Difficultés rencontrées et bilan) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 35 secondes  ·  92 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Trois difficultés m'ont marqué. D'abord, un modèle corrigé en cours de route : je concevais le) Tj ET
+BT /F1 10.5 Tf 54 333.945 Td (secrétariat comme l'employé d'une école, le client a corrigé, c'est le personnel du site. La conséquence) Tj ET
+BT /F1 10.5 Tf 54 318.945 Td (a traversé toutes les couches. Ensuite, une documentation qui se contredisait sur treize points : j'ai) Tj ET
+BT /F1 10.5 Tf 54 303.945 Td (tout relevé et soumis au client, plutôt que de trancher seul. Enfin, j'ai perdu du temps à douter de mon) Tj ET
+BT /F1 10.5 Tf 54 288.945 Td (code alors que le problème venait de l'environnement. Au fond, ce stage m'a appris la différence entre) Tj ET
+BT /F1 10.5 Tf 54 273.945 Td (faire marcher un programme et en répondre.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (17 / 18) Tj ET
+endstream
+endobj
+38 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 37 0 R >>
+endobj
+39 0 obj
+<< /Length 1811 >>
+stream
+0.114 0.208 0.341 rg
+BT /F2 10 Tf 54 793.89 Td (Discours de soutenance) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 54 779.89 Td (ecoles360.com  ·  17 min 31 s  ·  36 diapositives) Tj ET
+0.882 0.898 0.918 rg
+54 771.89 487.28 0.8 re f
+0.902 0.224 0.275 rg
+54 761.89 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 757.89 Td (DIAPOSITIVE 35  ·  05 · TESTS, DÉPLOIEMENT ET BILAN) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 735.89 Td (Les perspectives) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 716.89 Td (environ 32 secondes  ·  85 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 698.89 Td (Pour finir, les perspectives. À court terme : clôturer les décisions en attente, éprouver le chiffrement) Tj ET
+BT /F1 10.5 Tf 54 683.89 Td (sur le serveur définitif, tester une restauration de sauvegarde, et ouvrir le service. À moyen terme :) Tj ET
+BT /F1 10.5 Tf 54 668.89 Td (mesurer les performances sous charge, faire passer une revue de sécurité par quelqu'un d'autre que) Tj ET
+BT /F1 10.5 Tf 54 653.89 Td (moi, et ajouter un comparateur d'établissements. À long terme : le rendu côté serveur pour le) Tj ET
+BT /F1 10.5 Tf 54 638.89 Td (référencement, et une version en arabe. Rien de tout cela ne remet en cause l'architecture : la chaîne) Tj ET
+BT /F1 10.5 Tf 54 623.89 Td (principale fonctionne déjà.) Tj ET
+0.902 0.224 0.275 rg
+54 411.945 26 2.4 re f
+0.902 0.224 0.275 rg
+BT /F2 8 Tf 88 407.945 Td (DIAPOSITIVE 36  ·  05 · TESTS, DÉPLOIEMENT ET BILAN) Tj ET
+0.114 0.208 0.341 rg
+BT /F2 13.5 Tf 54 385.945 Td (Merci) Tj ET
+0.353 0.392 0.447 rg
+BT /F3 8.5 Tf 54 366.945 Td (environ 6 secondes  ·  15 mots) Tj ET
+0.1 0.1 0.1 rg
+BT /F1 10.5 Tf 54 348.945 Td (Je vous remercie de votre attention, et je suis à votre disposition pour vos questions.) Tj ET
+0.353 0.392 0.447 rg
+BT /F1 8.5 Tf 501.28 32 Td (18 / 18) Tj ET
+endstream
+endobj
+40 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 39 0 R >>
+endobj
+41 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+42 0 obj
+<< /Title (Discours de soutenance · ecoles360.com) /Producer (ecoles360) >>
+endobj
+xref
+0 43
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000319 00000 n 
+0000000495 00000 n 
+0000002941 00000 n 
+0000003093 00000 n 
+0000005162 00000 n 
+0000005314 00000 n 
+0000007911 00000 n 
+0000008064 00000 n 
+0000010196 00000 n 
+0000010350 00000 n 
+0000012853 00000 n 
+0000013007 00000 n 
+0000015424 00000 n 
+0000015578 00000 n 
+0000017738 00000 n 
+0000017892 00000 n 
+0000020290 00000 n 
+0000020444 00000 n 
+0000022767 00000 n 
+0000022921 00000 n 
+0000025325 00000 n 
+0000025479 00000 n 
+0000027874 00000 n 
+0000028028 00000 n 
+0000030055 00000 n 
+0000030209 00000 n 
+0000032559 00000 n 
+0000032713 00000 n 
+0000035372 00000 n 
+0000035526 00000 n 
+0000037855 00000 n 
+0000038009 00000 n 
+0000040492 00000 n 
+0000040646 00000 n 
+0000043202 00000 n 
+0000043356 00000 n 
+0000045220 00000 n 
+0000045374 00000 n 
+0000045424 00000 n 
+trailer
+<< /Size 43 /Root 41 0 R /Info 42 0 R >>
+startxref
+45516
+%%EOF

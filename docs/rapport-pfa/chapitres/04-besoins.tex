@@ -1,0 +1,336 @@
+%==============================================================================
+%  Chapitre 2 — Problématique et analyse des besoins
+%==============================================================================
+
+\chapitre{Problématique et analyse des besoins}
+\label{chap:besoins}
+
+\ouverture{Ce chapitre traduit le sujet en exigences vérifiables. Il part de la
+tension propre à une plateforme de mise en relation, dont la face publique doit
+rester simple alors que sa face interne outille des processus nombreux. Il
+identifie ensuite les cinq catégories d'utilisateurs et leurs responsabilités,
+recense les besoins fonctionnels et non fonctionnels, puis expose les règles de
+gestion qui constituent le contrat du domaine.}
+
+\section{Contexte et problématique}
+
+Une plateforme d'annuaire ne vaut que par la rencontre qu'elle organise entre
+deux populations aux attentes opposées. D'un côté, des parents qui cherchent
+vite et comparent : ils n'ont ni compte, ni patience pour un formulaire, et
+abandonnent devant un parcours qui demande plus qu'il ne donne. De l'autre, des
+établissements qui veulent être trouvés, présenter leur offre fidèlement et
+recevoir des demandes qualifiées — ce qui suppose des informations riches et
+tenues à jour.
+
+Entre les deux se tient l'exploitant, qui doit arbitrer. Publier n'importe
+quelle fiche remplirait vite l'annuaire mais ruinerait la confiance du public ;
+ne rien publier sans vérification exhaustive bloquerait le catalogue. Laisser
+chaque établissement écrire librement sa fiche exposerait la plateforme aux
+affirmations invérifiables ; tout rédiger soi-même serait intenable à l'échelle.
+
+La problématique technique découle de cet équilibre : comment construire une
+application unique dont le parcours public reste immédiat, alors que
+l'alimentation de ce parcours repose sur des processus internes impliquant
+quatre rôles, des validations successives et une facturation ? La réponse
+retenue repose sur une séparation stricte entre ce que le public voit et ce que
+l'exploitant décide, et sur la vérification systématique des droits du côté du
+serveur.
+
+\section{Objectifs du projet}
+
+Le projet poursuit quatre objectifs, énoncés par ordre d'importance
+décroissante pour l'exploitant.
+
+\begin{enumerate}
+  \item \textbf{Permettre au public de trouver et de contacter un
+    établissement} sans compte, sans frais et en un minimum d'étapes.
+  \item \textbf{Donner aux établissements les moyens de tenir leur présence}
+    — fiche, photos, réponses aux avis, suivi des demandes reçues.
+  \item \textbf{Outiller les processus internes} : traitement des inscriptions,
+    modération des contenus, suivi commercial et facturation des prestations.
+  \item \textbf{Garantir la séparation des responsabilités} entre les rôles, et
+    conserver la trace des décisions prises.
+\end{enumerate}
+
+Le modèle économique encadre ces objectifs. L'accès reste gratuit pour les
+familles, et aucun tarif n'est affiché publiquement : le prix d'une visibilité
+se négocie par contrat. Trois formules coexistent côté professionnel — un essai
+gratuit d'un mois, un abonnement mensuel ou annuel, et un paiement à la vue
+plafonné — auxquelles s'ajoute la possibilité d'acheter une mise en avant
+sponsorisée dans les résultats de recherche. La plateforme ne traite aucun
+paiement en ligne : elle émet des factures et enregistre les encaissements.
+
+\section{Acteurs et responsabilités}
+
+Cinq catégories d'utilisateurs interviennent, dont une seule n'est pas
+authentifiée. Le tableau~\ref{tab:acteurs} résume leurs responsabilités.
+
+\begin{table}[H]
+\centering
+\caption{Acteurs de la plateforme et périmètre de chacun}
+\label{tab:acteurs}
+\small
+\begin{tabularx}{\linewidth}{|p{3.4cm}|X|}
+\hline
+\textbf{Acteur} & \textbf{Responsabilités principales} \\
+\hline
+Parent, visiteur
+  & Rechercher et comparer des établissements, consulter une fiche, déposer
+    une demande de contact, publier un avis. Aucun compte n'est requis pour
+    chercher ni pour contacter. \\ \hline
+Établissement
+  & Tenir sa fiche et sa galerie, proposer des modifications soumises à
+    validation, répondre aux avis publiés, traiter les demandes reçues et
+    consulter sa facturation. Son périmètre est strictement limité à sa propre
+    fiche. \\ \hline
+Secrétariat du site
+  & Personnel de la plateforme chargé du traitement de contenu, dans la limite
+    des permissions qui lui sont déléguées : fiches, demandes de contact,
+    modération des avis, relecture du blog. Chaque permission vaut pour
+    l'ensemble des établissements. \\ \hline
+Commercial
+  & Suivre son portefeuille de prospects, programmer et consigner des
+    relances, rappeler les inscriptions laissées en cours, et percevoir une
+    commission sur le chiffre d'affaires qu'il apporte. \\ \hline
+Administration
+  & Décider des publications, gérer les comptes et les permissions, piloter
+    les abonnements, les factures et le sponsoring, et consulter le journal
+    d'audit. Englobe les droits des autres rôles internes. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Le statut du secrétariat mérite une précision, car il a changé en cours de
+projet. Il avait d'abord été conçu comme un personnel \emph{d'établissement},
+rattaché à une école et agissant sur sa seule fiche. Le client a corrigé cette
+lecture : le secrétariat est le personnel \emph{du site}. Une secrétaire à qui
+l'on confie la modération des avis les modère tous ; celle à qui l'on confie les
+fiches agit sur toutes les fiches. Ce renversement a eu des conséquences
+jusque dans le modèle de données, exposées au chapitre~\ref{chap:realisation}.
+
+\subsection{Diagramme de cas d'utilisation}
+
+La figure~\ref{fig:casusage} présente les fonctions offertes à chaque acteur.
+Les rôles internes sont représentés séparément bien que leurs droits
+s'emboîtent : l'administration peut réaliser toutes les opérations du
+secrétariat, tandis que l'inverse n'est pas vrai.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+
+% --- Frontière du système ----------------------------------------------------
+\node[draw=e360navy, minimum width=8.2cm, minimum height=13.4cm,
+      anchor=north west] (sys) at (0,0) {};
+\node[anchor=north, font=\small\bfseries] at ([yshift=-3mm]sys.north)
+      {Plateforme ecoles360.com};
+
+% --- Colonne gauche : parcours public ---------------------------------------
+\node[cas, text width=2.9cm] (rechercher) at (2.1,-1.75) {Rechercher un établissement};
+\node[cas, text width=2.9cm, below=5mm of rechercher] (fiche) {Consulter une fiche};
+\node[cas, text width=2.9cm, below=5mm of fiche] (contacter) {Contacter l'établissement};
+\node[cas, text width=2.9cm, below=5mm of contacter] (avis) {Déposer un avis};
+\node[cas, text width=2.9cm, below=5mm of avis] (gererfiche) {Tenir sa fiche et sa galerie};
+\node[cas, text width=2.9cm, below=5mm of gererfiche] (proposer) {Proposer une modification};
+\node[cas, text width=2.9cm, below=5mm of proposer] (repondre) {Répondre aux avis reçus};
+
+% --- Colonne droite : traitements internes ----------------------------------
+% « Traiter les demandes » ouvre la colonne : c'est le seul cas partagé entre
+% l'établissement, à gauche, et le secrétariat, à droite. Le placer en tête
+% raccourcit la seule association qui traverse le diagramme.
+\node[cas, text width=2.9cm] (demandes) at (6.0,-1.75) {Traiter les demandes};
+\node[cas, text width=2.9cm, below=5mm of demandes] (moderer) {Modérer les avis};
+\node[cas, text width=2.9cm, below=5mm of moderer] (valider) {Valider une modification};
+\node[cas, text width=2.9cm, below=5mm of valider] (prospects) {Suivre les prospects};
+\node[cas, text width=2.9cm, below=5mm of prospects] (publier) {Publier un établissement};
+\node[cas, text width=2.9cm, below=5mm of publier] (facturer) {Facturer et encaisser};
+\node[cas, text width=2.9cm, below=5mm of facturer] (journal) {Consulter le journal d'audit};
+
+% --- Acteurs ----------------------------------------------------------------
+% Le bonhomme UML est tracé par un « pic » réutilisable ; le nœud qui porte le
+% libellé sert ensuite d'ancrage aux associations.
+\foreach \nom/\x/\y/\libelle in {%
+    parent/-2.3/-1.2/{Parent,\\ visiteur},
+    etab/-2.3/-7.4/{Établissement},
+    secr/10.5/-1.2/{Secrétariat\\ du site},
+    comm/10.5/-5.6/{Commercial},
+    admin/10.5/-8.8/{Administration}}
+{
+  \begin{scope}[shift={(\x,\y)}]
+    \draw (0,0) circle (2.6mm);
+    \draw (0,-0.26) -- (0,-0.92);
+    \draw (-0.32,-0.46) -- (0.32,-0.46);
+    \draw (0,-0.92) -- (-0.28,-1.42);
+    \draw (0,-0.92) -- (0.28,-1.42);
+    % Le nom du nœud est global : il reste utilisable hors du « scope ».
+    \node[acteur] (\nom) at (0,-1.95) {\libelle};
+  \end{scope}
+}
+
+% --- Associations -----------------------------------------------------------
+\foreach \c in {rechercher, fiche, contacter, avis}
+  \draw[lien] (parent) -- (\c);
+
+\foreach \c in {gererfiche, proposer, repondre, demandes}
+  \draw[lien] (etab) -- (\c);
+
+\foreach \c in {moderer, demandes, valider}
+  \draw[lien] (secr) -- (\c);
+
+\foreach \c in {prospects}
+  \draw[lien] (comm) -- (\c);
+
+\foreach \c in {publier, facturer, journal, valider}
+  \draw[lien] (admin) -- (\c);
+
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation de la plateforme}
+\label{fig:casusage}
+\end{figure}
+
+\section{Besoins fonctionnels}
+
+Le tableau~\ref{tab:fonctionnels} synthétise les fonctions attendues. Chacune a
+donné lieu à des routes serveur et à des écrans ; le
+chapitre~\ref{chap:realisation} en décrit la réalisation.
+
+\begin{table}[H]
+\centering
+\caption{Synthèse des besoins fonctionnels}
+\label{tab:fonctionnels}
+\small
+\begin{tabularx}{\linewidth}{|p{0.9cm}|p{3.2cm}|X|}
+\hline
+\textbf{ID} & \textbf{Fonction} & \textbf{Description} \\
+\hline
+F01 & Recherche publique
+    & Filtrer par ville, type, niveau, filière, langue, budget et note, avec
+      pagination et tri. \\ \hline
+F02 & Consultation
+    & Présenter la fiche complète : description, cycles, tarifs indicatifs,
+      équipements, équipe, galerie, avis et coordonnées. \\ \hline
+F03 & Prise de contact
+    & Appel, messagerie instantanée ou formulaire soumis au consentement
+      explicite du parent. \\ \hline
+F04 & Avis
+    & Dépôt d'un avis noté, modération avant publication, réponse de
+      l'établissement, recalcul de la note. \\ \hline
+F05 & Comptes et sessions
+    & Connexion, déconnexion, réinitialisation de mot de passe, redirection
+      vers l'espace correspondant au rôle. \\ \hline
+F06 & Espace établissement
+    & Tenue de la fiche par propositions soumises à validation, galerie,
+      statistiques d'audience, suivi des demandes et de la facturation. \\ \hline
+F07 & Inscription
+    & Dépôt d'une demande de référencement en deux étapes, reprise possible,
+      et récupération commerciale des demandes abandonnées. \\ \hline
+F08 & Permissions déléguées
+    & Attribution et révocation, à tout moment, des permissions du
+      secrétariat du site. \\ \hline
+F09 & Suivi commercial
+    & Pipeline de prospects, attribution des dossiers, relances historisées,
+      commissions. \\ \hline
+F10 & Facturation
+    & Abonnements, paiement à la vue plafonné, émission de factures numérotées,
+      encaissement et sponsoring. \\ \hline
+F11 & Contenu éditorial
+    & Blog soumis à relecture, foire aux questions réordonnable, pages
+      éditoriales et pied de page administrables. \\ \hline
+F12 & Traçabilité
+    & Journal d'audit des actions sensibles, consultable et non modifiable. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Besoins non fonctionnels}
+
+\begin{itemize}
+  \item \textbf{Sobriété du parcours public} : aucune étape superflue entre la
+    page d'accueil et la prise de contact ; aucune donnée demandée sans
+    nécessité.
+  \item \textbf{Adaptation aux écrans} : les parcours doivent rester utilisables
+    sur téléphone, support majoritaire du public visé.
+  \item \textbf{Sécurité} : identité, rôle et périmètre vérifiés côté serveur à
+    chaque requête ; une interface qui masque un bouton ne protège rien.
+  \item \textbf{Protection des données personnelles} : les coordonnées des
+    familles ne sont visibles que des comptes habilités, et leur conservation
+    est bornée dans le temps conformément à la loi 09-08.
+  \item \textbf{Intégrité} : les montants, les notes et les compteurs doivent
+    rester cohérents même en cas d'accès simultanés.
+  \item \textbf{Maintenabilité} : interface, logique métier et accès aux données
+    séparés, afin qu'une règle ne soit écrite qu'à un seul endroit.
+  \item \textbf{Vérifiabilité} : chaque règle de gestion doit pouvoir être
+    éprouvée par un test automatisé plutôt que par une relecture.
+\end{itemize}
+
+\section{Règles de gestion}
+\label{sec:regles}
+
+Les documents fonctionnels fournis par l'entreprise définissent vingt-sept
+règles de gestion, numérotées RG01 à RG27. Elles constituent le contrat du
+domaine : leur respect ne relève pas du choix de réalisation. Le
+tableau~\ref{tab:regles} présente les plus structurantes, celles qui ont
+directement façonné le modèle de données ou l'architecture.
+
+\begin{table}[H]
+\centering
+\caption{Règles de gestion les plus structurantes}
+\label{tab:regles}
+\small
+\begin{tabularx}{\linewidth}{|p{1.1cm}|X|}
+\hline
+\textbf{Règle} & \textbf{Énoncé} \\
+\hline
+RG01 & Un établissement appartient à une seule ville. \\ \hline
+RG02 & Un type unique par établissement, parmi sept types référencés. \\ \hline
+RG03 & Seules les fiches validées sont publiques. \\ \hline
+RG05 & Permissions du secrétariat déléguées et révocables à tout moment. \\ \hline
+RG06 & Un avis naît en attente de modération ; il n'est jamais publié d'emblée. \\ \hline
+RG08 & La note moyenne est recalculée à chaque décision de modération. \\ \hline
+RG09 & Une demande de contact exige le consentement explicite du parent. \\ \hline
+RG11 & Un seul abonnement actif par établissement ; remise si l'année est réglée en une fois. \\ \hline
+RG12 & Paiement à la vue plafonné par mois, le plafond n'étant jamais dépassé. \\ \hline
+RG13 & Essai gratuit d'un mois, toutes options ouvertes. \\ \hline
+RG14 & Aucun tarif public ; une fiche ne se publie pas sans encaissement. \\ \hline
+RG15 & Toute action d'administration est journalisée. \\ \hline
+RG18 & La commission naît à la facturation et n'est réglée qu'après validation. \\ \hline
+RG19 & Les établissements sponsorisés apparaissent en tête, par rotation équitable. \\ \hline
+RG20 & L'établissement propose, l'administration publie. \\ \hline
+RG25 & Rôles nommés, permissions unitaires, révocation immédiate des sessions. \\ \hline
+RG26 & Le journal d'audit est immuable et purgé au bout de trois ans. \\ \hline
+RG27 & Les attributs de plateforme ne sont pas modifiables par le client. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Deux d'entre elles méritent d'être soulignées, parce qu'elles gouvernent des
+pans entiers de l'application. La RG03 impose que toute fiche non validée soit
+traitée comme inexistante : une fiche en attente, masquée ou suspendue répond
+\emph{introuvable}, et jamais \emph{interdit}. Répondre \emph{interdit}
+confirmerait au demandeur que la ressource existe, ce qui suffit à divulguer
+qu'un établissement a déposé un dossier ou s'est fait suspendre. La RG20, quant
+à elle, interdit toute écriture directe d'un établissement sur sa propre fiche
+publiée : il dépose une proposition, que l'administration publie ou refuse avec
+motif.
+
+\section{Scénario représentatif}
+
+Une mère cherchant un collège à Casablanca ouvre la page d'accueil, choisit le
+type « collège » puis saisit sa ville. La liste de résultats présente les
+établissements correspondants, les fiches sponsorisées apparaissant en tête sans
+pour autant évincer les autres. Elle ouvre une fiche, consulte les filières
+proposées, le budget annuel indicatif et les avis des autres familles, puis
+appelle l'établissement d'un geste depuis son téléphone. Son appel est compté
+dans les statistiques d'audience de l'établissement, sans qu'aucune donnée
+personnelle la concernant ne soit enregistrée.
+
+Si elle préfère être rappelée, elle remplit le formulaire de demande en cochant
+le consentement prévu par la loi 09-08. La demande arrive alors dans l'espace de
+l'établissement et dans la file du secrétariat du site, où elle sera traitée puis
+marquée comme telle.
+
+\cloture{L'analyse distingue un parcours public à garder simple et des
+traitements internes à outiller finement, le tout encadré par vingt-sept règles
+de gestion opposables qui constituent le véritable cahier des charges du
+domaine. Le chapitre suivant ouvre la première phase de réalisation et traduit
+ces besoins en modèle de données, en diagrammes et en identité visuelle.}

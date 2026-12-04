@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ParametresFacturationService } from '../admin/parametres-facturation.service';
 import { montantsFacture } from './facturation.service';
+import { periodeDe } from './paiements-vue.service';
 import { AbonnementStatut, FactureStatut, type Prisma } from '../../generated/prisma';
 
 /** TVA de repli si le paramètre a disparu — le Maroc applique 20 %. */
@@ -192,6 +193,65 @@ export class FacturationLectureService {
       // zéro dirham, alors qu'il n'y en aura aucune.
       apercu: abonnement.tarif_mad === null ? null : this.apercu(abonnement, tvaPct),
     }));
+  }
+
+  /**
+   * Les contrats au paiement à la vue d'un établissement — RG12.
+   *
+   * CHAQUE MOIS EST UNE LIGNE, et toutes sont rendues : la période en cours
+   * pour son compteur, les précédentes pour savoir laquelle reste à facturer.
+   * Ne montrer que le mois courant aurait caché une créance d'un mois oublié.
+   *
+   * LE RÉCAPITULATIF EST CALCULÉ SUR LES VUES RÉELLEMENT COMPTÉES, bornées au
+   * plafond — la maquette estime au plafond, mais estimer et facturer ne sont
+   * pas le même geste : l'écran est à côté du bouton qui émet, et un
+   * récapitulatif qui ne serait pas celui de la facture est précisément ce
+   * qu'on a déjà corrigé sur l'abonnement.
+   */
+  async paiementsVue(etablissementId: bigint) {
+    const [contrats, tvaPct] = await Promise.all([
+      this.db.paiementVue.findMany({
+        where: { etablissement_id: etablissementId },
+        orderBy: { periode: 'desc' },
+        select: {
+          id: true,
+          prix_unitaire_mad: true,
+          plafond_mensuel: true,
+          periode: true,
+          compteur_mois_courant: true,
+          statut: true,
+          factures: {
+            select: { id: true, numero: true, total_ttc: true, statut_paiement: true },
+            orderBy: { emise_le: 'desc' },
+          },
+        },
+      }),
+      this.parametres.entier('tva_pct', TVA_DEFAUT_PCT),
+    ]);
+
+    return contrats.map((contrat) => {
+      const vues = Math.min(contrat.compteur_mois_courant, contrat.plafond_mensuel);
+      const { montantHt, tva, totalTtc } = montantsFacture({
+        tarif: Number(contrat.prix_unitaire_mad) * vues,
+        remisePct: 0,
+        tvaPct,
+      });
+
+      return {
+        ...contrat,
+        periode_courante: contrat.periode === periodeDe(new Date()),
+        vues_facturables: vues,
+        apercu: {
+          base_ht: montantHt.toFixed(2),
+          remise_pct: 0,
+          remise_mad: '0.00',
+          montant_ht: montantHt.toFixed(2),
+          tva_pct: tvaPct,
+          tva: tva.toFixed(2),
+          total_ttc: totalTtc.toFixed(2),
+        },
+      };
+    });
   }
 
   /** Le récapitulatif d'un abonnement payant — montants en chaînes. */

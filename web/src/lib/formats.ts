@@ -35,15 +35,36 @@ export function formaterNombre(valeur: number): string {
 }
 
 /**
- * Montant en dirhams : `2500` → `« 2 500 MAD »`.
+ * Montant en dirhams : `2500` → `« 2 500 MAD »`, `28.8` → `« 28,80 MAD »`.
  *
  * La devise se place APRÈS le montant, conformément à l'usage marocain et aux
  * maquettes (« 2 500 MAD/mois »).
+ *
+ * LES CENTIMES NE S'AFFICHENT QUE S'IL Y EN A, et il a fallu un écran de
+ * facturation pour s'en apercevoir : arrondi au dirham, un total TTC de 28,80
+ * s'affichait « 29 MAD » juste au-dessus du bouton qui l'émet. Un budget de
+ * scolarité n'a pas de centimes et reste donc « 8 420 MAD » ; une facture en a,
+ * et la pièce comptable doit dire le montant exact.
  */
 export function formaterMad(montant: number | string): string {
   const valeur = typeof montant === 'string' ? Number.parseFloat(montant) : montant;
 
-  return Number.isFinite(valeur) ? `${formaterNombre(valeur)}${ESPACE_FINE}MAD` : '—';
+  if (!Number.isFinite(valeur)) return '—';
+
+  const absolu = Math.abs(valeur);
+  const centimes = Math.round(absolu * 100) % 100;
+
+  if (centimes === 0) {
+    return `${formaterNombre(valeur)}${ESPACE_FINE}MAD`;
+  }
+
+  // `formaterNombre` ARRONDIT : lui passer 28,80 rendrait « 29 », et recoller
+  // « ,80 » donnerait 29,80. On lui donne donc la partie entière tronquée. Le
+  // signe est traité à part, sans quoi « -0,50 » perdrait le sien — `Math.ceil`
+  // rend `-0`, que `formaterNombre` écrit « 0 ».
+  const signe = valeur < 0 ? '−' : '';
+
+  return `${signe}${formaterNombre(Math.floor(absolu))},${String(centimes).padStart(2, '0')}${ESPACE_FINE}MAD`;
 }
 
 /** Date longue fr-MA : `« 12 septembre 2026 »`. */

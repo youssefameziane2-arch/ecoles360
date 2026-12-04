@@ -65,21 +65,35 @@ export function EtablissementsAdmin() {
 
   return (
     <AvecIdentite
-      role={['superadmin']}
+      role={['superadmin', 'secretariat']}
       rendu={(identite) => (
         <CoquilleEspace
           identite={identite}
           titre="Établissements"
-          sousTitre="Validez les inscriptions, gérez les statuts et la mise en avant"
+          sousTitre={
+            identite.role === 'secretariat'
+              ? 'Corrigez les fiches et leurs galeries, sur tout le site'
+              : 'Validez les inscriptions, gérez les statuts et la mise en avant'
+          }
         >
-          <Contenu />
+          <Contenu administration={identite.role === 'superadmin'} />
         </CoquilleEspace>
       )}
     />
   );
 }
 
-function Contenu() {
+/**
+ * `administration` SÉPARE LE TRAITEMENT DE CONTENU DE L'ADMINISTRATION DE LA
+ * PLATEFORME, et ce n'est pas qu'une affaire d'affichage : le serveur refuse
+ * déjà au secrétariat de valider, suspendre, supprimer, facturer ou poser un
+ * badge (RG03, RG14, RG27). Montrer ces boutons à qui ne peut pas les utiliser
+ * lui promettrait une action qui ne peut qu'échouer.
+ *
+ * CE QUI LUI RESTE est précisément ce que la portée `fiches` confie : lire et
+ * corriger le profil de n'importe quelle école, et gérer sa galerie.
+ */
+function Contenu({ administration }: { administration: boolean }) {
   const queryClient = useQueryClient();
   const [statut, setStatut] = useState<StatutEtablissement | undefined>();
   const [type, setType] = useState<TypeEtablissement | undefined>();
@@ -139,13 +153,21 @@ function Contenu() {
         />
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        {!creation && (
-          <Button variant="primary" size="sm" onClick={() => setCreation(true)}>
-            + Ajouter un établissement
-          </Button>
-        )}
-      </div>
+      {/*
+        CRÉER UNE FICHE EST UN ACTE D'ADMINISTRATION, pas du traitement de
+        contenu : elle naît sans propriétaire (RG04) et entre dans la file de
+        validation subordonnée à l'abonnement (RG14). Le serveur refuse
+        d'ailleurs `POST /admin/etablissements` au secrétariat.
+      */}
+      {administration && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          {!creation && (
+            <Button variant="primary" size="sm" onClick={() => setCreation(true)}>
+              + Ajouter un établissement
+            </Button>
+          )}
+        </div>
+      )}
 
       {creation && (
         <FormulaireEtablissement
@@ -212,6 +234,7 @@ function Contenu() {
         <div key={etablissement.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <LigneEtablissement
             etablissement={etablissement}
+            administration={administration}
             enCours={action.isPending}
             galerieOuverte={galerie?.id === etablissement.id}
             profilOuvert={profil === etablissement.id}
@@ -243,7 +266,7 @@ function Contenu() {
             <ProfilEtablissementAdmin id={etablissement.id} onFerme={() => setProfil(null)} />
           )}
 
-          {abonnement?.id === etablissement.id && (
+          {administration && abonnement?.id === etablissement.id && (
             <AbonnementEtablissement
               etablissementId={etablissement.id}
               nom={etablissement.nom}
@@ -254,8 +277,9 @@ function Contenu() {
       ))}
 
       <p style={{ ...texteDoux, fontSize: 12.5 }}>
-        « Valider » n’est possible qu’une fois l’abonnement encaissé (RG14). L’essai gratuit
-        (RG13) débloque la publication sans facture.
+        {administration
+          ? '« Valider » n’est possible qu’une fois l’abonnement encaissé (RG14). L’essai gratuit (RG13) débloque la publication sans facture.'
+          : 'Vous pouvez corriger le profil et la galerie de toutes les fiches. Valider, suspendre, facturer ou mettre en avant restent des actes d’administration.'}
       </p>
     </div>
   );
@@ -263,6 +287,7 @@ function Contenu() {
 
 function LigneEtablissement({
   etablissement,
+  administration,
   enCours,
   galerieOuverte,
   profilOuvert,
@@ -273,6 +298,7 @@ function LigneEtablissement({
   onAbonnement,
 }: {
   etablissement: EtablissementAdmin;
+  administration: boolean;
   enCours: boolean;
   galerieOuverte: boolean;
   profilOuvert: boolean;
@@ -360,16 +386,18 @@ function LigneEtablissement({
           le fournit. Le panneau enchaîne les trois faits distincts qui mènent
           à la publication — un accord, une pièce comptable, un règlement reçu.
         */}
-        <Button
-          variant={abonnementOuvert ? 'navy' : 'outline'}
-          size="sm"
-          onClick={onAbonnement}
-          aria-expanded={abonnementOuvert}
-        >
-          Abonnement
-        </Button>
+        {administration && (
+          <Button
+            variant={abonnementOuvert ? 'navy' : 'outline'}
+            size="sm"
+            onClick={onAbonnement}
+            aria-expanded={abonnementOuvert}
+          >
+            Abonnement
+          </Button>
+        )}
 
-        {!abonnement && (
+        {administration && !abonnement && (
           <Button
             variant="outline"
             size="sm"
@@ -387,7 +415,7 @@ function LigneEtablissement({
           sanction. Un seul mot pour les deux effacerait la différence dans le
           journal comme dans la tête de l'administrateur.
         */}
-        {etablissement.statut !== 'validee' && (
+        {administration && etablissement.statut !== 'validee' && (
           <Button
             variant="success"
             size="sm"
@@ -407,7 +435,7 @@ function LigneEtablissement({
           où il voulait dire « en travaux », et ce journal est la mémoire de ce
           qui a été décidé (RG15).
         */}
-        {etablissement.statut === 'validee' && (
+        {administration && etablissement.statut === 'validee' && (
           <>
             <Button
               variant="outline"
@@ -438,7 +466,7 @@ function LigneEtablissement({
           Masquer le bouton dans ce cas évite de proposer une action qui ne
           peut qu'échouer.
         */}
-        {etablissement.statut === 'en_attente' && !abonnement && (
+        {administration && etablissement.statut === 'en_attente' && !abonnement && (
           <Button
             variant="ghost"
             size="sm"
@@ -452,18 +480,20 @@ function LigneEtablissement({
           </Button>
         )}
 
-        <Button
-          variant={etablissement.sponsorise ? 'navy' : 'ghost'}
-          size="sm"
-          disabled={enCours}
-          onClick={() =>
-            onAction(() =>
-              basculerBadges(etablissement.id, { sponsorise: !etablissement.sponsorise }),
-            )
-          }
-        >
-          ★ {etablissement.sponsorise ? 'Retirer la mise en avant' : 'Mettre en avant'}
-        </Button>
+        {administration && (
+          <Button
+            variant={etablissement.sponsorise ? 'navy' : 'ghost'}
+            size="sm"
+            disabled={enCours}
+            onClick={() =>
+              onAction(() =>
+                basculerBadges(etablissement.id, { sponsorise: !etablissement.sponsorise }),
+              )
+            }
+          >
+            ★ {etablissement.sponsorise ? 'Retirer la mise en avant' : 'Mettre en avant'}
+          </Button>
+        )}
       </div>
     </div>
   );

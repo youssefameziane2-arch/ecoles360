@@ -23,20 +23,12 @@ import { Button } from '@/ds/composants';
  * (B-46). C'est aussi, exactement, la convention de `compte:creer` en ligne de
  * commande.
  */
-export function CreationCompte({
-  role,
-  etablissements,
-}: {
-  role: 'secretariat' | 'commercial';
-  /** Secrétariat seulement : l'API refuse un commercial rattaché. */
-  etablissements?: { id: string; nom: string }[];
-}) {
+export function CreationCompte({ role }: { role: 'secretariat' | 'commercial' }) {
   const queryClient = useQueryClient();
   const [ouvert, setOuvert] = useState(false);
   const [email, setEmail] = useState('');
   const [nom, setNom] = useState('');
   const [telephone, setTelephone] = useState('');
-  const [etablissementId, setEtablissementId] = useState('');
   const [cree, setCree] = useState<CompteCree | null>(null);
 
   const creation = useMutation({
@@ -55,7 +47,6 @@ export function CreationCompte({
     setEmail('');
     setNom('');
     setTelephone('');
-    setEtablissementId('');
     creation.reset();
   }
 
@@ -65,14 +56,14 @@ export function CreationCompte({
       nom: nom.trim(),
       role,
       ...(telephone.trim() ? { telephone: telephone.trim() } : {}),
-      ...(role === 'secretariat' && etablissementId ? { etablissement_id: etablissementId } : {}),
     });
   }
 
   if (!ouvert) {
     return (
       <Button onClick={() => setOuvert(true)}>
-        + Créer un compte {role === 'secretariat' ? 'de secrétariat' : 'commercial'}
+        {/* Le libellé des deux maquettes, mot pour mot. */}+ Ajouter un{' '}
+        {role === 'secretariat' ? 'secrétaire' : 'commercial'}
       </Button>
     );
   }
@@ -111,8 +102,8 @@ export function CreationCompte({
 
         {role === 'secretariat' && (
           <p style={{ ...texte, marginTop: 14, fontSize: 13.5 }}>
-            Ce compte n’a <strong>aucune portée</strong> pour l’instant : il se connecte, mais ne
-            voit rien. Accordez-lui ci-dessous ce que vous lui déléguez (RG05).
+            Ce compte n’a <strong>aucune permission</strong> pour l’instant : il se connecte, mais
+            ne voit rien. Accordez-lui ci-dessous ce que vous lui déléguez (RG05).
           </p>
         )}
 
@@ -158,37 +149,17 @@ export function CreationCompte({
           }
         />
 
-        {role === 'secretariat' && etablissements && (
-          <label style={{ display: 'block' }}>
-            <span style={{ ...texte, fontWeight: 600, fontSize: 13.5 }}>
-              Établissement rattaché
-            </span>
-            <select
-              value={etablissementId}
-              onChange={(e) => setEtablissementId(e.target.value)}
-              style={{
-                width: '100%',
-                marginTop: 6,
-                border: '1px solid #E1E5EA',
-                borderRadius: 10,
-                padding: '11px 12px',
-                font: "400 14px/1 'Inter', sans-serif",
-                background: '#fff',
-              }}
-            >
-              <option value="">À rattacher plus tard</option>
-              {etablissements.map((etablissement) => (
-                <option key={etablissement.id} value={etablissement.id}>
-                  {etablissement.nom}
-                </option>
-              ))}
-            </select>
-            {/* Toutes ses routes passent par l'établissement : sans rattachement,
-                il se connecte et ne voit rien. */}
-            <span style={{ ...texte, fontSize: 12.5, color: '#9AA3AF', display: 'block', marginTop: 6 }}>
-              Sans rattachement, le compte se connecte mais n’a accès à aucune fiche.
-            </span>
-          </label>
+        {/*
+          AUCUN RATTACHEMENT À CHOISIR depuis le 13 octobre 2026 : le
+          secrétariat est le personnel du site, et ses permissions valent pour
+          toutes les fiches. Le champ existait ici, et l'API refuse désormais
+          `etablissement_id` en 422.
+        */}
+        {role === 'secretariat' && (
+          <p style={{ ...texte, fontSize: 12.5, color: '#9AA3AF', margin: 0 }}>
+            Ce compte travaille pour écoles360, pas pour une école : les permissions que vous lui
+            accorderez ensuite valent pour <strong>tout le site</strong>.
+          </p>
         )}
       </div>
 

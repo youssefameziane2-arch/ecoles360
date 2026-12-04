@@ -65,6 +65,44 @@ export class CrmController {
     return this.lecture.pipeline(this.portee(utilisateur));
   }
 
+  @Get('inscriptions-incompletes')
+  @ApiOperation({
+    summary: 'Inscriptions commencées et jamais terminées — à rappeler',
+    description:
+      'Un nom, un téléphone, et rien d’autre : la personne s’est arrêtée au premier ' +
+      'écran. Celles qui ne sont prises par personne sont visibles de tous les ' +
+      'commerciaux ; une fois prises, de leur seul titulaire. L’administration les ' +
+      'voit toutes. Celles de la dernière heure sont écartées — la personne est ' +
+      'peut-être encore en train de remplir le second écran.',
+  })
+  inscriptionsIncompletes(@Utilisateur() utilisateur: UtilisateurAuthentifie) {
+    return this.lecture.inscriptionsIncompletes(this.portee(utilisateur));
+  }
+
+  /**
+   * LE PREMIER QUI LA PREND LA GARDE. Sans cela, deux commerciaux appelaient
+   * la même personne, qui entendait deux fois le même discours en dix minutes.
+   */
+  @Post('inscriptions-incompletes/:id/prendre')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(RoleCode.commercial)
+  @ApiOperation({
+    summary: 'Prendre une inscription incomplète à son compte',
+    description:
+      'Elle disparaît alors de la liste des autres commerciaux et entre dans le ' +
+      'portefeuille de celui qui la prend. L’administration peut toujours la ' +
+      'réattribuer par la route d’assignation.',
+  })
+  @ApiResponse({ status: 204, description: 'Inscription prise.' })
+  @ApiResponse({ status: 404, description: 'Inexistante, ou complétée entre-temps.' })
+  @ApiResponse({ status: 409, description: 'Un autre commercial vient de la prendre.' })
+  prendreInscription(
+    @Utilisateur() utilisateur: UtilisateurAuthentifie,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.crm.prendreInscription(BigInt(id), utilisateur.userId);
+  }
+
   @Get('relances')
   @ApiOperation({
     summary: 'Relances à faire, les plus anciennes d’abord — l’agenda',

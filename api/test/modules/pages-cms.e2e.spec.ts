@@ -389,4 +389,123 @@ describe('Pages CMS (intégration)', () => {
       expect(trace.details).toHaveProperty('apres');
     });
   });
+
+  // ---------------------------------------------------------------------------
+  //  Page d'inscription et pied de page — la page qui vend, et les liens
+  //  servis sur CHAQUE page publique
+  // ---------------------------------------------------------------------------
+
+  describe('page d’inscription', () => {
+    const PAGE = {
+      titre: 'Inscrire mon établissement',
+      blocs: {
+        accroche: 'Référencez votre établissement sur écoles360',
+        sous_titre: 'Rejoignez l’annuaire de référence des écoles privées au Maroc.',
+        avantages: [{ titre: 'Plus de visibilité', texte: 'Apparaissez devant les parents.' }],
+        etapes: [{ titre: 'Créez votre fiche', texte: 'En quelques minutes.' }],
+        chiffres: [{ valeur: '+38 %', libelle: 'de contacts après 3 mois' }],
+        temoignages: [
+          { nom: 'Rachid A.', fonction: 'Directeur', texte: 'Des demandes vraiment ciblées.' },
+        ],
+        faq: [{ question: 'Combien de temps ?', reponse: 'Sous 48 h ouvrées.' }],
+      },
+    };
+
+    it('sert la page sans session, avec ses cinq listes', async () => {
+      const reponse = await request(app.getHttpServer())
+        .get('/api/v1/contenu/pages/inscription')
+        .expect(200);
+
+      const { blocs } = reponse.body.data;
+
+      expect(blocs.accroche).toContain('écoles360');
+      for (const liste of ['avantages', 'etapes', 'chiffres', 'temoignages', 'faq']) {
+        expect(Array.isArray(blocs[liste])).toBe(true);
+      }
+    });
+
+    it.each([
+      ['un compte établissement', 'contact@almassira.ma'],
+      ['un commercial', 'younes.c@ecoles360.com'],
+    ])('refuse %s (RG25)', async (_libelle, email) => {
+      const compte = await connecte(email);
+      await compte.put('/admin/pages/inscription').send(PAGE).expect(403);
+    });
+
+    /**
+     * UNE LISTE VIDÉE DOIT POUVOIR L'ÊTRE. C'est ce qui permet de retirer les
+     * témoignages le temps d'en obtenir de nouveaux ; la page masque alors la
+     * section au lieu de laisser un titre seul.
+     */
+    it('accepte une liste vide et la rend telle quelle', async () => {
+      const admin = await connecte('direction@ecoles360.com');
+
+      const reponse = await admin
+        .put('/admin/pages/inscription')
+        .send({ ...PAGE, blocs: { ...PAGE.blocs, temoignages: [] } })
+        .expect(200);
+
+      expect(reponse.body.data.blocs.temoignages).toEqual([]);
+    });
+
+    it('refuse en 422 un champ non déclaré dans un témoignage', async () => {
+      const admin = await connecte('direction@ecoles360.com');
+
+      await admin
+        .put('/admin/pages/inscription')
+        .send({
+          ...PAGE,
+          blocs: {
+            ...PAGE.blocs,
+            temoignages: [
+              { ...PAGE.blocs.temoignages[0], photo: 'https://ailleurs.example/x.jpg' },
+            ],
+          },
+        })
+        .expect(422);
+    });
+  });
+
+  describe('pied de page', () => {
+    const SIGNATURE = 'L’annuaire de référence des établissements scolaires privés au Maroc.';
+    const corps = (reseaux: unknown[]) => ({
+      titre: 'Pied de page',
+      blocs: { signature: SIGNATURE, reseaux },
+    });
+
+    /**
+     * CES LIENS SONT SERVIS SUR CHAQUE PAGE PUBLIQUE — c'est le `href` le plus
+     * exposé du produit. Un `javascript:` y partirait à tous les visiteurs du
+     * site, pas seulement à ceux d'une fiche.
+     */
+    it.each([
+      ['un schéma exécutable', { plateforme: 'facebook', url: 'javascript:alert(1)' }],
+      ['une adresse sans protocole', { plateforme: 'facebook', url: 'facebook.com/ecoles360' }],
+      ['une plateforme inconnue', { plateforme: 'twitter', url: 'https://x.com/ecoles360' }],
+    ])('refuse %s', async (_libelle, reseau) => {
+      const admin = await connecte('direction@ecoles360.com');
+
+      await admin
+        .put('/admin/pages/pied-de-page')
+        .send(corps([reseau]))
+        .expect(422);
+    });
+
+    it('accepte une adresse http(s) sur une plateforme connue, puis la vide', async () => {
+      const admin = await connecte('direction@ecoles360.com');
+
+      const pose = await admin
+        .put('/admin/pages/pied-de-page')
+        .send(corps([{ plateforme: 'facebook', url: 'https://facebook.com/ecoles360' }]))
+        .expect(200);
+
+      expect(pose.body.data.blocs.reseaux).toHaveLength(1);
+
+      // VIDER DOIT ÊTRE POSSIBLE : c'est l'état de départ, et le seul honnête
+      // tant que les comptes d'écoles360 n'existent pas.
+      const vide = await admin.put('/admin/pages/pied-de-page').send(corps([])).expect(200);
+
+      expect(vide.body.data.blocs.reseaux).toEqual([]);
+    });
+  });
 });

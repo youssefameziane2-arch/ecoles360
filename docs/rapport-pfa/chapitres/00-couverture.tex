@@ -1,0 +1,110 @@
+%==============================================================================
+%  Page de garde — reprise du modèle officiel fourni par l'école
+%
+%  La disposition, les intitulés et leur ordre viennent du modèle Word
+%  (csa.docx) : bandeau d'en-tête, nature du stage, niveau, filière, société
+%  d'accueil, logo, sujet, période, puis le bloc des signatures.
+%
+%  TOUT TIENT SUR UNE SEULE PAGE, ET C'EST UNE CONTRAINTE, PAS UN HASARD : les
+%  espaces fixes sont volontairement courts et un unique \vfill absorbe le
+%  reste. Des espaces généreux partout faisaient déborder le bloc des
+%  signatures sur une deuxième page.
+%==============================================================================
+
+\begin{titlepage}
+\thispagestyle{empty}
+\setstretch{1}
+\centering
+
+%--------------------------------------------------------- Bandeau d'en-tête --
+% Le bandeau du modèle porte trois écritures — arabe, tifinagh et français.
+% pdfLaTeX ne compose pas les deux premières sans une chaîne de polices
+% supplémentaire : il est donc repris en image, produite par
+% capturer-livrables.mjs à partir de bandeau-ensaf.html, avec les polices de
+% Windows qui couvrent les trois écritures.
+\IfFileExists{figures/bandeau-ensaf.png}{%
+  \noindent\includegraphics[width=\linewidth]{figures/bandeau-ensaf}\par
+}{%
+  \noindent
+  \begin{minipage}[c]{0.17\linewidth}
+    \IfFileExists{figures/logo-usmba.png}
+      {\includegraphics[height=2.1cm]{figures/logo-usmba}}{}
+  \end{minipage}%
+  \begin{minipage}[c]{0.82\linewidth}
+    \centering\footnotesize
+    Université Sidi Mohamed Ben Abdellah\\[2pt]
+    Ecole Nationale des Sciences Appliquées de Fès
+  \end{minipage}\par
+  \vspace{2pt}\noindent\rule{\linewidth}{0.8pt}\par
+}
+
+\vspace{0.9cm}
+
+%----------------------------------------------------------------- Corps ------
+{\Huge\bfseries \NatureStage\par}
+
+\vspace{0.6cm}
+
+{\Large\bfseries \NiveauEtude\par}
+
+\vspace{0.4cm}
+
+{\Large\bfseries Génie \Filiere\par}
+
+\vspace{0.6cm}
+
+{\Large Stage réalisé au sein de : \textbf{\Entreprise}\par}
+
+\vspace{0.5cm}
+
+% Le logo du produit et celui de la société d'accueil, côte à côte : le modèle
+% réserve ici une image, et le stage a été réalisé chez J2HB.
+\IfFileExists{figures/logo-ecoles360.png}
+  {\includegraphics[height=1.7cm]{figures/logo-ecoles360}}{}%
+\hspace{1.5cm}%
+\IfFileExists{figures/logo-j2hb.png}
+  {\includegraphics[height=1.7cm]{figures/logo-j2hb}}{}\par
+
+\vspace{0.5cm}
+
+\rule{0.75\linewidth}{0.5pt}\par
+\vspace{0.3cm}
+
+{\Large\bfseries Sujet de stage\par}
+
+\vspace{0.3cm}
+
+{\LARGE\bfseries \SujetStage\par}
+
+\vspace{0.25cm}
+
+{\Large\itshape \NomDuSite\par}
+
+\vspace{0.3cm}
+\rule{0.75\linewidth}{0.5pt}\par
+
+\vspace{0.5cm}
+
+{\large Période de stage : \PeriodeStage\par}
+
+\vfill
+
+%--------------------------------------------------------------- Signatures --
+\begin{minipage}{0.95\linewidth}
+  \setstretch{1.35}
+  \large
+  \noindent\textbf{Réalisé par \NomEtudiant}\par
+  \vspace{0.35cm}
+  \noindent\textbf{Encadrant ENSAF} \hfill \textbf{\EncadrantEcole}\par
+  \noindent\textbf{Encadrant Société} \hfill \textbf{\EncadrantEntreprise}\par
+  \vspace{0.35cm}
+  \noindent\textbf{Membres de jury :}\par
+  \noindent\hspace{1.2em}\textbf{-- \MembreJury}\par
+\end{minipage}
+
+% Le modèle fourni par l'école ne porte pas de ligne « Année universitaire » :
+% elle n'est donc pas reproduite. Pour l'ajouter, décommenter ce qui suit.
+% \vspace{0.8cm}
+% {\large Année universitaire : 2025--2026\par}
+
+\end{titlepage}

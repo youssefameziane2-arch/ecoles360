@@ -77,6 +77,9 @@ describe('CRM commercial (intégration)', () => {
     await referentiels.roles();
     await referentiels.villes();
     await referentiels.niveauxFilieres();
+    // Le taux de commission global : l'écran « Commerciaux » dit quel taux
+    // s'applique à qui, et le défaut vient de ce paramètre (RG18).
+    await referentiels.parametresFacturation();
 
     const demo = moduleRef.get(DemoSeeder);
     const comptes = await demo.comptes();
@@ -373,6 +376,147 @@ describe('CRM commercial (intégration)', () => {
     expect(ligne?.transformes).toBe(0);
   });
 
+  /**
+   * LES TROIS COLONNES DE CHIFFRE D'AFFAIRES de l'écran `isAdminCommerciaux`,
+   * et la première restait vide pour une raison de fond : elle facture les
+   * vues de la page profil (RG12), que rien ne comptait avant le 12 octobre
+   * 2026. Affichée à zéro, elle se lisait comme un commercial qui ne vend pas
+   * — pas comme une fonctionnalité absente.
+   *
+   * SUR LE HORS TAXE DES FACTURES ÉMISES. C'est la seule base qui rende la
+   * colonne vérifiable : la commission naît à l'émission et se calcule sur ce
+   * même hors taxe, de sorte que `commission ≈ taux × CA`.
+   */
+  it('ventile le chiffre d’affaires par origine, et dit quel taux s’applique', async () => {
+    const admin = await connecte(ADMIN);
+
+    const commercial = await db.user.create({
+      data: {
+        email: `commercial.ca.${Date.now()}@ecoles360.com`,
+        name: 'Commercial CA',
+        passwordHash: 'x'.repeat(60),
+        role_id: (await db.role.findUniqueOrThrow({ where: { code: 'commercial' } })).id,
+      },
+    });
+
+    const ville = await db.ville.findFirstOrThrow();
+    const etablissement = await db.etablissement.create({
+      data: {
+        nom: `École CA ${Date.now()}`,
+        slug: `ecole-ca-${Date.now()}`,
+        ville_id: ville.id,
+        type: 'primaire',
+      },
+    });
+
+    const prospect = await db.prospect.create({
+      data: {
+        etablissement_nom: 'Apport CA',
+        contact_nom: 'Contact',
+        telephone: '06 00 00 00 00',
+        commercial_id: commercial.id,
+        etablissement_id: etablissement.id,
+      },
+    });
+
+    const abonnement = await db.abonnement.create({
+      data: {
+        etablissement_id: etablissement.id,
+        formule: 'mensuel',
+        tarif_mad: 2000,
+        debut: new Date(),
+        echeance: new Date(Date.now() + 30 * 24 * 3600 * 1000),
+      },
+    });
+
+    const vues = await db.paiementVue.create({
+      data: {
+        etablissement_id: etablissement.id,
+        prix_unitaire_mad: 10,
+        plafond_mensuel: 100,
+        periode: '2099-01',
+        compteur_mois_courant: 30,
+      },
+    });
+
+    const suffixe = `${Date.now()}`.slice(-9);
+    const factureAbonnement = await db.facture.create({
+      data: {
+        etablissement_id: etablissement.id,
+        numero: `TA${suffixe}`,
+        objet: 'Abonnement de test',
+        abonnement_id: abonnement.id,
+        montant_ht: 2000,
+        tva: 400,
+        total_ttc: 2400,
+      },
+    });
+
+    const factureVues = await db.facture.create({
+      data: {
+        etablissement_id: etablissement.id,
+        numero: `TV${suffixe}`,
+        objet: 'Vues de test',
+        paiement_vue_id: vues.id,
+        montant_ht: 300,
+        tva: 60,
+        total_ttc: 360,
+      },
+    });
+
+    const lecture = (await admin.get('/admin/commerciaux').expect(200)).body.data as {
+      id: string;
+      commission_pct: number | null;
+      commission_pct_effectif: number;
+      ca_recherche_ht: string;
+      ca_abonnements_ht: string;
+      ca_autres_ht: string;
+      ca_total_ht: string;
+    }[];
+
+    const ligne = lecture.find((c) => c.id === commercial.id.toString());
+
+    expect(Number(ligne?.ca_abonnements_ht)).toBe(2000);
+    expect(Number(ligne?.ca_recherche_ht)).toBe(300);
+    expect(Number(ligne?.ca_total_ht)).toBe(2300);
+    // Aucun sponsoring : la somme des deux colonnes épuise le total, et
+    // l'écran n'a pas d'écart à expliquer.
+    expect(Number(ligne?.ca_autres_ht)).toBe(0);
+
+    /**
+     * SANS TAUX PROPRE, LE COMPTE SUIT LE PARAMÈTRE GLOBAL — et l'écran doit
+     * pouvoir le dire. `commission_pct` nul et `commission_pct_effectif` à la
+     * valeur globale : recopier le global dans la colonne propre aurait fait
+     * croire à un taux négocié.
+     */
+    const global = Number(
+      (await db.parametreFacturation.findUniqueOrThrow({ where: { cle: 'commission_pct' } }))
+        .valeur,
+    );
+
+    expect(ligne?.commission_pct).toBeNull();
+    expect(ligne?.commission_pct_effectif).toBe(global);
+
+    await db.user.update({ where: { id: commercial.id }, data: { commission_pct: 11 } });
+
+    const relu = (await admin.get('/admin/commerciaux').expect(200)).body.data as {
+      id: string;
+      commission_pct: number | null;
+      commission_pct_effectif: number;
+    }[];
+
+    const apres = relu.find((c) => c.id === commercial.id.toString());
+    expect(apres?.commission_pct).toBe(11);
+    expect(apres?.commission_pct_effectif).toBe(11);
+
+    await db.facture.deleteMany({ where: { id: { in: [factureAbonnement.id, factureVues.id] } } });
+    await db.paiementVue.delete({ where: { id: vues.id } });
+    await db.abonnement.delete({ where: { id: abonnement.id } });
+    await db.prospect.delete({ where: { id: prospect.id } });
+    await db.etablissement.delete({ where: { id: etablissement.id } });
+    await db.user.delete({ where: { id: commercial.id } });
+  });
+
   // ---------------------------------------------------------------------------
   //  Assignation — réservée à la Direction (RG18)
   // ---------------------------------------------------------------------------
@@ -420,5 +564,91 @@ describe('CRM commercial (intégration)', () => {
       .patch(`/admin/crm/prospects/${prospect.id}/commercial`)
       .send({ commercial_id: Number(ecole.id) })
       .expect(422);
+  });
+
+  describe('inscriptions incomplètes', () => {
+    const DEBUT = {
+      contact_nom: 'Mme Salma Idrissi',
+      telephone: '0661234567',
+      consentement: true,
+    };
+
+    /**
+     * CELLES DE LA DERNIÈRE HEURE SONT ÉCARTÉES. Une inscription se termine le
+     * plus souvent dans la minute : appeler quelqu'un qui remplit encore le
+     * second écran est le meilleur moyen de lui faire abandonner.
+     */
+    it('n’expose au commercial que les abandons de plus d’une heure', async () => {
+      const recente = await db.prospect.create({
+        data: { ...DEBUT, source: 'formulaire', statut_pipeline: 'nouveau' },
+      });
+      const ancienne = await db.prospect.create({
+        data: {
+          ...DEBUT,
+          contact_nom: 'M. Hamid Berrada',
+          telephone: '0662998877',
+          source: 'formulaire',
+          statut_pipeline: 'nouveau',
+          cree_le: new Date(Date.now() - 3 * 3600 * 1000),
+        },
+      });
+
+      const commercial = await connecte('younes.c@ecoles360.com');
+      const reponse = await commercial.get('/crm/inscriptions-incompletes').expect(200);
+      const ids = reponse.body.data.map((ligne: { id: string }) => ligne.id);
+
+      expect(ids).toContain(ancienne.id.toString());
+      expect(ids).not.toContain(recente.id.toString());
+
+      await nettoyer(recente.id);
+      await nettoyer(ancienne.id);
+    });
+
+    /**
+     * LE PREMIER QUI LA PREND LA GARDE. Sans cette règle, deux commerciaux
+     * appelaient la même personne, qui entendait deux fois le même discours
+     * en dix minutes.
+     */
+    it('disparaît de la liste des autres dès qu’un commercial la prend', async () => {
+      const abandon = await db.prospect.create({
+        data: {
+          ...DEBUT,
+          source: 'formulaire',
+          statut_pipeline: 'nouveau',
+          cree_le: new Date(Date.now() - 3 * 3600 * 1000),
+        },
+      });
+
+      const younes = await connecte('younes.c@ecoles360.com');
+      const karim = await connecte('karim.o@ecoles360.com');
+
+      // Libre : les deux la voient.
+      for (const compte of [younes, karim]) {
+        const avant = await compte.get('/crm/inscriptions-incompletes').expect(200);
+        expect(avant.body.data.map((l: { id: string }) => l.id)).toContain(abandon.id.toString());
+      }
+
+      await younes.post(`/crm/inscriptions-incompletes/${abandon.id}/prendre`).expect(204);
+
+      const chezYounes = await younes.get('/crm/inscriptions-incompletes').expect(200);
+      const chezKarim = await karim.get('/crm/inscriptions-incompletes').expect(200);
+
+      expect(chezYounes.body.data.map((l: { id: string }) => l.id)).toContain(
+        abandon.id.toString(),
+      );
+      expect(chezKarim.body.data.map((l: { id: string }) => l.id)).not.toContain(
+        abandon.id.toString(),
+      );
+
+      // Le second à cliquer l'apprend, il ne vole pas le dossier du premier.
+      await karim.post(`/crm/inscriptions-incompletes/${abandon.id}/prendre`).expect(409);
+
+      await nettoyer(abandon.id);
+    });
+
+    async function nettoyer(id: bigint) {
+      await db.journalAudit.deleteMany({ where: { cible_type: 'prospect', cible_id: id } });
+      await db.prospect.deleteMany({ where: { id } });
+    }
   });
 });

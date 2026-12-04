@@ -288,4 +288,143 @@ describe('Inscription d’un établissement (intégration)', () => {
     });
     await db.prospect.deleteMany({ where: { id: { in: spams.map((s) => s.id) } } });
   });
+
+  // ---------------------------------------------------------------------------
+  //  Inscription en deux temps — celui qui s'arrête en route compte aussi
+  // ---------------------------------------------------------------------------
+
+  describe('inscription en deux temps', () => {
+    const DEBUT = {
+      contact_nom: 'Mme Salma Idrissi',
+      telephone: '0661234567',
+      consentement: true,
+    };
+
+    /** Le plafond est de trois par heure : chaque test part d'un Redis vide. */
+    const commencer = (corps: object = DEBUT) =>
+      request(app.getHttpServer()).post('/api/v1/inscriptions/debut').send(corps);
+
+    it('enregistre un prospect INCOMPLET, et rend un jeton de reprise', async () => {
+      const reponse = await commencer().expect(201);
+
+      expect(reponse.body.data.jeton_reprise).toHaveLength(64);
+      // L'identifiant du prospect n'est jamais rendu : le publier donnerait le
+      // compte des demandes reçues à quiconque en dépose deux.
+      expect(reponse.body.data).not.toHaveProperty('id');
+
+      const prospect = await db.prospect.findFirstOrThrow({ orderBy: { id: 'desc' } });
+
+      expect(prospect.contact_nom).toBe(DEBUT.contact_nom);
+      expect(prospect.etablissement_nom).toBeNull();
+      // C'est CE champ qui le distingue : il est « nouveau » comme les autres.
+      expect(prospect.complete_le).toBeNull();
+      expect(prospect.statut_pipeline).toBe('nouveau');
+
+      await nettoyer(prospect.id);
+    });
+
+    /**
+     * RG09 — LE NUMÉRO N'EST PAS ENREGISTRÉ SANS ACCORD. C'est la raison pour
+     * laquelle le consentement a été déplacé à cette étape : à partir du
+     * moment où il part au serveur, il est collecté.
+     */
+    it('refuse d’enregistrer le numéro sans consentement', async () => {
+      const avant = await db.prospect.count();
+
+      await commencer({ ...DEBUT, consentement: false }).expect(422);
+
+      expect(await db.prospect.count()).toBe(avant);
+    });
+
+    it('refuse un numéro qui n’est pas marocain', async () => {
+      await commencer({ ...DEBUT, telephone: '0033612345678' }).expect(422);
+    });
+
+    /**
+     * SANS CETTE REPRISE, LE COMMERCIAL VERRAIT DEUX LIGNES pour un seul
+     * directeur : celle de son nom et de son numéro, puis celle de sa demande
+     * complète. Il rappellerait quelqu'un qui a déjà tout dit.
+     */
+    it('complète la demande commencée au lieu d’en créer une seconde', async () => {
+      const debut = await commencer().expect(201);
+      const avant = await db.prospect.count();
+
+      await request(app.getHttpServer())
+        .post('/api/v1/inscriptions')
+        .send({
+          ...DEBUT,
+          etablissement_nom: 'Groupe Scolaire An-Nour',
+          ville: 'Tanger',
+          quartier: 'Malabata',
+          jeton_reprise: debut.body.data.jeton_reprise,
+        })
+        .expect(201);
+
+      expect(await db.prospect.count()).toBe(avant);
+
+      const prospect = await db.prospect.findFirstOrThrow({ orderBy: { id: 'desc' } });
+
+      expect(prospect.etablissement_nom).toBe('Groupe Scolaire An-Nour');
+      expect(prospect.quartier).toBe('Malabata');
+      expect(prospect.complete_le).not.toBeNull();
+      // CONSOMMÉ, pas seulement vérifié : le laisser permettrait de réécrire
+      // la demande des heures après, sous les yeux du commercial.
+      expect(prospect.jeton_reprise).toBeNull();
+
+      await nettoyer(prospect.id);
+    });
+
+    it('ignore un jeton inconnu et crée une demande neuve', async () => {
+      const avant = await db.prospect.count();
+
+      await request(app.getHttpServer())
+        .post('/api/v1/inscriptions')
+        .send({ ...DEMANDE_VALIDE, jeton_reprise: 'un-jeton-qui-n-existe-pas' })
+        .expect(201);
+
+      expect(await db.prospect.count()).toBe(avant + 1);
+
+      const prospect = await db.prospect.findFirstOrThrow({ orderBy: { id: 'desc' } });
+      expect(prospect.complete_le).not.toBeNull();
+
+      await nettoyer(prospect.id);
+    });
+
+    /** Le journal garde la trace des deux temps, sous l'acteur « systeme ». */
+    it('journalise le début et la complétion séparément', async () => {
+      const debut = await commencer().expect(201);
+      const prospect = await db.prospect.findFirstOrThrow({ orderBy: { id: 'desc' } });
+
+      await request(app.getHttpServer())
+        .post('/api/v1/inscriptions')
+        .send({
+          ...DEBUT,
+          etablissement_nom: 'École du Journal',
+          jeton_reprise: debut.body.data.jeton_reprise,
+        })
+        .expect(201);
+
+      const traces = await db.journalAudit.findMany({
+        where: { cible_type: 'prospect', cible_id: prospect.id },
+        select: { action: true, role_acteur: true },
+        orderBy: { id: 'asc' },
+      });
+
+      expect(traces.map((t) => t.action)).toEqual([
+        'inscription.commencee',
+        'inscription.completee',
+      ]);
+      for (const trace of traces) {
+        expect(trace.role_acteur).toBe('systeme');
+      }
+
+      await nettoyer(prospect.id);
+    });
+
+    /** La base est partagée : chaque test efface ce qu'il a créé. */
+    async function nettoyer(id: bigint) {
+      await db.journalAudit.deleteMany({ where: { cible_type: 'prospect', cible_id: id } });
+      await db.prospect.deleteMany({ where: { id } });
+    }
+  });
 });

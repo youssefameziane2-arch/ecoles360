@@ -22,6 +22,7 @@ import { DemandesEspacePage } from './pages/espace/DemandesEspace';
 import { EtablissementsAdmin } from './pages/admin/EtablissementsAdmin';
 import { TableauDeBordAdmin } from './pages/admin/TableauDeBordAdmin';
 import { PropositionsAdmin } from './pages/admin/PropositionsAdmin';
+import { DemandesAdmin } from './pages/admin/DemandesAdmin';
 import { ExplorateurBase } from './pages/admin/ExplorateurBase';
 import { ParametresFacturation } from './pages/admin/ParametresFacturation';
 import { FacturationAdmin } from './pages/admin/FacturationAdmin';
@@ -89,6 +90,7 @@ export function App() {
         <Route path="/admin" element={<TableauDeBordAdmin />} />
         <Route path="/admin/etablissements" element={<EtablissementsAdmin />} />
         <Route path="/admin/propositions" element={<PropositionsAdmin />} />
+        <Route path="/admin/demandes" element={<DemandesAdmin />} />
         <Route path="/admin/secretariat" element={<SecretariatAdmin />} />
         <Route path="/admin/commerciaux" element={<CommerciauxAdmin />} />
         <Route path="/admin/crm" element={<CrmAdmin />} />

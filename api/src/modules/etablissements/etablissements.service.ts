@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppException, ERROR_CODES } from '../../common/errors';
 import { Page } from '../../common/interceptors';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PaiementsVueService } from '../facturation/paiements-vue.service';
 import { SponsoringsService } from '../sponsorings/sponsorings.service';
 import { TracesRechercheService } from './traces-recherche.service';
 import { EtablissementStatut, type EtablissementType, type Prisma } from '../../generated/prisma';
@@ -34,6 +35,7 @@ export class EtablissementsService {
     private readonly db: PrismaService,
     private readonly sponsorings: SponsoringsService,
     private readonly traces: TracesRechercheService,
+    private readonly paiementsVue: PaiementsVueService,
   ) {}
 
   /**
@@ -137,6 +139,37 @@ export class EtablissementsService {
         "Cet établissement n'existe pas ou n'est pas encore publié.",
       );
     }
+
+    /**
+     * CRÉDITS ÉPUISÉS : LA FICHE N'EST PLUS SERVIE, MAIS ELLE N'EST PAS
+     * INTROUVABLE. La maquette prévoit un écran dédié — « Fiche
+     * temporairement indisponible » — et non une page d'erreur : elle nomme
+     * l'établissement et oriente vers la recherche. Répondre 404 ici
+     * contredirait la maquette et laisserait croire à une suppression.
+     *
+     * CE N'EST PAS LA RG03. Celle-ci cache ce qu'on n'a pas le droit de voir ;
+     * ici la fiche est bien publiée, c'est la visibilité achetée qui est
+     * consommée. La distinction se voit au corps de la réponse : le nom reste,
+     * tout le reste disparaît.
+     *
+     * AUCUNE VUE N'EST COMPTÉE pour cette réponse : facturer une page qu'on
+     * ne sert pas serait facturer deux fois le franchissement du plafond.
+     */
+    if (await this.paiementsVue.visibiliteEpuisee(fiche.id)) {
+      return { ...versListe({ ...fiche, photos: [] }), indisponible: true };
+    }
+
+    /**
+     * LA VUE SE COMPTE ICI, ET NULLE PART AILLEURS (RG12). C'est l'unique
+     * endroit où une page profil est servie ; la maquette facture « les vues
+     * réelles de la page profil », et une route que le navigateur appellerait
+     * lui-même laisserait le client déclarer sa propre consommation.
+     *
+     * SANS `await`, comme la trace de recherche : un parent n'attend pas
+     * qu'une ligne de facturation s'écrive pour lire une fiche, et le service
+     * avale ses propres erreurs — il n'y a aucun rejet à rattraper ici.
+     */
+    void this.paiementsVue.compter(fiche.id);
 
     return { ...versDetail(fiche), cycles: await this.cyclesFreres(fiche) };
   }

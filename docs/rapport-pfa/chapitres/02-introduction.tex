@@ -1,0 +1,106 @@
+%==============================================================================
+%  Introduction générale — sur ses propres pages
+%==============================================================================
+
+\clearpage
+\thispagestyle{plain}
+\null\vfill
+{\centering\huge\bfseries Introduction générale\par}
+\vfill\null
+\clearpage
+
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+\section*{Contexte général}
+
+La transformation numérique des services de proximité est engagée depuis
+plusieurs années au Maroc. Dans des secteurs très différents — l'hôtellerie,
+la restauration, la santé, l'automobile — la recherche d'un prestataire est
+passée du bouche-à-oreille et de l'annuaire papier à des plateformes en ligne
+qui rassemblent l'offre, la décrivent de façon homogène et permettent de la
+comparer. Ce mouvement a produit une catégorie de services bien identifiée :
+l'annuaire digital sectoriel, gratuit pour le public et financé par les
+professionnels qui y gagnent en visibilité.
+
+Le secteur de l'enseignement privé est resté largement à l'écart de ce
+mouvement. Le Maroc compte pourtant plusieurs milliers d'établissements privés,
+de la crèche à l'enseignement supérieur, et le choix d'une école constitue
+pour une famille une décision engageante, préparée longtemps à l'avance et
+reposant sur un grand nombre de critères : le cycle et les niveaux proposés,
+les langues d'enseignement, les filières ouvertes au lycée, les activités
+périscolaires, la localisation précise dans la ville, la réputation et, bien
+entendu, le budget annuel.
+
+Or ces informations demeurent dispersées. Elles se répartissent entre des sites
+d'établissements inégalement tenus, des pages de réseaux sociaux mises à jour
+au gré des campagnes d'inscription, des groupes de discussion entre parents et
+le bouche-à-oreille du quartier. Une famille qui veut comparer trois écoles doit
+donc reconstituer elle-même, établissement par établissement, une information
+qu'aucune source ne présente côte à côte. Symétriquement, un établissement qui
+souhaite se faire connaître au-delà de son quartier ne dispose d'aucun canal
+structuré pour présenter son offre à des familles déjà en recherche.
+
+\section*{Cadre du projet}
+
+C'est dans ce contexte que s'inscrit le projet \textbf{ecoles360.com}, mené au
+sein de la société J2HB à Fès. Créée en 2003, J2HB s'est d'abord spécialisée
+dans les fournitures et les équipements destinés aux écoles de conduite, puis a
+développé une activité de solutions numériques pour le secteur de la sécurité
+routière : un logiciel de gestion pour les auto-écoles, une application de
+préparation au code de la route et, surtout pour ce qui nous concerne, un
+annuaire des auto-écoles déjà en production et exploité à l'échelle
+nationale~\cite{autoecoles}.
+
+L'entreprise disposait donc d'un modèle éprouvé : un annuaire public gratuit
+qui capte une audience de particuliers en recherche, et une offre de visibilité
+vendue aux professionnels référencés. Le projet qui m'a été confié consiste à
+transposer ce modèle vers l'enseignement privé. La transposition n'est pas une
+duplication : une auto-école se décrit par un petit nombre d'attributs
+homogènes, là où un établissement scolaire peut couvrir plusieurs cycles,
+ouvrir des filières distinctes selon les niveaux et appartenir à un groupe
+scolaire. Le modèle de données, les critères de recherche et les processus de
+validation s'en trouvent sensiblement plus riches.
+
+\section*{Problématique}
+
+Le projet pose une difficulté centrale, qui a orienté l'ensemble des choix
+techniques présentés dans ce rapport. Le parcours public doit rester immédiat :
+une famille cherche, compare et appelle, sans compte, sans frais et sans étape
+superflue. L'alimentation de ce parcours repose en revanche sur des processus
+internes nettement plus lourds — qualification commerciale, contractualisation,
+facturation, contrôle éditorial, modération — qui mobilisent quatre rôles aux
+responsabilités distinctes et une vingtaine de règles de gestion opposables.
+
+La problématique peut donc se formuler ainsi : \emph{comment concevoir et
+développer une plateforme de mise en relation dont la face publique reste
+simple et rapide, alors que sa face interne doit outiller des processus
+métier nombreux, séparer strictement les responsabilités et garder la trace
+des décisions prises ?}
+
+\section*{Objectifs et démarche}
+
+Répondre à cette question supposait de couvrir l'ensemble du cycle de vie d'une
+application web, et non seulement sa programmation. Le travail s'est organisé en
+quatre phases successives, qui structurent la seconde moitié de ce rapport :
+
+\begin{enumerate}
+  \item la \textbf{conception}, de l'étude de l'existant à l'identité de
+    marque, en passant par la modélisation des données et les maquettes ;
+  \item le \textbf{développement}, mené de bout en bout, de l'interface
+    jusqu'à la base de données ;
+  \item les \textbf{tests}, automatisés et rejoués à chaque modification ;
+  \item le \textbf{déploiement} et l'exploitation, versionnement,
+    conteneurisation et mise en production comprises.
+\end{enumerate}
+
+\section*{Organisation du rapport}
+
+Ce document comporte cinq chapitres. Le premier présente l'organisme d'accueil,
+son activité et le cadre du stage. Le deuxième traduit le sujet en acteurs, en
+besoins fonctionnels et non fonctionnels, et en règles de gestion. Le troisième
+est consacré à la phase de conception, depuis l'étude de l'existant jusqu'aux
+maquettes haute fidélité et au système de design. Le quatrième décrit le
+développement réalisé, écran par écran et mécanisme par mécanisme. Le cinquième
+présente la campagne de tests, le déploiement, l'exploitation, puis l'état
+d'avancement du projet et les décisions qui restent attendues. Une conclusion
+générale synthétise enfin l'ensemble du travail et en dégage les perspectives.

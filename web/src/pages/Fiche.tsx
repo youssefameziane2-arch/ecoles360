@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/api/client';
 import {
@@ -17,7 +17,7 @@ import {
 import { chargerArticles, chargerArticlesEtablissement } from '@/api/articles';
 import { CarteBlog } from './Blog';
 import { AlerteErreur, BoutonPrimaire, Champ, ChoixNote, ZoneTexte } from '@/components/Champs';
-import { Icon, ReviewCard, Tabs, TeamMember } from '@/ds/composants';
+import { Icon, ProfileUnavailable, ReviewCard, Tabs, TeamMember } from '@/ds/composants';
 import { formaterDepuis, formaterMad, formaterNombre, formaterNote, rangJour } from '@/lib/formats';
 import { lienExterneSur } from '@/lib/liens';
 import { lienTelephone, lienWhatsApp } from '@/lib/telephone';
@@ -48,6 +48,7 @@ const CADENCE_GALERIE_MS = 5000;
  */
 export function Fiche() {
   const { slug = '' } = useParams();
+  const navigate = useNavigate();
 
   const fiche = useQuery({
     queryKey: ['etablissement', slug],
@@ -79,13 +80,19 @@ export function Fiche() {
     e?.description ?? undefined,
   );
 
+  const indisponible = e?.indisponible === true;
+
   // Vue de page profil — c'est elle qui alimentera la facturation à la vue
   // (RG12). Tracée une seule fois par montage, pas à chaque rendu.
+  //
+  // PAS DE TRACE QUAND LA FICHE EST INDISPONIBLE : l'écran servi n'est pas le
+  // profil, et le compter reviendrait à facturer une page que l'établissement
+  // n'a plus payée.
   useEffect(() => {
-    if (fiche.isSuccess && slug) {
+    if (fiche.isSuccess && slug && !indisponible) {
       tracerEvenement(slug, 'vue', 'fiche');
     }
-  }, [fiche.isSuccess, slug]);
+  }, [fiche.isSuccess, slug, indisponible]);
 
   if (fiche.isPending) {
     return <div className="conteneur section">Chargement…</div>;
@@ -117,6 +124,46 @@ export function Fiche() {
         >
           Voir tous les établissements
         </Link>
+      </div>
+    );
+  }
+
+  /**
+   * CRÉDITS DE VISIBILITÉ ÉPUISÉS. L'API répond 200 avec le seul nom de
+   * l'établissement : la fiche existe et reste publiée, mais la visibilité
+   * achetée est consommée pour le mois.
+   *
+   * `overlay={false}` : par défaut le composant se rend en modale plein écran,
+   * ce qui masquerait la page entière. Ici il EST la page.
+   */
+  if (indisponible) {
+    return (
+      <div className="conteneur section">
+        <nav
+          aria-label="Fil d'Ariane"
+          style={{ display: 'flex', gap: 8, fontSize: 13, color: '#9AA3AF', marginBottom: 24 }}
+        >
+          <Link to="/" style={{ color: 'inherit' }}>
+            Accueil
+          </Link>
+          <span>›</span>
+          <Link to="/etablissements" style={{ color: 'inherit' }}>
+            Établissements
+          </Link>
+          <span>›</span>
+          <span style={{ color: '#5A6472', fontWeight: 500 }}>{e.nom}</span>
+        </nav>
+
+        <ProfileUnavailable
+          overlay={false}
+          title="Fiche temporairement indisponible"
+          message={`La fiche de ${e.nom} n'est pas consultable pour le moment. L'établissement a épuisé ses crédits de visibilité.`}
+          note="Vous êtes responsable de cet établissement ? Rechargez vos crédits depuis votre espace pour la rendre à nouveau visible."
+          searchLabel="Rechercher un autre établissement"
+          contactLabel="Nous contacter"
+          onSearch={() => navigate('/etablissements')}
+          onContact={() => navigate('/a-propos')}
+        />
       </div>
     );
   }

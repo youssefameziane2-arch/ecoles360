@@ -118,15 +118,20 @@ export class RappelsService {
   private async dejaRappele(etablissementId: bigint, jours: number): Promise<boolean> {
     const depuis = new Date(Date.now() - jours * 24 * 3600 * 1000);
 
+    /**
+     * LE PROPRIÉTAIRE SUFFIT À DATER LE RAPPEL. Le secrétariat du site reçoit
+     * lui aussi la notification, mais il en reçoit pour toutes les écoles : sa
+     * présence dans la fenêtre ne dirait pas que CELLE-CI a été rappelée. Le
+     * compte propriétaire, lui, n'en reçoit que pour sa propre fiche.
+     *
+     * Une fiche sans propriétaire (RG04 — jusqu'à revendication) n'a donc
+     * aucune mémoire de rappel, et c'est sans conséquence : personne ne la
+     * reçoit non plus.
+     */
     const where: Prisma.NotificationWhereInput = {
       type: NotificationType.echeance_abonnement,
       envoyee_le: { gte: depuis },
-      user: {
-        OR: [
-          { etablissementsPossedes: { some: { id: etablissementId } } },
-          { etablissement_rattache_id: etablissementId },
-        ],
-      },
+      user: { etablissementsPossedes: { some: { id: etablissementId } } },
     };
 
     return (await this.db.notification.count({ where })) > 0;

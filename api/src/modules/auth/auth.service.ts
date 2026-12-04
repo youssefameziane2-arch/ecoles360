@@ -115,10 +115,14 @@ export class AuthService {
       },
     });
 
-    // Un établissement est rattaché soit parce qu'il possède la fiche (compte
-    // établissement), soit par `etablissement_rattache_id` (secrétariat, RG25).
-    const etablissementId =
-      utilisateur.etablissement_rattache_id ?? utilisateur.etablissementsPossedes[0]?.id ?? null;
+    /**
+     * SEUL UN COMPTE ÉTABLISSEMENT PORTE UN `etablissementId`, depuis le
+     * 13 octobre 2026. Le secrétariat en portait un, par rattachement, et
+     * c'est ce que le client a corrigé : il est le personnel du SITE, et ses
+     * portées valent pour toutes les fiches. Lui laisser un établissement de
+     * session rouvrirait par la bande le périmètre d'une seule école.
+     */
+    const etablissementId = utilisateur.etablissementsPossedes[0]?.id ?? null;
 
     return {
       userId: utilisateur.id,

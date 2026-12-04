@@ -1,0 +1,460 @@
+%==============================================================================
+%  Chapitre 4 — Développement et interfaces
+%==============================================================================
+
+\chapitre{Développement et interfaces}
+\label{chap:realisation}
+
+\ouverture{Le développement constitue la deuxième phase du projet. Mené de bout
+en bout, de l'interface jusqu'à la base de données, il a produit un site
+public, trois espaces connectés et un secrétariat doté de permissions
+révocables. Ce chapitre présente chaque espace sous trois angles, sa structure,
+son apparence et son comportement, puis consacre une partie entière au module
+de gestion de la relation client, qui porte le modèle économique de la
+plateforme. Il détaille enfin les mécanismes transversaux qui traversent tous
+les écrans : authentification, contrôle d'accès, journalisation et validation
+des entrées.}
+
+\section{Organisation du développement}
+
+Le travail s'est organisé par parcours plutôt que par couche technique.
+Construire d'abord toute la base de données, puis toute l'API, puis toute
+l'interface aurait repoussé la première démonstration à la fin du stage ; or
+plusieurs règles métier n'ont été tranchées qu'à la vue d'un écran. Chaque
+itération a donc traversé la pile de bout en bout : le modèle de données
+nécessaire, les routes correspondantes, puis les écrans qui les consomment.
+
+L'ordre retenu a suivi la valeur pour l'entreprise. Le site public et la
+recherche sont venus en premier, parce qu'ils constituent le produit visible.
+L'espace établissement et le back-office ont suivi, puisqu'ils alimentent ce
+site. Le suivi commercial et la facturation sont arrivés ensuite, le modèle
+économique ne devenant exploitable qu'une fois le catalogue constitué.
+
+Deux documents ont accompagné ce déroulé. Un inventaire des écrans a été tenu à
+jour en continu, confrontant chaque écran construit à sa maquette, bloc par
+bloc, avec son état réel : complet, partiel ou absent, et dans les deux derniers
+cas la raison du manque. Un registre des décisions a par ailleurs consigné
+chaque arbitrage du client, avec sa date et son motif. Ce second document s'est
+révélé indispensable : une règle métier décidée oralement et appliquée sans
+trace redevient, trois semaines plus tard, une question ouverte.
+
+\section{Le site public}
+
+Le site public comprend la page d'accueil, la recherche, les fiches détaillées,
+les pages de villes, le blog, la foire aux questions et les pages éditoriales.
+Aucune de ces pages ne demande de compte.
+
+\subsection{Structure et apparence}
+
+La page d'accueil, présentée en figure~\ref{fig:public-accueil}, applique
+directement les décisions du système de design. La structure suit une
+progression descendante : une bannière qui pose le service, le bloc de recherche
+posé en chevauchement sur cette bannière, une bande d'indicateurs du catalogue,
+puis une sélection d'établissements.
+
+La recherche s'y organise en deux gestes numérotés : le type d'établissement,
+puis la ville ou le quartier. Les critères plus fins — langues, filières,
+activités, budget — sont repliés derrière une recherche avancée, afin que le
+parcours le plus fréquent reste le plus court. Cette hiérarchie est le résultat
+direct des maquettes fonctionnelles : elle place la décision la plus
+discriminante en premier.
+
+% RÉDUITE PLUS QUE LES AUTRES : à la largeur courante, elle ne tenait pas sous
+% le texte qui l'annonce et partait seule sur la page suivante.
+\capture[0.78]{public-accueil}{Page d'accueil : recherche en deux gestes, indicateurs
+du catalogue et sélection d'établissements}
+
+\subsection{La recherche et ses résultats}
+
+Les résultats, en figure~\ref{fig:public-resultats}, combinent une liste de
+cartes et une carte géographique. Chaque carte d'établissement porte exactement
+ce qui permet de trancher : le visuel, le nom, la localisation précise au
+quartier, la note moyenne et le nombre d'avis, la fourchette de budget annuel,
+et les boutons de contact direct.
+
+L'écran applique la RG19 : les fiches sponsorisées apparaissent en tête, sans
+jamais évincer un résultat pertinent. Une recherche portant sur un type et une
+ville rend donc tous les établissements correspondants, les sponsorisés
+d'abord, et la rotation entre sponsorisés de même niveau évite qu'un seul
+occupe en permanence la première place. Ce point relève de la confiance autant
+que de la technique : l'annuaire perdrait sa valeur pour le public s'il se
+réduisait à un classement payant.
+
+\capture{public-resultats}{Résultats de recherche : filtres actifs, cartes
+d'établissement et repères géographiques}
+
+\subsection{La fiche d'établissement}
+
+La fiche détaillée, en figure~\ref{fig:public-fiche}, rassemble ce qu'une
+famille cherche à comparer : description, cycles du groupe scolaire, filières,
+langues, équipements, équipe pédagogique, budget indicatif, galerie et avis
+publiés. Les onglets ne s'affichent que si leur contenu existe, pour qu'une
+fiche incomplète n'offre pas une succession de sections vides.
+
+\capture{public-fiche}{Fiche d'un établissement : informations pédagogiques,
+avis des familles et prise de contact}
+
+\subsection{L'inscription des établissements}
+
+La page d'inscription, en figure~\ref{fig:public-inscription}, est le point
+d'entrée des écoles. Elle présente les trois formules sans en afficher le prix,
+conformément à la RG14 : le tarif se négocie avec un conseiller et n'est jamais
+public.
+
+Le formulaire y est volontairement découpé en deux temps. La première étape ne
+demande qu'un nom et un numéro ; les informations détaillées ne viennent
+qu'ensuite. Ce découpage répond à un constat : un directeur d'école qui
+abandonne un formulaire de onze champs ne laissait auparavant aucune trace.
+Désormais, une inscription interrompue est enregistrée dès la première étape et
+apparaît dans l'espace commercial, où elle peut être reprise par téléphone. Le
+consentement prévu par la loi 09-08 a donc été déplacé sur cette première
+étape, puisque c'est à ce moment que le numéro est conservé.
+
+\capture{public-inscription}{Page d'inscription : les trois formules de
+visibilité, présentées sans aucun tarif public}
+
+\section{L'espace établissement}
+
+L'espace de l'établissement réunit ce dont une école a besoin pour tenir sa
+présence : un tableau de bord d'audience, l'éditeur de fiche, la galerie, les
+avis reçus, les demandes de contact et la facturation.
+
+\capture{espace-tableau-de-bord}{Espace établissement : audience du mois,
+dernières demandes reçues et avis à traiter}
+
+L'éditeur de fiche, en figure~\ref{fig:espace-fiche}, applique la RG20 :
+l'établissement ne modifie pas directement sa fiche publiée. Il dépose une
+proposition, qui entre dans une file de validation et n'est publiée qu'après
+décision de l'administration. L'écran l'annonce explicitement, et signale
+qu'une proposition est déjà en attente le cas échéant — une seule peut l'être à
+la fois, ce qui évite qu'un établissement n'empile des versions contradictoires.
+
+\capture{espace-fiche}{Éditeur de fiche : les modifications sont déposées comme
+propositions, jamais publiées directement}
+
+Les photos font exception à ce circuit. Le contrôle existe pour le texte de la
+fiche — tarifs, promesses, effectifs — dont une affirmation fausse engage la
+plateforme. Soumettre une photo de cour de récréation à deux jours d'attente
+aurait découragé la tenue des galeries sans protéger personne ;
+l'administration conserve la possibilité de retirer une image, et toute
+opération reste journalisée.
+
+\section{Le back-office d'administration}
+
+Le back-office rassemble les écrans de pilotage. Il repose sur une structure
+commune à tous ses écrans, décrite ci-dessous, puis se décline par domaine.
+
+\subsection{Une structure unifiée}
+
+Tous les écrans du back-office partagent la même ossature : un panneau latéral
+foncé portant la navigation, un bandeau de titre, et une zone de contenu sur
+fond clair. Cette constance n'est pas qu'esthétique ; elle permet à un
+utilisateur de changer d'écran sans réapprendre où regarder.
+
+Plusieurs éléments transversaux y sont unifiés :
+
+\begin{itemize}
+  \item \textbf{Les boutons d'accès rapide.} Le tableau de bord propose des
+    tuiles d'accès direct vers les écrans qui attendent une action. Elles
+    portent le même libellé que l'entrée de navigation correspondante, afin
+    qu'un même geste porte partout le même nom.
+  \item \textbf{Les compteurs de file.} Chaque entrée de navigation susceptible
+    d'accumuler du travail porte une pastille chiffrée : avis à modérer,
+    modifications de fiche en attente, demandes de contact non traitées,
+    prospects jamais ouverts. Un compteur à zéro n'affiche aucune pastille,
+    afin que la présence d'un chiffre signifie toujours qu'il y a quelque chose
+    à faire.
+  \item \textbf{Les notifications.} Une cloche regroupe les alertes destinées au
+    compte connecté : nouvelle demande, avis en attente, proposition déposée,
+    échéance d'abonnement proche, plafond de vues atteint. La diffusion suit
+    les permissions : un compte qui ne peut pas ouvrir l'écran concerné n'est
+    pas alerté.
+  \item \textbf{Les messages d'erreur.} Toute action refusée affiche le message
+    renvoyé par le serveur, tel quel, dans un bandeau unifié. L'interface ne
+    reformule jamais : un refus de publication indique la marche à suivre
+    — activer l'essai gratuit ou encaisser la facture — plutôt qu'un message
+    générique.
+  \item \textbf{Les états d'écran.} Un indicateur de chargement, un état vide
+    assorti d'une action, et un état d'erreur sont définis pour chaque liste,
+    de sorte qu'aucun écran ne reste blanc sans explication.
+\end{itemize}
+
+\subsection{Le tableau de bord}
+
+Le tableau de bord, en figure~\ref{fig:admin-tableau-de-bord}, constitue la vue
+d'ensemble de la plateforme. Il réunit six blocs : l'activité récente tirée du
+journal, les files à traiter avec leur ancienneté, la courbe d'audience des
+trente derniers jours, le classement des établissements les plus consultés, le
+pipeline commercial et les dernières factures.
+
+Chaque bloc renvoie vers l'écran qui agit plutôt que d'agir lui-même. Ce choix
+est délibéré : l'encaissement d'une facture est une écriture qui débloque la
+publication d'une fiche, avec sa transaction et sa trace ; un second chemin
+depuis un écran de lecture serait un second endroit où la règle pourrait céder.
+
+\capture{admin-tableau-de-bord}{Tableau de bord de l'administration : activité,
+files à traiter, audience, pipeline et facturation}
+
+\subsection{La gestion des établissements}
+
+L'écran des établissements, en figure~\ref{fig:admin-etablissements}, porte les
+décisions de publication. Il distingue deux façons de retirer une fiche du site,
+qu'il aurait été tentant de confondre : \og en mise à jour \fg{} pour une fiche
+en travaux qui reviendra, et \og suspendue \fg{} pour un retrait jusqu'à
+réactivation. Les deux produisent le même effet pour le public, mais pas la même
+entrée au journal.
+
+\capture{admin-etablissements}{Administration des établissements : statuts,
+galeries, profils et chaîne de facturation}
+
+\subsection{Trafic, statistiques et journal d'audit}
+
+Deux écrans servent l'observation de la plateforme.
+
+L'écran de statistiques agrège le trafic sur une période choisie, filtrable par
+ville et par type d'établissement : volume de recherches, vues de fiches,
+demandes envoyées, répartition des vues par type et classement des
+établissements les plus consultés. Les traces qui l'alimentent sont écrites
+côté serveur et ne contiennent ni identifiant de visiteur ni adresse réseau :
+elles mesurent une audience, pas des personnes.
+
+Le journal d'audit, en figure~\ref{fig:admin-journal}, conserve la trace des
+actions sensibles : décisions de publication, octrois et révocations de
+permissions, modifications de comptes, émissions et encaissements de factures.
+Il est en lecture seule, comme l'exige la RG26 : aucune route d'écriture ni de
+suppression n'existe, et le rôle de l'acteur y est figé au moment de
+l'écriture. Un changement de rôle ultérieur ne réécrit donc pas l'histoire.
+
+\capture{admin-journal}{Journal d'audit : consultable et filtrable, dépourvu de
+toute route d'écriture}
+
+\section{Le secrétariat du site et les permissions déléguées}
+
+Le secrétariat constitue la partie la plus remaniée du projet, et celle qui
+illustre le mieux l'effet d'un arbitrage métier sur une architecture.
+
+Dans la conception initiale, un compte de secrétariat était \emph{rattaché} à un
+établissement et travaillait dans l'espace de celui-ci ; sa permission ne disait
+que ce qu'il pouvait faire sur cette fiche-là. Le client a corrigé cette lecture
+en cours de projet : le secrétariat est le personnel du site, et non l'employé
+d'une école. Une permission vaut dès lors pour l'ensemble du catalogue.
+
+La conséquence a traversé toutes les couches. Le rattachement a disparu du
+modèle de données ; les routes de l'espace établissement ont été refermées sur
+le seul compte propriétaire ; les écrans correspondants du back-office se sont
+ouverts au secrétariat, sous condition de permission. Un écran a dû être créé :
+la permission portant sur les demandes de contact n'ouvrait plus rien, puisqu'elle
+donnait auparavant accès aux demandes de la fiche rattachée. La
+figure~\ref{fig:secretariat-demandes} présente la file qui la remplace, qui
+couvre l'ensemble des établissements et porte, pour chaque demande, le nom de
+l'école destinataire.
+
+\capture{secretariat-demandes}{File des demandes de contact du site, vue par un
+compte de secrétariat portant la permission correspondante}
+
+La même correction a imposé de reformuler les libellés de l'interface. Les
+permissions étaient décrites au singulier, \og voir et proposer des
+modifications de \emph{la} fiche \fg{}, ce qui, dans le nouveau modèle, aurait
+conduit un administrateur à accorder un accès bien plus large qu'il ne le
+croyait.
+
+L'écran d'administration du secrétariat, en
+figure~\ref{fig:admin-secretariat}, réunit les comptes et leurs permissions.
+Chacune s'y accorde et se révoque individuellement, porte la mention de qui l'a
+accordée et quand, et rappelle sous chaque compte qu'une permission n'ouvre que
+son écran, mais l'ouvre sur toutes les fiches du site. La révocation prend
+effet sans attendre l'expiration de la session en cours.
+
+\capture[0.9]{admin-secretariat}{Administration du secrétariat : comptes,
+permissions accordées et portée de chacune}
+
+Deux garde-fous complètent ce dispositif. D'abord, ce que le secrétariat ne
+reçoit pas : créer ou supprimer une fiche, changer son statut, poser un badge de
+plateforme, accéder à la facturation, au suivi commercial ou au journal. Ce sont
+des actes d'administration de la plateforme, et non du traitement de contenu.
+Ensuite, le rôle réellement journalisé : les routes de fiche inscrivaient
+auparavant l'administration comme auteur, ce qui aurait attribué à celle-ci un
+geste accompli par une secrétaire. La trace porte désormais le rôle de la
+session.
+
+\section{Le CRM : de la prospection à l'encaissement}
+
+\subsection{Pourquoi un annuaire a besoin d'un CRM}
+
+Le modèle économique de la plateforme place la gestion de la relation client au
+centre, et non en périphérie. Le site public est gratuit : il ne produit aucun
+revenu par lui-même. Les recettes viennent des établissements qui achètent leur
+visibilité, et un établissement ne s'inscrit presque jamais spontanément. Il
+est identifié, appelé, relancé, convaincu, puis facturé. Autrement dit, sans
+chaîne de prospection outillée, le catalogue ne se remplit pas et l'annuaire
+reste vide.
+
+C'est la raison pour laquelle le CRM n'est pas un module annexe greffé sur
+l'administration : il constitue l'un des quatre espaces de la plateforme, avec
+son propre pipeline, ses propres rôles et sa propre comptabilité de
+commissions. Sa structure avait d'ailleurs été arrêtée dès les maquettes
+fonctionnelles, reproduites en figure~\ref{fig:livrable-wireframe-crm}.
+
+\capture[0.88]{livrable-wireframe-crm}{Maquette fonctionnelle du CRM :
+pipeline par étapes, température, canal d'entrée, prochaine relance et
+commercial attributaire}
+
+\subsection{Le pipeline de prospection}
+
+Un prospect est un établissement que l'on cherche à référencer. Il entre dans le
+pipeline par trois voies : un formulaire d'inscription laissé en cours sur le
+site public, un appel entrant, ou une saisie manuelle par un conseiller. Chaque
+prospect porte une étape, et l'écran de suivi, en figure~\ref{fig:admin-crm},
+les présente filtrables, avec le compte de dossiers par étape.
+
+Six étapes jalonnent le parcours : \textit{nouveau} pour un dossier qui vient
+d'entrer, \textit{à contacter} pour un dossier qualifié mais pas encore
+appelé, \textit{chaud} pour un prospect qui a manifesté son intérêt,
+\textit{relance} pour celui qui demande un rappel ultérieur, puis
+\textit{transformé} ou \textit{perdu} selon l'issue. Ces étapes sont celles du
+métier, pas une invention technique : elles ont été reprises de la façon dont
+l'entreprise suit déjà ses clients auto-écoles.
+
+\capture{admin-crm}{Suivi commercial : pipeline de prospection, filtres par
+étape et attribution des dossiers}
+
+L'attribution d'un dossier à un commercial est un acte d'administration, et non
+un libre-service. Laisser un conseiller s'attribuer lui-même un prospect
+reviendrait à le laisser s'attribuer la commission qui en découlera. Une seule
+exception, arbitrée par le client, concerne les inscriptions laissées en cours
+sur le site : tant que personne ne l'a prise, une inscription incomplète est
+visible de tous les commerciaux ; dès qu'un conseiller s'en saisit, elle lui
+appartient et disparaît de la liste des autres. Le second à cliquer reçoit un
+refus explicite plutôt qu'un écrasement silencieux : il doit savoir que le
+dossier est pris, et non croire l'avoir obtenu.
+
+\subsection{Les relances}
+
+Un prospect ne se traite pas en un appel. Chaque échange donne lieu à une
+relance datée, portant son canal et son commentaire, et la suivante est
+programmée dans la foulée. L'historique n'est jamais écrasé : une relance
+effectuée est marquée comme telle, elle ne disparaît pas. Cette conservation
+sert deux usages distincts. Elle donne au conseiller son agenda du jour, et
+elle donne à la direction de quoi comprendre pourquoi un dossier a été perdu,
+ce qu'un simple statut final ne dit pas.
+
+\subsection{L'espace du commercial}
+
+L'espace commercial, en figure~\ref{fig:commercial-tableau-de-bord}, donne à
+chaque conseiller son portefeuille, son agenda de relances et ses commissions,
+sans jamais lui montrer le portefeuille d'un autre. Il porte également les
+inscriptions laissées en cours, selon la règle de prise décrite plus haut.
+
+\capture{commercial-tableau-de-bord}{Espace commercial : portefeuille, relances
+et inscriptions à rappeler}
+
+\subsection{Du prospect à la commission}
+
+Lorsqu'un prospect devient client, la facture émise déclenche le calcul de la
+commission du conseiller qui l'a apporté. L'écran des commerciaux, en
+figure~\ref{fig:admin-commerciaux}, réunit le chiffre d'affaires apporté par
+chacun, ventilé par origine, et la commission correspondante. Le taux est
+propre à chaque personne ; un compte sans taux négocié suit le paramètre global
+de l'entreprise.
+
+Les planchers de tarification y figurent également : ils bornent par le bas ce
+qu'un commercial peut négocier, sans jamais le brider par le haut, et seule
+l'administration peut les déplacer. Une commission n'est par ailleurs jamais
+créditée au moment de l'encaissement : elle naît à l'émission de la facture
+dans un état « à valider », passe en « validée » après contrôle de la
+direction, et n'est réglée qu'ensuite. Ce cheminement en trois temps a été
+retenu contre une lecture plus rapide de la maquette, qui laissait entendre un
+crédit automatique : une commission versée avant contrôle se reprend mal.
+
+\capture{admin-commerciaux}{Écran des commerciaux : chiffre d'affaires par
+origine, commissions et planchers de tarification}
+
+Un second module de gestion de la relation client est spécifié pour l'espace
+établissement, afin que chaque école suive ses propres contacts de parents
+selon un pipeline analogue~\cite{wireframes360}. Il relève d'un lot ultérieur
+et ne fait pas partie du périmètre réalisé : l'espace établissement n'en porte
+aujourd'hui que la file des demandes de contact reçues.
+
+\subsection{La chaîne de facturation}
+
+La chaîne de facturation se déroule en trois gestes volontairement distincts :
+ouvrir un contrat, émettre une facture, enregistrer l'encaissement. Les fondre
+en un seul bouton aurait écrit dans les comptes un règlement qui n'a pas eu
+lieu. Deux formules payantes coexistent. L'abonnement se facture sur un tarif
+négocié, avec une remise si l'année est réglée en une fois. Le paiement à la vue
+facture les affichages réels de la page profil, dans la limite d'un plafond
+mensuel que la RG12 interdit de dépasser ; le comptage s'effectue sous verrou de
+ligne, faute de quoi deux consultations simultanées liraient le même compteur et
+le plafond pourrait être franchi.
+
+La numérotation des factures suit la même précaution. Elle doit former une
+séquence annuelle continue, sans trou ni doublon, et s'obtient donc sous verrou
+plutôt que par une lecture suivie d'une écriture : deux émissions simultanées
+liraient sinon le même numéro.
+
+\section{Authentification, sessions et contrôle d'accès}
+
+\subsection{Protection des mots de passe}
+
+Les mots de passe ne sont jamais conservés. Seule une empreinte produite par une
+fonction de dérivation lente, avec un sel propre à chaque compte, est stockée ;
+la vérification recalcule cette empreinte et la compare en temps constant, pour
+qu'aucune information ne filtre par la durée de la réponse.
+
+Les mots de passe des comptes de personnel sont tirés au sort par le serveur et
+affichés une seule fois à l'administrateur qui crée le compte, à charge pour lui
+de les transmettre. Cette convention n'est pas la meilleure possible : un lien
+de première connexion envoyé par courriel vaudrait mieux. Elle a été retenue
+parce que le projet ne dispose pas encore d'un compte d'envoi de courriel, et
+elle est documentée comme telle.
+
+\subsection{Sessions et révocation}
+
+La session vit côté serveur, dans un magasin en mémoire. Le navigateur ne reçoit
+qu'un cookie inaccessible au script de page, accompagné d'un jeton distinct
+exigé sur toute écriture pour parer aux requêtes forgées depuis un autre site.
+
+Ce choix découle directement de la RG25. Suspendre un compte ou réinitialiser
+son mot de passe doit couper l'accès immédiatement, et non à l'expiration d'un
+jeton. L'application balaie donc les sessions du compte concerné au moment de la
+décision : un utilisateur suspendu voit sa requête suivante refusée, même si son
+onglet était resté ouvert.
+
+\subsection{Contrôle d'accès et traçabilité}
+
+Trois contrôles s'enchaînent avant qu'une route protégée ne s'exécute : la
+validité de la session, le rôle du compte, puis la permission exigée. Ils sont
+appliqués de façon transversale, sans être réécrits route par route — ce qui
+évite l'oubli ponctuel qui ouvrirait un accès sans que rien ne le signale.
+
+La traçabilité repose sur le journal d'audit. Chaque acte d'administration y est
+inscrit dans la même transaction que l'opération qu'il décrit : si l'écriture
+métier échoue, la trace n'est pas écrite non plus, et inversement. Les
+modifications y figurent avec leur valeur avant et après, et non seulement la
+valeur nouvelle : un taux de commission qui change déplace de l'argent, et le
+journal doit pouvoir dire lequel s'appliquait le jour d'une facture.
+
+\section{Contrat d'API et validation des entrées}
+
+Toute donnée reçue est confrontée à une description explicite des champs
+attendus. Un champ non déclaré ne fait pas l'objet d'un avertissement : il fait
+échouer la requête. Cette sévérité apparente est en réalité le mécanisme le plus
+économique pour satisfaire la RG27, qui interdit à un client de modifier les
+attributs de plateforme. Comme ces attributs — caractère sponsorisé, vérifié,
+premium, note moyenne — ne figurent dans aucune description de charge utile
+cliente, toute tentative de les transmettre est rejetée sans qu'aucune règle
+particulière n'ait été écrite pour chacun.
+
+Les erreurs renvoyées portent un code stable destiné au programme et un message
+destiné à l'utilisateur. Le code ne change jamais une fois publié, car il
+constitue un contrat ; le message, lui, est rédigé en français et affiché tel
+quel par l'interface, qui ne le reformule pas.
+
+\cloture{Le développement a produit un site public, trois espaces connectés et
+un secrétariat doté de permissions révocables, l'ensemble reposant sur une
+interface de programmation qui porte seule les règles de gestion. Le module de
+gestion de la relation client y relie la prospection, la facturation et les
+commissions. Les choix d'apparence découlent du système de design établi en
+conception, et les mécanismes de sécurité s'appliquent de façon transversale
+plutôt que route par route. Le chapitre suivant présente les deux dernières
+phases : la campagne de tests qui éprouve ces règles, puis le déploiement.}

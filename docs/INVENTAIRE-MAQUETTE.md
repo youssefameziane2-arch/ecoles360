@@ -55,7 +55,7 @@ fichier, et n'est pas sur le chemin de l'ouverture.
 
 ---
 
-## Site public — 13 écrans attendus, 9 complets
+## Site public — 13 écrans attendus, 10 complets
 
 **Un écran présent n'est pas un écran fait.** Le détail bloc par bloc est en fin
 de document : il compte ce qu'il y a DANS chaque écran, pas les écrans.
@@ -70,7 +70,7 @@ de document : il compte ce qu'il y a DANS chaque écran, pas les écrans.
 | FAQ | `/faq` | ✅ |
 | Blog | `/blog` | ✅ |
 | Article | `/blog/:slug` | ✅ |
-| Inscription établissement | `/inscription-etablissement` | 🟡 formules de visibilité, trois étapes et formulaire en 2 étapes compris, le prospect arrive dans le CRM — manquent les témoignages de directeurs et la FAQ qui leur est destinée, qui n'ont pas de source |
+| Inscription établissement | `/inscription-etablissement` | ✅ **refaite le 11 octobre 2026**, tous blocs de la maquette : accroche, quatre arguments, formules de visibilité, trois étapes, les deux voies de création, formulaire en 2 étapes (le prospect arrive dans le CRM), bande de chiffres, **témoignages de directeurs** et **FAQ** — ces trois derniers n'avaient aucune source, ils sont désormais pilotés depuis « Contenu du site » |
 | Connexion | `/connexion` | ✅ écart assumé : formulaire unique au lieu des 2 étapes |
 | Mentions légales | `/mentions-legales` | 🟡 8 rubriques rédigées et semées — restent 3 `[À COMPLÉTER]` : raison sociale, RC/ICE, directeur de publication, hébergeur |
 | Confidentialité | `/confidentialite` | 🟡 11 rubriques rédigées — restent 2 `[À COMPLÉTER]`, dont le **numéro de déclaration CNDP**, qui suppose une démarche et non une saisie |
@@ -104,9 +104,9 @@ appelé mais jamais dessiné).
 | CRM Clients | `isAdminCrm` | `/admin/crm` | ✅ indicateurs, pipeline en 6 colonnes (RG17), relances, attribution des dossiers (RG18), **pastille des prospects jamais ouverts** dans le menu — seul signal qu'une demande du formulaire public est arrivée, faute d'envoi d'e-mail (B-46) |
 | Statistiques | `isAdminStats` | `/admin/statistiques` | 🟡 filtres période / ville / type, cinq indicateurs sur six — **recherches** et **taux de transformation** compris —, courbe, **« Recherches par ville »**, vues par type, top établissements. Manquent les seules « visites du site », faute de définition et non de code (B-40) |
 | Abonnement & facturation | `isAdminFact` | `/admin/facturation` | ✅ indicateurs, historique, encaissement · ouverture d'abonnement et émission de facture depuis la fiche. (Cette ligne annonçait le détail de facture manquant quand la ligne suivante le disait fait — **onzième contradiction de ce relevé**, levée le 9 octobre 2026 : le détail vit sous la fiche, dans « Établissements ».) |
-| Facture (détail) | `isAdminFactDetail` | sous la fiche, dans « Établissements » | 🟡 **formules, essai et remise sont faits** par le panneau `AbonnementEtablissement` — choix de la formule, tarif négocié, remise annuelle (RG11), émission et encaissement. **récapitulatif avant émission** depuis le 9 octobre 2026 — objet, base HT, remise, total HT, TVA, total TTC, calculés par le serveur avec le code qui émet, et éprouvés identiques à la facture produite. Jusque-là on émettait une pièce comptable sans en connaître le montant. Ne manque que le **reçu**, bloqué : il porte des mentions légales obligatoires (raison sociale, RC/ICE) encore `[À COMPLÉTER]` |
-| Secrétariat | `isAdminUsers` | `/admin/secretariat` | ✅ **quatre portées déléguées** depuis le 7 octobre 2026, la relecture du blog comprise (B-51) · **création de compte** et **réinitialisation de mot de passe** comprises, avec rattachement, portées déléguées (RG05) et suspension qui coupe les sessions (RG25). Le mot de passe est tiré au sort et affiché **une seule fois** — un lien de première connexion par courriel vaudrait mieux, mais il n'y a aucun envoi d'e-mail dans le projet (B-46) |
-| Commerciaux | `isAdminCommerciaux` | `/admin/commerciaux` | ✅ **création de compte** comprise, portefeuilles, transformations, taux, relances dues, commissions. Un commercial sans téléphone n'apparaît pas sur la bannière d'aide du site, et l'écran le dit |
+| Facture (détail) | `isAdminFactDetail` | sous la fiche, dans « Établissements » | 🟡 **formules, essai et remise sont faits** par le panneau `AbonnementEtablissement` — choix de la formule, tarif négocié, remise annuelle (RG11), émission et encaissement. **récapitulatif avant émission** depuis le 9 octobre 2026 — objet, base HT, remise, total HT, TVA, total TTC, calculés par le serveur avec le code qui émet, et éprouvés identiques à la facture produite. Jusque-là on émettait une pièce comptable sans en connaître le montant. **paiement à la vue depuis le 12 octobre 2026** (B-62) — prix par vue, plafond mensuel, compteur du mois, vues facturables, récapitulatif et émission. Ne manque que le **reçu**, bloqué : il porte des mentions légales obligatoires (raison sociale, RC/ICE) encore `[À COMPLÉTER]` |
+| Secrétariat | `isAdminUsers` | `/admin/secretariat` | ✅ **porté sur la maquette le 12 octobre 2026** — filtres Tous / Actifs / Suspendus avec compteurs, recherche, cartes à pastille d'initiales, rattachement, **MDP · Modifier · Suspendre · corbeille**, et « Permissions du rôle » en `PermissionToggle` du bundle. **quatre portées déléguées** depuis le 7 octobre 2026, la relecture du blog comprise (B-51) · **création de compte** et **réinitialisation de mot de passe** comprises, avec rattachement, portées déléguées (RG05) et suspension qui coupe les sessions (RG25). Le mot de passe est tiré au sort et affiché **une seule fois** — un lien de première connexion par courriel vaudrait mieux, mais il n'y a aucun envoi d'e-mail dans le projet (B-46) |
+| Commerciaux | `isAdminCommerciaux` | `/admin/commerciaux` | ✅ **porté sur la maquette le 12 octobre 2026** — carte sombre du CA de l'équipe, carte « Planchers de tarification » (B-64), cartes par commercial avec pastille d'initiales, badge de commission, **ventilation du CA** (recherche parents / abonnements / total), commission et montant à valider, **Modifier · Désactiver · corbeille** (B-65). Le **taux de commission est propre à chaque personne** (B-63) ; « CA — recherche (parents) » n'était vide que faute du paiement à la vue, construit le même jour (B-62). La phrase de la maquette sur la commission « créditée automatiquement à l'encaissement » **contredit la RG18** et n'a pas été reprise |
 | Base de données | `isAdminDb` | `/admin/base` | ✅ six tables en **lecture seule**, colonnes énumérées une par une — jamais `SELECT *`. Sont écartés le hachage de mot de passe, le contact d'un auteur d'avis (loi 09-08) et le téléphone d'un lead, qui appartient à l'établissement (RG23). Aucune requête libre : une table hors liste répond 422 |
 
 **Hors maquette, construits en plus** : Sponsoring (`/admin/sponsorings`) et
@@ -179,12 +179,12 @@ commissions » parmi les complets quand sa propre ligne le disait partiel.)
 
 | Périmètre | Complets | Partiels | Restants |
 |---|---|---|---|
-| Site public (13) | 9 | 4 — dont 2 pages légales en attente de mentions, et la 3ᵉ de l'image, carte et réseaux sociaux | 0 |
+| Site public (13) | 10 | 3 — dont 2 pages légales en attente de mentions, et la 3ᵉ de l'image, carte et réseaux sociaux | 0 |
 | Administration (15) | 13 | 2 | 0 |
 | Établissement (7) | 6 | 1 — statistiques | 0 (+1 hors périmètre) |
 | Secrétariat (5) | 5 | 0 | 0 |
 | Commercial (5) | 3 | 1 | 1 — statistiques, en attente de définition |
-| **Total (45)** | **36** | **8** | **1** |
+| **Total (45)** | **37** | **7** | **1** |
 
 Ces nombres sont **recomptés depuis les tableaux ci-dessus**, pas tenus à la
 main : un écran passé de ❌ à 🟡 sans que le récapitulatif suive a déjà fait
@@ -263,7 +263,7 @@ Filières · Équipements · Tarifs · Équipe · Avis.
 | `detFaq`, `horaires`, `socialsDark`, `autresProjets` | ✅ |
 | `ficheEtabArticles` / `ficheSiteArticles` — articles liés | ✅ |
 | `similar` — établissements similaires | ✅ |
-| **`detUnavailable` — fiche indisponible (crédits épuisés)** | ❌ |
+| **`detUnavailable` — fiche indisponible (crédits épuisés)** | ✅ `ProfileUnavailable` du système de design, servi quand la visibilité achetée est épuisée — voir `visibiliteEpuisee`. Le déclencheur exact reste borné par B-62 |
 
 ## Page ville (`isVille`)
 

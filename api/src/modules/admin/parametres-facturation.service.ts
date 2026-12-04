@@ -20,6 +20,13 @@ const CLES_CONNUES = [
   // créée à l'émission d'une facture — la Direction pose le taux depuis son
   // écran le jour où elle l'a arrêté (RG18).
   'commission_pct',
+  // PLANCHERS DE NÉGOCIATION. Un commercial discute le tarif avec
+  // l'établissement ; il peut monter, jamais descendre sous ces deux bornes.
+  // Elles vivent ici parce que seul l'admin les déplace : les exposer sur
+  // l'écran du commercial en lecture lui dit où s'arrêter sans lui donner le
+  // moyen de bouger la limite.
+  'plancher_abonnement_mad',
+  'plancher_vue_mad',
 ] as const;
 
 type CleParametre = (typeof CLES_CONNUES)[number];
