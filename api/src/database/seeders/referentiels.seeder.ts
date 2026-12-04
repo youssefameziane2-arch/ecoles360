@@ -201,6 +201,14 @@ export class ReferentielsSeeder {
         libelle: "Délai du rappel avant échéance d'abonnement (RG14)",
       },
       {
+        // 80 % — REPLI, PAS RÈGLE DE GESTION. Le client a demandé un rappel
+        // « quand l'épuisement des vues s'approche » sans fixer le seuil ; il
+        // se règle depuis l'écran « Paramètres », comme le rappel d'échéance.
+        cle: 'rappel_vues_pct',
+        valeur: '80',
+        libelle: 'Part du plafond de vues déclenchant le rappel (RG12)',
+      },
+      {
         cle: 'conservation_facture_ans',
         valeur: '10',
         libelle: 'Durée légale de conservation des factures',

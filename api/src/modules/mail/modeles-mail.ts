@@ -30,6 +30,10 @@ const CHEMIN: Record<NotificationType, { administration: string; etablissement: 
     administration: '/admin/facturation',
     etablissement: '/espace/facturation',
   },
+  plafond_vue_proche: {
+    administration: '/admin/facturation',
+    etablissement: '/espace/facturation',
+  },
   plafond_vue_atteint: {
     administration: '/admin/facturation',
     etablissement: '/espace/facturation',
@@ -46,6 +50,7 @@ const SUJET: Record<NotificationType, string> = {
   moderation: 'Un avis attend votre modération',
   proposition_fiche: 'Une modification de fiche attend sa validation',
   echeance_abonnement: 'Votre abonnement arrive à échéance',
+  plafond_vue_proche: 'Votre plafond de vues approche',
   plafond_vue_atteint: 'Plafond de vues atteint',
   inscription: 'Une école demande à être référencée',
 };

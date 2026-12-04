@@ -16,10 +16,10 @@ traduit, il ne les redéfinit pas.
 
 | | |
 |---|---|
-| Tests | **453 verts, 24 suites** — exécutés en conteneur contre MySQL 8 et Redis 7 réels |
+| Tests | **456 verts, 24 suites** — exécutés en conteneur contre MySQL 8 et Redis 7 réels |
 | Types et lint | **zéro erreur, zéro avertissement**, sur l'API comme sur l'interface |
 | Écrans | **37 complets · 7 partiels · 1 restant** sur 45 ([`INVENTAIRE-MAQUETTE.md`](docs/INVENTAIRE-MAQUETTE.md)) |
-| Modèle de données | **33 entités**, 23 migrations appliquées |
+| Modèle de données | **33 entités**, 24 migrations appliquées |
 | Interface de programmation | **135 routes**, 18 modules fonctionnels |
 | Système de design | 44 composants réutilisables |
 
@@ -35,7 +35,7 @@ de tarification, définition de deux indicateurs, mentions légales de
 l'entreprise, compte d'envoi de courriel, fichier d'alimentation du catalogue.
 Le détail est dans [`docs/REPRISE.md`](docs/REPRISE.md). Ces trous ne sont pas
 comblés en inventant : une règle de gestion plausible et fausse compile, passe
-les 453 tests, et ne se découvre qu'à la recette.
+les 456 tests, et ne se découvre qu'à la recette.
 
 ---
 
@@ -145,8 +145,8 @@ ecoles360/
 ├── api/                         NestJS 10 · Prisma 5 · MySQL 8 · Redis 7
 │   ├── src/modules/<domaine>/   18 modules fonctionnels
 │   ├── src/common/              gardes · filtres · intercepteurs · décorateurs
-│   ├── prisma/schema.prisma     33 entités · 23 migrations
-│   └── test/                    24 suites, 453 tests d'intégration
+│   ├── prisma/schema.prisma     33 entités · 24 migrations
+│   └── test/                    24 suites, 456 tests d'intégration
 ├── web/                         React 18 · Vite 5 · TanStack Query · Router
 │   ├── src/pages/               45 écrans, répartis sur les quatre espaces
 │   └── public/ds/bundle.js      le système de design compilé
@@ -201,7 +201,7 @@ jamais tranché seul : il est consigné dans
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — à chaque poussée sur
 `main` et à chaque pull request : installation, génération du client Prisma,
-lint, construction, puis les 453 tests contre des services `mysql:8` et
+lint, construction, puis les 456 tests contre des services `mysql:8` et
 `redis:7` montés neufs, schéma appliqué et données semées.
 
 `main` est protégée : deux contrôles doivent passer avant toute fusion. **Une

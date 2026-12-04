@@ -20,6 +20,17 @@ import {
 const TVA_DEFAUT_PCT = 20;
 
 /**
+ * Part du plafond à partir de laquelle l'école est prévenue, en pourcentage.
+ *
+ * QUATRE-VINGTS N'EST PAS UNE RÈGLE DE GESTION, c'est un repli. Le client a
+ * demandé un rappel « quand l'épuisement des vues s'approche » sans en fixer
+ * le seuil : il est donc réglable depuis l'écran « Paramètres », comme le
+ * rappel d'échéance d'abonnement, et cette valeur ne sert que si le paramètre
+ * a disparu.
+ */
+const RAPPEL_VUES_DEFAUT_PCT = 80;
+
+/**
  * La période d'une date, au format de la colonne — `Char(7)`, « AAAA-MM ».
  *
  * EN UTC, comme les statistiques et les montants encaissés : un comptage dont
@@ -379,48 +390,64 @@ export class PaiementsVueService {
   }
 
   /**
-   * La visibilité achetée est-elle épuisée pour ce mois ?
+   * La visibilité achetée est-elle épuisée ?
    *
-   * VRAI DANS UN SEUL CAS : l'établissement n'a que le paiement à la vue pour
-   * être visible, et ce contrat a atteint son plafond ou a été suspendu. Un
-   * abonnement actif rend toujours la fiche consultable, quel que soit le
-   * compteur de vues.
+   * DÉCISION DU CLIENT, 4 décembre 2026, qui clôt B-62 : « la limite doit
+   * correspondre aux deux types d'abonnement, par vue et par durée », et
+   * « on ne donne pas gratuitement ». La limite vaut donc pour les deux
+   * formules — le plafond de vues pour l'une, la date d'échéance pour l'autre.
    *
-   * CETTE MÉTHODE NE TRANCHE PAS B-62. La question ouverte est de savoir si le
-   * paiement à la vue s'ajoute à un abonnement ou s'y substitue POUR PUBLIER
-   * (RG14) ; ici il ne s'agit que de cesser de servir une page au-delà de ce
-   * qui a été acheté. Quelle que soit la réponse du client, continuer à servir
-   * des vues après le plafond contredirait la RG12, qui existe pour qu'il ne
-   * soit jamais dépassé.
+   * TROIS CAS, ET SEUL LE DERNIER MASQUE LA FICHE.
+   *
+   *   1. Une visibilité court encore — abonnement non échu, ou contrat au
+   *      paiement à la vue avec du quota. Rien n'est épuisé.
+   *   2. Rien n'a jamais été acheté. Ce n'est pas une limite atteinte, c'est
+   *      une situation que la RG14 gouverne au moment de PUBLIER, pas après.
+   *      Masquer ces fiches inventerait une règle que personne n'a demandée.
+   *   3. Quelque chose a été acheté, et il est consommé ou échu. La fiche
+   *      bascule sur l'écran de mise à jour.
+   *
+   * L'ÉCHÉANCE EST COMPARÉE À LA DATE, PAS AU STATUT. Aucun traitement ne
+   * passe un abonnement à `expire` : une ligne dont l'échéance est dépassée
+   * reste `actif` en base indéfiniment. S'en remettre au statut laisserait
+   * servir gratuitement une visibilité qui n'est plus payée, ce que le client
+   * refuse explicitement.
    */
   async visibiliteEpuisee(etablissementId: bigint): Promise<boolean> {
-    const contrat = await this.db.paiementVue.findUnique({
-      where: {
-        etablissement_id_periode: {
+    const aujourdhui = new Date();
+    aujourdhui.setHours(0, 0, 0, 0);
+
+    const [abonnementCourant, abonnementsSouscrits, contrat] = await Promise.all([
+      this.db.abonnement.findFirst({
+        where: {
           etablissement_id: etablissementId,
-          periode: periodeDe(new Date()),
+          statut: { in: [AbonnementStatut.actif, AbonnementStatut.essai] },
+          echeance: { gte: aujourdhui },
         },
-      },
-      select: { statut: true, compteur_mois_courant: true, plafond_mensuel: true },
-    });
+        select: { id: true },
+      }),
+      this.db.abonnement.count({ where: { etablissement_id: etablissementId } }),
+      this.db.paiementVue.findUnique({
+        where: {
+          etablissement_id_periode: {
+            etablissement_id: etablissementId,
+            periode: periodeDe(new Date()),
+          },
+        },
+        select: { statut: true, compteur_mois_courant: true, plafond_mensuel: true },
+      }),
+    ]);
 
-    if (!contrat) return false;
+    if (abonnementCourant) return false;
 
-    const epuise =
-      contrat.statut === PaiementVueStatut.suspendu ||
-      contrat.compteur_mois_courant >= contrat.plafond_mensuel;
+    const vuesRestantes =
+      contrat !== null &&
+      contrat.statut === PaiementVueStatut.actif &&
+      contrat.compteur_mois_courant < contrat.plafond_mensuel;
 
-    if (!epuise) return false;
+    if (vuesRestantes) return false;
 
-    const abonnement = await this.db.abonnement.findFirst({
-      where: {
-        etablissement_id: etablissementId,
-        statut: { in: [AbonnementStatut.actif, AbonnementStatut.essai] },
-      },
-      select: { id: true },
-    });
-
-    return abonnement === null;
+    return abonnementsSouscrits > 0 || contrat !== null;
   }
 
   /**
@@ -435,7 +462,9 @@ export class PaiementsVueService {
    * suivant lit un compteur déjà au plafond et sort avant d'écrire.
    */
   private async incrementer(etablissementId: bigint, paiementVueId: bigint): Promise<void> {
-    const atteint = await this.db.$transaction(async (tx) => {
+    const pourcentage = await this.parametres.entier('rappel_vues_pct', RAPPEL_VUES_DEFAUT_PCT);
+
+    const verdict = await this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM paiements_vue WHERE id = ${paiementVueId} FOR UPDATE`;
 
       const ligne = await tx.paiementVue.findUnique({
@@ -443,7 +472,9 @@ export class PaiementsVueService {
         select: { compteur_mois_courant: true, plafond_mensuel: true },
       });
 
-      if (!ligne || ligne.compteur_mois_courant >= ligne.plafond_mensuel) return false;
+      if (!ligne || ligne.compteur_mois_courant >= ligne.plafond_mensuel) {
+        return { atteint: false, proche: false, restantes: 0 };
+      }
 
       const compteur = ligne.compteur_mois_courant + 1;
 
@@ -452,10 +483,62 @@ export class PaiementsVueService {
         data: { compteur_mois_courant: compteur },
       });
 
-      return compteur === ligne.plafond_mensuel;
+      /**
+       * LE SEUIL EST FRANCHI UNE SEULE FOIS, à l'égalité exacte, comme le
+       * plafond : les vues suivantes passent au-dessus et ne redéclenchent
+       * rien. Un rappel répété à chaque consultation cesserait d'être lu.
+       *
+       * `seuil < plafond` écarte le cas où le pourcentage vaut cent : le
+       * rappel se confondrait alors avec l'alerte de plafond atteint, et
+       * l'école recevrait deux messages pour le même événement.
+       */
+      const seuil = Math.ceil((ligne.plafond_mensuel * pourcentage) / 100);
+
+      return {
+        atteint: compteur === ligne.plafond_mensuel,
+        proche: seuil < ligne.plafond_mensuel && compteur === seuil,
+        restantes: ligne.plafond_mensuel - compteur,
+      };
     });
 
-    if (!atteint) return;
+    if (verdict.proche) {
+      /**
+       * PRÉVENIR PENDANT QU'ELLE PEUT ENCORE AGIR. L'alerte de plafond
+       * atteint arrive quand la fiche est déjà masquée : elle constate, elle
+       * ne prévient pas. Le client a demandé un rappel à l'approche, pour que
+       * l'école ait le temps de relever son plafond ou de renouveler.
+       */
+      await this.notifications.sansRompre(async () => {
+        await this.notifications.pourEtablissement(
+          this.db,
+          etablissementId,
+          PermissionPortee.fiches,
+          NotificationType.plafond_vue_proche,
+          `Il vous reste ${verdict.restantes} vue${verdict.restantes > 1 ? 's' : ''} ce mois-ci. ` +
+            'Une fois le plafond atteint, votre fiche affichera un écran de mise à jour jusqu’au mois prochain.',
+        );
+
+        /**
+         * L'ADMINISTRATION AUSSI, et ce n'est pas une politesse : tant qu'une
+         * fiche n'est pas revendiquée, `proprietaire_user_id` reste nul
+         * (RG04) et l'avertissement destiné à l'école ne trouve personne.
+         * C'est de toute façon l'administration qui relève un plafond.
+         */
+        const etablissement = await this.db.etablissement.findUnique({
+          where: { id: etablissementId },
+          select: { nom: true },
+        });
+
+        await this.notifications.pourAdministration(
+          this.db,
+          NotificationType.plafond_vue_proche,
+          `${etablissement?.nom ?? 'Un établissement'} approche de son plafond de vues : ` +
+            `${verdict.restantes} restante${verdict.restantes > 1 ? 's' : ''} ce mois-ci.`,
+        );
+      });
+    }
+
+    if (!verdict.atteint) return;
 
     /**
      * PRÉVENIR L'ÉCOLE ET L'ADMINISTRATION, pas l'une ou l'autre. L'école

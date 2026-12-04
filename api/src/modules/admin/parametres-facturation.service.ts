@@ -13,6 +13,9 @@ const CLES_CONNUES = [
   'duree_essai_gratuit_jours',
   'remise_annuelle_pct',
   'rappel_echeance_j',
+  // Part du plafond de vues à partir de laquelle l'école est prévenue. Le
+  // client a demandé le rappel sans en fixer le seuil : il se règle ici.
+  'rappel_vues_pct',
   'conservation_facture_ans',
   // SEMÉ À ZÉRO, ET CE N'EST PAS UN OUBLI. Le taux de commission relève de la
   // politique commerciale, qu'aucun livrable ne fixe : l'inventer reviendrait

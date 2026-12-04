@@ -849,6 +849,8 @@ model Notification {
 
 enum NotificationType {
   echeance_abonnement
+  /// Le plafond de vues approche — l'école peut encore agir avant la coupure.
+  plafond_vue_proche
   plafond_vue_atteint
   demande
   moderation

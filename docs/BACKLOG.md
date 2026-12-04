@@ -1669,7 +1669,7 @@ client, l'autre alimente une statistique.
   l'administration sont prévenues toutes les deux — l'une subit le plafond,
   l'autre peut le relever.
 
-### Ce qui reste à trancher : la RG14 et le paiement à la vue
+### La question qui restait ouverte, et sa réponse
 
 **Une fiche au paiement à la vue ne peut pas être publiée aujourd'hui.** La
 RG14 subordonne la validation à un *abonnement* encaissé — essai gratuit
@@ -1677,7 +1677,7 @@ actif, ou facture payée adossée à un abonnement. Un contrat au paiement à la
 vue n'a rien à encaisser *avant* publication : il n'y a aucune vue à facturer
 sur une page que personne ne peut ouvrir.
 
-Les deux lectures se défendent, et **le choix appartient au client** :
+Les deux lectures se défendaient, et **le client a choisi la première** :
 
 | | |
 |---|---|
@@ -1710,9 +1710,48 @@ fiche publiée par son seul contrat au paiement à la vue n'aura jamais
 d'abonnement, et la condition actuelle la masquerait dès le plafond atteint —
 ce qui est peut-être exactement ce qu'il veut, mais doit être dit.
 
-**Statut :** construit (comptage, plafond, report mensuel, facturation,
-commission, écran d'indisponibilité). **La place du paiement à la vue dans la
-RG14 est à arbitrer**, et avec elle le déclencheur exact de l'écran.
+### Tranché par le client — 4 décembre 2026
+
+> « La publication ne se fait que lorsqu'il a payé. Durant l'abonnement on lui
+> rappelle quand l'épuisement des vues s'approche et quand l'abonnement
+> mensuel ou annuel s'approche. Lorsque la limite est atteinte on affiche,
+> quand quelqu'un visite la page profil, une page couvrant le contenu avec une
+> déclaration comme quoi cette page est en cours de mise à jour. La limite doit
+> correspondre aux deux types d'abonnement, par vue et par durée. On ne donne
+> pas gratuitement. »
+
+Quatre conséquences, toutes construites.
+
+**La RG14 reste au sens strict.** Publier suppose un abonnement encaissé ; le
+paiement à la vue ne s'y substitue pas. La lecture étendue est écartée.
+
+**La limite vaut pour les deux formules** : le plafond de vues pour l'une, la
+date d'échéance pour l'autre. `visibiliteEpuisee` compare l'échéance à la
+date du jour et non au statut, parce qu'aucun traitement ne passe un
+abonnement à `expire` : une ligne échue reste `actif` en base indéfiniment, et
+s'en remettre au statut aurait servi gratuitement une visibilité qui n'est
+plus payée.
+
+**Rien d'acheté n'est pas une limite atteinte.** Une fiche sans aucun contrat
+n'est pas masquée : sa situation relève de la RG14 au moment de publier, et la
+route de validation refuse d'ailleurs ce cas par un 409. Les seules fiches
+concernées viennent d'un ensemencement direct, et les masquer aurait fait
+disparaître du site des fiches que l'administration a validées.
+
+**Le parent ne lit pas la raison commerciale.** L'écran annonce une mise à
+jour en cours, pas des crédits épuisés : la relation entre l'école et nous ne
+le regarde pas, et l'afficher desservirait l'école.
+
+**Deux rappels avant la coupure.** Celui de l'échéance d'abonnement existait
+déjà (`rappel_echeance_j`). Celui du plafond de vues est nouveau, à 80 % par
+défaut, réglable par le paramètre `rappel_vues_pct` — le client a demandé le
+rappel sans en fixer le seuil. Il part une seule fois, à l'égalité exacte, et
+va à l'école comme à l'administration : tant qu'une fiche n'est pas revendiquée
+elle n'a pas de propriétaire (RG04), et c'est de toute façon l'administration
+qui relève un plafond.
+
+**Statut :** tranché et construit — comptage, plafond, report mensuel,
+facturation, commission, écran de mise à jour, rappel à l'approche.
 
 ---
 

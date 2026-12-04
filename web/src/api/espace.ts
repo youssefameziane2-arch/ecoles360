@@ -319,6 +319,7 @@ export const chargerMaFacturation = () =>
 
 export type TypeNotification =
   | 'echeance_abonnement'
+  | 'plafond_vue_proche'
   | 'plafond_vue_atteint'
   | 'demande'
   | 'moderation'

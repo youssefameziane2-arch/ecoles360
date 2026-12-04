@@ -16,10 +16,10 @@ pas de document, parce qu'on le croit.
 | | |
 |---|---|
 | Branche | **`docs/reprise-apres-fusion`**, en avance de **18 commits sur `origin/main`** — voir l'avertissement ci-dessous |
-| Tests | **453 verts, 24 suites** — exécutés en conteneur le 4 décembre 2026, 6 min 18 s |
+| Tests | **456 verts, 24 suites** — exécutés en conteneur le 4 décembre 2026, 6 min 18 s |
 | Types et lint | **zéro erreur, zéro avertissement** sur l'API comme sur l'interface |
 | Arbre | propre, rien en cours |
-| Migrations | **23**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |
+| Migrations | **24**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |
 | Écrans | **37 complets · 7 partiels · 1 restant** sur 45 (`INVENTAIRE-MAQUETTE.md`) |
 
 ⛔ **CES DIX-HUIT COMMITS N'EXISTENT QUE SUR CE POSTE.** `origin/main` est
@@ -209,6 +209,27 @@ on soumet au client ce qu'on pouvait faire, ou l'on tranche ce qui ne nous
 appartient pas. Le statut se lit dans l'entrée, pas de mémoire.)*
 
 Ensuite seulement : le déploiement lui-même, qui demande un serveur.
+
+---
+
+## Un piège de la base de démonstration
+
+**Les essais gratuits du jeu de démonstration vieillissent, et depuis la
+décision du 4 décembre ils masquent les fiches.** Semés avec trente jours
+d'échéance, ils expirent ; une fois expirés, plus rien ne paie la visibilité et
+la fiche bascule sur l'écran de mise à jour. Dix fiches sur treize étaient dans
+ce cas le 4 décembre.
+
+Le seeder ne les rafraîchit pas : il crée en `upsert` avec `update: {}`, pour
+ne jamais réécrire une décision de gestion prise après coup. C'est le bon choix
+pour un paramètre, discutable pour une donnée de démonstration.
+
+En attendant un arbitrage, les prolonger à la main :
+
+```sql
+UPDATE abonnements SET echeance = DATE_ADD(CURDATE(), INTERVAL 30 DAY)
+WHERE statut IN ('actif','essai') AND echeance < CURDATE();
+```
 
 ---
 

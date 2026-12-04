@@ -129,9 +129,14 @@ export function Fiche() {
   }
 
   /**
-   * CRÉDITS DE VISIBILITÉ ÉPUISÉS. L'API répond 200 avec le seul nom de
-   * l'établissement : la fiche existe et reste publiée, mais la visibilité
-   * achetée est consommée pour le mois.
+   * VISIBILITÉ ACHETÉE ÉPUISÉE — plafond de vues atteint, ou abonnement échu.
+   * L'API répond 200 avec le seul nom de l'établissement : la fiche existe et
+   * reste publiée, mais plus rien ne paie son affichage.
+   *
+   * LE PARENT N'A PAS À CONNAÎTRE LA RAISON COMMERCIALE. Le client a demandé
+   * « une déclaration comme quoi cette page est en cours de mise à jour » :
+   * annoncer des crédits épuisés exposerait la relation entre l'école et nous
+   * à quelqu'un que cela ne regarde pas, et desservirait l'école.
    *
    * `overlay={false}` : par défaut le composant se rend en modale plein écran,
    * ce qui masquerait la page entière. Ici il EST la page.
@@ -156,9 +161,9 @@ export function Fiche() {
 
         <ProfileUnavailable
           overlay={false}
-          title="Fiche temporairement indisponible"
-          message={`La fiche de ${e.nom} n'est pas consultable pour le moment. L'établissement a épuisé ses crédits de visibilité.`}
-          note="Vous êtes responsable de cet établissement ? Rechargez vos crédits depuis votre espace pour la rendre à nouveau visible."
+          title="Cet établissement est temporairement en mise à jour"
+          message={`La fiche de ${e.nom} n'est pas consultable pour le moment. Elle le redeviendra dès que sa mise à jour sera terminée.`}
+          note="En attendant, vous pouvez chercher un autre établissement dans la même ville, ou nous écrire si vous cherchez celui-ci en particulier."
           searchLabel="Rechercher un autre établissement"
           contactLabel="Nous contacter"
           onSearch={() => navigate('/etablissements')}

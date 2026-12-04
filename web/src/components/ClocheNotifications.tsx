@@ -15,6 +15,7 @@ const DESTINATION: Record<TypeNotification, { admin: string; espace: string }> =
   moderation: { admin: '/admin/avis', espace: '/espace/avis' },
   proposition_fiche: { admin: '/admin/propositions', espace: '/espace/fiche' },
   echeance_abonnement: { admin: '/admin/facturation', espace: '/espace/facturation' },
+  plafond_vue_proche: { admin: '/admin/facturation', espace: '/espace/facturation' },
   plafond_vue_atteint: { admin: '/admin/facturation', espace: '/espace/facturation' },
   // L'ADMINISTRATION SEULE reçoit celui-ci : une école qui demande à être
   // référencée n'a pas encore d'espace. La seconde branche n'existe que parce
@@ -27,6 +28,7 @@ const ICONE: Record<TypeNotification, string> = {
   moderation: 'star',
   proposition_fiche: 'pencil',
   echeance_abonnement: 'credit-card',
+  plafond_vue_proche: 'alert-triangle',
   plafond_vue_atteint: 'bar-chart',
   // `flag`, comme l'entrée « CRM Clients » du menu : l'icône de la cloche et
   // celle de l'écran où elle mène doivent se reconnaître.

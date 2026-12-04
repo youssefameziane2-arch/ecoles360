@@ -662,6 +662,129 @@ describe('Paiement à la vue (intégration)', () => {
     expect(ligne.compteur_mois_courant).toBe(1);
   });
 
+  /**
+   * LA LIMITE VAUT POUR LES DEUX FORMULES — décision du client du 4 décembre
+   * 2026 : « la limite doit correspondre aux deux types d'abonnement, par vue
+   * et par durée ». Une école qui ne paie plus à la durée est masquée comme
+   * celle qui a consommé ses vues, et sans aucun contrat au paiement à la vue.
+   */
+  it('masque aussi la fiche dont l’abonnement est échu, sans contrat au paiement à la vue', async () => {
+    const admin = await connecte(ADMIN);
+    const fiche = await fichePubliee(admin);
+
+    const entiere = await request(app.getHttpServer())
+      .get(`/api/v1/etablissements/${fiche.slug}`)
+      .expect(200);
+
+    expect(entiere.body.data.indisponible).toBeUndefined();
+
+    // L'ÉCHÉANCE, PAS LE STATUT : aucun traitement ne passe un abonnement à
+    // `expire`, et une ligne échue reste `actif` en base indéfiniment.
+    await db.abonnement.updateMany({
+      where: { etablissement_id: BigInt(fiche.id) },
+      data: { echeance: new Date(Date.now() - 24 * 3600 * 1000) },
+    });
+
+    const masquee = await request(app.getHttpServer())
+      .get(`/api/v1/etablissements/${fiche.slug}`)
+      .expect(200);
+
+    expect(masquee.body.data.indisponible).toBe(true);
+  });
+
+  /**
+   * RIEN D'ACHETÉ N'EST PAS UNE LIMITE ATTEINTE. Une fiche publiée sans aucun
+   * contrat relève de la RG14 au moment de PUBLIER, pas d'une visibilité
+   * consommée après coup. La masquer inventerait une règle que personne n'a
+   * demandée — et ferait disparaître du site des fiches que l'administration
+   * a délibérément validées.
+   */
+  it('laisse entière une fiche qui n’a jamais eu de contrat', async () => {
+    const admin = await connecte(ADMIN);
+    const fiche = await ficheNeuve(admin);
+
+    /**
+     * PAS PAR L'API : la RG14 refuse de valider une fiche sans abonnement
+     * encaissé et répond 409 — la route a été essayée, elle tient. Une fiche
+     * publiée sans aucun contrat ne peut donc venir que d'un ensemencement
+     * direct, et c'est le cas de plusieurs fiches de démonstration. Ce sont
+     * exactement celles-là qu'il ne faut pas masquer.
+     */
+    await db.etablissement.update({
+      where: { id: BigInt(fiche.id) },
+      data: { statut: 'validee' },
+    });
+
+    const reponse = await request(app.getHttpServer())
+      .get(`/api/v1/etablissements/${fiche.slug}`)
+      .expect(200);
+
+    expect(reponse.body.data.indisponible).toBeUndefined();
+    expect(reponse.body.data.cycles).toBeDefined();
+  });
+
+  /**
+   * PRÉVENIR AVANT LA COUPURE, et une seule fois. Le client a demandé qu'on
+   * rappelle l'école « quand l'épuisement des vues s'approche » : l'alerte de
+   * plafond atteint arrive quand la fiche est déjà masquée, elle constate au
+   * lieu de prévenir.
+   */
+  it('prévient l’école à l’approche du plafond, une seule fois', async () => {
+    const admin = await connecte(ADMIN);
+    const fiche = await fichePubliee(admin);
+
+    const remettre = await parametre('rappel_vues_pct', '50');
+
+    try {
+      await admin
+        .post(`/admin/etablissements/${fiche.id}/paiement-vue`)
+        .send({ prix_unitaire_mad: 8, plafond_mensuel: 4 })
+        .expect(201);
+
+      const contratId = BigInt(
+        (
+          await db.paiementVue.findFirstOrThrow({
+            where: { etablissement_id: BigInt(fiche.id) },
+            select: { id: true },
+          })
+        ).id,
+      );
+
+      const { nom } = await db.etablissement.findUniqueOrThrow({
+        where: { id: BigInt(fiche.id) },
+        select: { nom: true },
+      });
+
+      // SUR L'ADMINISTRATION, pas sur l'école : la fiche vient d'être créée
+      // et n'a pas encore de propriétaire (RG04). Le nom la distingue des
+      // rappels portant sur d'autres établissements.
+      const compte = () =>
+        db.notification.count({
+          where: { type: 'plafond_vue_proche', contenu: { contains: nom } },
+        });
+
+      // Une vue sur quatre : sous le seuil de moitié, rien ne part.
+      await consulter(fiche.slug);
+      expect(await attendreCompteur(contratId, 1)).toBe(1);
+      await new Promise((resoudre) => setTimeout(resoudre, 250));
+      expect(await compte()).toBe(0);
+
+      // La deuxième atteint le seuil : le rappel part.
+      await consulter(fiche.slug);
+      expect(await attendreCompteur(contratId, 2)).toBe(2);
+      await new Promise((resoudre) => setTimeout(resoudre, 350));
+      expect(await compte()).toBe(1);
+
+      // Les suivantes passent au-dessus sans rien redéclencher.
+      await consulter(fiche.slug);
+      expect(await attendreCompteur(contratId, 3)).toBe(3);
+      await new Promise((resoudre) => setTimeout(resoudre, 350));
+      expect(await compte()).toBe(1);
+    } finally {
+      await remettre();
+    }
+  });
+
   // ---------------------------------------------------------------------------
   //  Frontières
   // ---------------------------------------------------------------------------
