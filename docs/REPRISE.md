@@ -1,6 +1,6 @@
 # Reprise — où le travail s'est arrêté
 
-*Dernière mise à jour : 10 octobre 2026.*
+*Dernière mise à jour : 4 décembre 2026.*
 
 Ce fichier est écrit pour la **session suivante**, quelle qu'elle soit. Il dit
 l'état exact, ce qui vient ensuite, et les pièges que l'on ne devine pas en
@@ -15,11 +15,19 @@ pas de document, parce qu'on le croit.
 
 | | |
 |---|---|
-| Branche | **`main`** — la branche `feat/purges-loi-09-08` est fusionnée (PR #12, commit `0d275af`, 11 octobre 2026) |
-| Tests | **411 verts, 23 suites** — en conteneur, et en intégration continue sur base neuve |
-| Arbre | propre, rien en cours, rien à pousser |
-| Migrations | **19**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |
-| Écrans | **36 complets · 8 partiels · 1 restant** sur 45 (`INVENTAIRE-MAQUETTE.md`) |
+| Branche | **`docs/reprise-apres-fusion`**, en avance de **18 commits sur `origin/main`** — voir l'avertissement ci-dessous |
+| Tests | **451 verts, 24 suites** — exécutés en conteneur le 4 décembre 2026, 6 min 18 s |
+| Types et lint | **zéro erreur, zéro avertissement** sur l'API comme sur l'interface |
+| Arbre | propre, rien en cours |
+| Migrations | **23**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |
+| Écrans | **37 complets · 7 partiels · 1 restant** sur 45 (`INVENTAIRE-MAQUETTE.md`) |
+
+⛔ **CES DIX-HUIT COMMITS N'EXISTENT QUE SUR CE POSTE.** `origin/main` est
+resté à `0d275af`, celui du 11 octobre. Tout ce qui a suivi — le modèle du
+secrétariat, le paiement à la vue, la prise d'inscription par le premier
+commercial, le rapport de stage et la présentation de soutenance — n'est sauvé
+nulle part ailleurs. Un disque qui lâche les emporte. **C'est la première chose
+à régler en reprenant.**
 
 ✅ **La chaîne de publication est entièrement prouvée.** L'exécution sur `main`
 qui a suivi la fusion a passé les trois jobs, `images` compris : construction,
@@ -204,10 +212,41 @@ Ensuite seulement : le déploiement lui-même, qui demande un serveur.
 
 ---
 
+## Ce qui s'est passé depuis le 10 octobre
+
+Dix-huit commits, dans cet ordre. Aucun n'est poussé.
+
+**Le modèle du secrétariat a été corrigé, et c'est la plus lourde des reprises.**
+Il était conçu comme l'employé d'un établissement, rattaché à sa fiche ; le
+client a tranché l'inverse : c'est le personnel du site, et une permission vaut
+pour tout le catalogue. La correction a traversé toutes les couches —
+`etablissement_rattache_id` retiré du modèle, `PorteeEspaceGuard` et son
+décorateur supprimés, quatorze routes du back-office ouvertes au secrétariat
+sous condition de portée, un écran `DemandesAdmin` créé parce que la permission
+« demandes de contact » n'ouvrait plus rien.
+
+**Le paiement à la vue existe** (`paiements-vue.service.ts`), avec son plafond
+mensuel sous verrou de ligne, son report de contrat idempotent et sa
+numérotation de facture. **La commission se négocie par personne**
+(`commission.ts`), avec un taux propre à chaque commercial et un repli sur le
+paramètre global.
+
+**Les planchers de tarification sont semés à zéro, et ce n'est pas un oubli** —
+leurs montants appartiennent au client. Les avoir semés à 1 800 MAD avait fait
+échouer six tests, ce qui était le symptôme d'une règle inventée.
+
+**Le rapport de stage** (`docs/rapport-pfa/`) et **la présentation de
+soutenance** (`docs/soutenance/`) sont complets : sources, figures, discours
+minuté et questions du jury. Les deux se régénèrent par script.
+
+---
+
 ## Ce qui vient ensuite
 
-**Rien de technique.** Il n'y a plus de tâche non bloquée dans ce projet : le
-code est dans `main`, éprouvé par l'intégration continue, et les images se
+**Première chose : pousser.** Dix-huit commits n'existent que sur ce poste.
+
+Ensuite, **rien de technique** : il n'y a plus de tâche non bloquée dans ce
+projet. Le code est éprouvé par l'intégration continue, et les images se
 publient à la demande.
 
 Tout ce qui reste attend une décision ou un contenu du client — voir la section
