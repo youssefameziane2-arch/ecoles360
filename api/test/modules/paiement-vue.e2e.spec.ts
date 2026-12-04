@@ -574,6 +574,95 @@ describe('Paiement à la vue (intégration)', () => {
   });
 
   // ---------------------------------------------------------------------------
+  //  Fiche indisponible — crédits de visibilité épuisés
+  // ---------------------------------------------------------------------------
+
+  /**
+   * LA FICHE N'EST PAS INTROUVABLE, ELLE EST INDISPONIBLE. La maquette prévoit
+   * un écran dédié qui nomme l'établissement ; répondre 404 dirait qu'il
+   * n'existe pas, et un parent conclurait à une fermeture.
+   *
+   * L'ABONNEMENT EXPIRÉ FAIT PARTIE DU SCÉNARIO, il n'est pas un détail de
+   * montage : tant qu'un abonnement court, la visibilité est payée et la fiche
+   * reste entière, quel que soit le compteur de vues.
+   */
+  it('sert un écran d’indisponibilité quand la visibilité achetée est épuisée', async () => {
+    const admin = await connecte(ADMIN);
+    const fiche = await fichePubliee(admin);
+
+    await admin
+      .post(`/admin/etablissements/${fiche.id}/paiement-vue`)
+      .send({ prix_unitaire_mad: 8, plafond_mensuel: 1 })
+      .expect(201);
+
+    // Tant que l'essai court, le plafond atteint ne cache rien.
+    await consulter(fiche.slug);
+
+    const avant = await request(app.getHttpServer())
+      .get(`/api/v1/etablissements/${fiche.slug}`)
+      .expect(200);
+
+    expect(avant.body.data.indisponible).toBeUndefined();
+    expect(avant.body.data.cycles).toBeDefined();
+
+    await db.abonnement.updateMany({
+      where: { etablissement_id: BigInt(fiche.id) },
+      data: { statut: 'expire' },
+    });
+
+    const apres = await request(app.getHttpServer())
+      .get(`/api/v1/etablissements/${fiche.slug}`)
+      .expect(200);
+
+    const { nom } = await db.etablissement.findUniqueOrThrow({
+      where: { id: BigInt(fiche.id) },
+      select: { nom: true },
+    });
+
+    expect(apres.body.data.indisponible).toBe(true);
+    expect(apres.body.data.nom).toBe(nom);
+
+    // L'identité suffit à nommer l'établissement ; le contenu de la fiche,
+    // lui, n'est plus servi — c'est ce qui n'est plus payé.
+    expect(apres.body.data.cycles).toBeUndefined();
+    expect(apres.body.data.photos).toBeUndefined();
+  });
+
+  it('ne compte aucune vue pour un écran d’indisponibilité', async () => {
+    const admin = await connecte(ADMIN);
+    const fiche = await fichePubliee(admin);
+
+    const contrat = await admin
+      .post(`/admin/etablissements/${fiche.id}/paiement-vue`)
+      .send({ prix_unitaire_mad: 8, plafond_mensuel: 1 })
+      .expect(201);
+
+    const contratId = BigInt(contrat.body.data.id);
+
+    await consulter(fiche.slug);
+    expect(await attendreCompteur(contratId, 1)).toBe(1);
+
+    await db.abonnement.updateMany({
+      where: { etablissement_id: BigInt(fiche.id) },
+      data: { statut: 'expire' },
+    });
+
+    for (let essai = 0; essai < 3; essai += 1) {
+      await consulter(fiche.slug);
+    }
+
+    // Le temps que d'éventuelles écritures se produisent — c'est leur absence
+    // qu'on vérifie.
+    await new Promise((resoudre) => setTimeout(resoudre, 300));
+
+    const ligne = await db.paiementVue.findUniqueOrThrow({ where: { id: contratId } });
+
+    // FACTURER UNE PAGE QU'ON NE SERT PAS serait facturer deux fois le
+    // franchissement du plafond.
+    expect(ligne.compteur_mois_courant).toBe(1);
+  });
+
+  // ---------------------------------------------------------------------------
   //  Frontières
   // ---------------------------------------------------------------------------
 

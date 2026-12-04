@@ -16,7 +16,7 @@ pas de document, parce qu'on le croit.
 | | |
 |---|---|
 | Branche | **`docs/reprise-apres-fusion`**, en avance de **18 commits sur `origin/main`** — voir l'avertissement ci-dessous |
-| Tests | **451 verts, 24 suites** — exécutés en conteneur le 4 décembre 2026, 6 min 18 s |
+| Tests | **453 verts, 24 suites** — exécutés en conteneur le 4 décembre 2026, 6 min 18 s |
 | Types et lint | **zéro erreur, zéro avertissement** sur l'API comme sur l'interface |
 | Arbre | propre, rien en cours |
 | Migrations | **23**, toutes appliquées en `ecoles360_dev` et `ecoles360_test` |

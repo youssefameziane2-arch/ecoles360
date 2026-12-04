@@ -82,6 +82,14 @@ export interface MembreEquipe {
 }
 
 export interface EtablissementDetail extends EtablissementListe {
+  /**
+   * Vrai quand la visibilité achetée est épuisée pour le mois.
+   *
+   * La réponse ne porte alors que l'identité de l'établissement : tous les
+   * champs ci-dessous sont absents. La fiche existe et reste publiée — c'est
+   * la différence avec un 404, qui dirait qu'elle n'existe pas.
+   */
+  indisponible?: boolean;
   /** Cycles frères, dans l'ordre de la scolarité. Vide hors groupe. */
   cycles: CycleFrere[];
   adresse: string | null;

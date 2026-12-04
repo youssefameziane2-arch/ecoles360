@@ -263,7 +263,7 @@ Filières · Équipements · Tarifs · Équipe · Avis.
 | `detFaq`, `horaires`, `socialsDark`, `autresProjets` | ✅ |
 | `ficheEtabArticles` / `ficheSiteArticles` — articles liés | ✅ |
 | `similar` — établissements similaires | ✅ |
-| **`detUnavailable` — fiche indisponible (crédits épuisés)** | ❌ |
+| **`detUnavailable` — fiche indisponible (crédits épuisés)** | ✅ `ProfileUnavailable` du système de design, servi quand la visibilité achetée est épuisée — voir `visibiliteEpuisee`. Le déclencheur exact reste borné par B-62 |
 
 ## Page ville (`isVille`)
 

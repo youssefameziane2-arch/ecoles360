@@ -1688,8 +1688,31 @@ En attendant, le chemin existant reste le seul : essai gratuit puis
 abonnement. Les tests empruntent l'essai gratuit pour obtenir une fiche
 publique, sans trancher.
 
+### Ce qui a été construit sans trancher : l'écran d'indisponibilité
+
+La maquette prévoit un `detUnavailable` — « Fiche temporairement indisponible,
+l'établissement a épuisé ses crédits de visibilité ». Il n'existait nulle part,
+et le modèle de données ne porte aucune notion de « crédits » : la seule
+réalité approchante est le plafond mensuel du paiement à la vue.
+
+L'écran est donc servi **dans le seul cas qui ne demande aucun arbitrage** :
+le contrat au paiement à la vue a atteint son plafond ou a été suspendu, **et**
+aucun abonnement ne court. Tant qu'un abonnement est actif ou en essai, la
+visibilité est payée et la fiche reste entière, quel que soit le compteur.
+
+Ce choix ne décide pas de la question ci-dessus : il ne dit rien de ce qui
+autorise à *publier*, seulement de ce qui cesse d'être *servi* une fois
+consommé ce qui a été acheté. Continuer à servir des vues au-delà du plafond
+contredirait la RG12, qui existe pour qu'il ne soit jamais dépassé.
+
+**Si le client retient la RG14 étendue**, le déclencheur devra être revu : une
+fiche publiée par son seul contrat au paiement à la vue n'aura jamais
+d'abonnement, et la condition actuelle la masquerait dès le plafond atteint —
+ce qui est peut-être exactement ce qu'il veut, mais doit être dit.
+
 **Statut :** construit (comptage, plafond, report mensuel, facturation,
-commission). **La place du paiement à la vue dans la RG14 est à arbitrer.**
+commission, écran d'indisponibilité). **La place du paiement à la vue dans la
+RG14 est à arbitrer**, et avec elle le déclencheur exact de l'écran.
 
 ---
 

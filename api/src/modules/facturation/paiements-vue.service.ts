@@ -7,6 +7,7 @@ import { ParametresFacturationService } from '../admin/parametres-facturation.se
 import { commissionSurFacture } from './commission';
 import { montantsFacture } from './facturation.service';
 import {
+  AbonnementStatut,
   FactureStatut,
   NotificationType,
   PaiementVueStatut,
@@ -375,6 +376,51 @@ export class PaiementsVueService {
         select: { id: true, periode: true },
       });
     }
+  }
+
+  /**
+   * La visibilité achetée est-elle épuisée pour ce mois ?
+   *
+   * VRAI DANS UN SEUL CAS : l'établissement n'a que le paiement à la vue pour
+   * être visible, et ce contrat a atteint son plafond ou a été suspendu. Un
+   * abonnement actif rend toujours la fiche consultable, quel que soit le
+   * compteur de vues.
+   *
+   * CETTE MÉTHODE NE TRANCHE PAS B-62. La question ouverte est de savoir si le
+   * paiement à la vue s'ajoute à un abonnement ou s'y substitue POUR PUBLIER
+   * (RG14) ; ici il ne s'agit que de cesser de servir une page au-delà de ce
+   * qui a été acheté. Quelle que soit la réponse du client, continuer à servir
+   * des vues après le plafond contredirait la RG12, qui existe pour qu'il ne
+   * soit jamais dépassé.
+   */
+  async visibiliteEpuisee(etablissementId: bigint): Promise<boolean> {
+    const contrat = await this.db.paiementVue.findUnique({
+      where: {
+        etablissement_id_periode: {
+          etablissement_id: etablissementId,
+          periode: periodeDe(new Date()),
+        },
+      },
+      select: { statut: true, compteur_mois_courant: true, plafond_mensuel: true },
+    });
+
+    if (!contrat) return false;
+
+    const epuise =
+      contrat.statut === PaiementVueStatut.suspendu ||
+      contrat.compteur_mois_courant >= contrat.plafond_mensuel;
+
+    if (!epuise) return false;
+
+    const abonnement = await this.db.abonnement.findFirst({
+      where: {
+        etablissement_id: etablissementId,
+        statut: { in: [AbonnementStatut.actif, AbonnementStatut.essai] },
+      },
+      select: { id: true },
+    });
+
+    return abonnement === null;
   }
 
   /**
