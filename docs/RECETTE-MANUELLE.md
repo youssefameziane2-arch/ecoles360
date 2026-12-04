@@ -20,14 +20,18 @@ Les trois services doivent répondre :
 docker compose -f docker-compose.dev.yml ps
 ```
 
-Le front se sert sur **http://127.0.0.1:5174** — un second serveur traîne sur
-le 5173 depuis le 6 octobre, ignorez-le. L'API répond sur le port 3000.
-
-Si le front ne démarre pas :
+Le front se sert sur **http://localhost:5173**, le port déclaré dans
+`web/vite.config.ts`. L'API répond sur le port 3000.
 
 ```bash
-cd C:/ecoles360/web && npx vite --host 127.0.0.1 --port 5174
+corepack pnpm --filter @ecoles360/web dev
 ```
+
+**Si l'adresse annoncée au démarrage n'est pas 5173, c'est que le port était
+pris** et que Vite s'est replié sur le suivant. Le relever plutôt que le
+supposer : un second serveur oublié a déjà fait écrire 5174 dans les scripts
+de capture et dans la présentation de soutenance, où le lien tombait ensuite
+dans le vide sur une machine propre.
 
 ---
 
