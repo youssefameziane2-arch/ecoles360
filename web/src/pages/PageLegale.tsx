@@ -83,8 +83,16 @@ export function PageLegale({ cle, description }: { cle: CleLegale; description: 
   );
 }
 
+/**
+ * `pre-line` GARDE LES RETOURS À LA LIGNE SIMPLES : un bloc de coordonnées
+ * (siège, RC, ICE, IF, téléphone) se tape une donnée par ligne dans « Contenu
+ * du site », sans ligne vide entre elles. Sans cette règle, le navigateur les
+ * recollait en un seul pavé illisible. Une ligne vide reste, elle, le
+ * séparateur de paragraphes (voir `paragraphes`).
+ */
 const texteCourant: React.CSSProperties = {
   font: "400 15px/1.75 'Inter', sans-serif",
   color: '#3D4756',
   margin: '0 0 12px',
+  whiteSpace: 'pre-line',
 };
