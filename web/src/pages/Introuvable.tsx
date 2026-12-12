@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { NonIndexable } from '@/lib/titre';
 
 /**
  * 404 — livrable 13 §3.
@@ -15,6 +16,7 @@ export function Introuvable() {
       className="conteneur section"
       style={{ textAlign: 'center', padding: '96px 0', maxWidth: 560 }}
     >
+      <NonIndexable />
       <p
         style={{
           font: "800 64px/1 'Inter', sans-serif",

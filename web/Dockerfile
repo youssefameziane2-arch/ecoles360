@@ -41,6 +41,18 @@ RUN pnpm install --frozen-lockfile --filter @ecoles360/web...
 COPY web/ ./web/
 
 WORKDIR /app/web
+
+# LES PHOTOS DU HÉROS NE SONT PAS DANS LE DÉPÔT (web/public/heros/ y est vide) :
+# elles étaient rapatriées à la main sur le poste de développement, et l'image
+# de production partait donc sans elles — un dégradé bleu nuit à la place de la
+# première photo que voit un parent. Le build les télécharge désormais lui-même,
+# depuis la machine de CI qui a accès au CDN.
+#
+# NON BLOQUANT, VOLONTAIREMENT : le CDN est intermittent, et le héros sait déjà
+# s'afficher sans photo. Bloquer toute une mise en production — un correctif de
+# sécurité, par exemple — pour une image décorative serait un mauvais échange.
+# Le journal de build dit ce qui manque.
+RUN node scripts/telecharger-heros.mjs || echo "AVERTISSEMENT : photos du héros incomplètes, l'accueil affichera le dégradé de repli."
 # `vite build` seul, sans le `tsc --noEmit` du script `build` : le typage est
 # déjà éprouvé par la CI avant qu'une image soit construite (livrable 14 §3),
 # et le rejouer ici ne ferait qu'allonger la chaîne sans rien prouver de neuf.

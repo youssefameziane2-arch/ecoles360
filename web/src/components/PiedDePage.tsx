@@ -143,7 +143,7 @@ export function PiedDePage() {
           }}
         >
           <span>© {new Date().getFullYear()} écoles360. Tous droits réservés.</span>
-          <span>Casablanca, Maroc</span>
+          <span>Fès, Maroc</span>
         </div>
       </div>
     </footer>
