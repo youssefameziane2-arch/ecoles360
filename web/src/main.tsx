@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { chargerDesignSystem } from './ds';
 import { App } from './App';
 import './styles.css';
+import { COURRIEL_CONTACT } from '@/lib/contact';
 
 /**
  * Amorçage — livrable 12 §1.
@@ -53,6 +54,6 @@ void demarrer().catch((erreur: unknown) => {
   document.body.innerHTML =
     '<p style="font:500 15px/1.6 Inter,sans-serif;color:#E63946;padding:40px;">' +
     "Le site n'a pas pu démarrer. Rechargez la page ; si le problème persiste, " +
-    'contactez-nous à contact@ecoles360.com.</p>';
+    `contactez-nous à ${COURRIEL_CONTACT}.</p>`;
   console.error(erreur);
 });

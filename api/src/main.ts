@@ -40,6 +40,21 @@ async function bootstrap(): Promise<void> {
   const config = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
 
+  // Confiance au SEUL proxy placé devant l'API (nginx, qui termine le TLS).
+  //
+  // Sans cette ligne, l'API reçoit du HTTP en clair depuis nginx et en conclut
+  // que la connexion n'est pas sûre : express-session refuse alors de poser un
+  // cookie `secure` — sans erreur, sans journal. Le mot de passe est accepté,
+  // la réponse est 200, et la requête suivante arrive sans session : personne
+  // ne peut se connecter en production. Même cause, second effet : `req.ip`
+  // vaudrait l'adresse du proxy pour tout le monde, et la limitation de débit
+  // (5 essais par minute) serait partagée par tous les visiteurs du site.
+  //
+  // `1` et non `true` : un seul saut est digne de confiance. Avec `true`, un
+  // client pourrait se donner l'adresse qu'il veut en écrivant lui-même
+  // X-Forwarded-For.
+  app.set('trust proxy', 1);
+
   // En-têtes de sécurité — livrable 7 §6 et livrable 11 §5. Le front et l'API
   // étant servis sous la même origine par nginx, la CSP applicative se limite
   // aux réponses de l'API ; nginx pose la sienne pour le front (livrable 14 §6).

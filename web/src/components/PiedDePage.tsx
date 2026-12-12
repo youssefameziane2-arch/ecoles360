@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { chargerPiedDePage, PLATEFORMES, type ReseauSocial } from '@/api/pages';
 import { Icon } from '@/ds/composants';
 import { lienExterneSur } from '@/lib/liens';
+import { LIEN_COURRIEL_CONTACT } from '@/lib/contact';
 
 /** Un lien de colonne — même graisse, même couleur, même interligne partout. */
 const lienStyle = {
@@ -111,7 +112,7 @@ export function PiedDePage() {
               <Link to="/faq" style={lienStyle}>
                 FAQ
               </Link>
-              <a href="mailto:contact@ecoles360.com" style={lienStyle}>
+              <a href={LIEN_COURRIEL_CONTACT} style={lienStyle}>
                 Nous contacter
               </a>
               <Link to="/mentions-legales" style={lienStyle}>

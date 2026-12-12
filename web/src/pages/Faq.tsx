@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { chargerFaq } from '@/api/faq';
 import { AccordeonFaq } from '@/components/AccordeonFaq';
 import { useTitrePage } from '@/lib/titre';
+import { LIEN_COURRIEL_CONTACT } from '@/lib/contact';
 
 /**
  * Questions fréquentes — écran `isFaq` de la maquette (« Centre d'aide »).
@@ -134,7 +135,7 @@ export function Faq() {
             que la carte promet, et ça marche aujourd'hui.
           */}
           <a
-            href="mailto:contact@ecoles360.com"
+            href={LIEN_COURRIEL_CONTACT}
             style={{
               border: 'none',
               background: '#E63946',
