@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { chargerPageLegale, paragraphes, type CleLegale } from '@/api/pages';
 import { useTitrePage } from '@/lib/titre';
 import { formaterDate } from '@/lib/formats';
+import { COURRIEL_CONTACT, LIEN_COURRIEL_CONTACT } from '@/lib/contact';
 
 /**
  * Mentions légales, confidentialité, cookies — un seul composant pour les trois.
@@ -51,8 +52,8 @@ export function PageLegale({ cle, description }: { cle: CleLegale; description: 
         {page.isError && (
           <p style={{ ...texteCourant, marginTop: 32 }}>
             Cette page n’a pas pu être chargée. Écrivez-nous à{' '}
-            <a href="mailto:contact@ecoles360.com" style={{ color: '#C42B38' }}>
-              contact@ecoles360.com
+            <a href={LIEN_COURRIEL_CONTACT} style={{ color: '#C42B38' }}>
+              {COURRIEL_CONTACT}
             </a>
             .
           </p>
