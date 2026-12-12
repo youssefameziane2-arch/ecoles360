@@ -6,6 +6,7 @@ import { chargerDesignSystem } from './ds';
 import { App } from './App';
 import './styles.css';
 import { COURRIEL_CONTACT } from '@/lib/contact';
+import { ApiError } from '@/api/client';
 
 /**
  * Amorçage — livrable 12 §1.
@@ -22,7 +23,12 @@ const client = new QueryClient({
       // Les fiches changent rarement : une minute de fraîcheur évite de
       // relancer la recherche à chaque retour arrière du navigateur.
       staleTime: 60_000,
-      retry: 1,
+      // UNE seconde tentative, et seulement si elle a une chance d'aboutir.
+      // Une erreur 4xx (page absente, accès refusé) donnera la même réponse
+      // une seconde plus tard : la rejouer doublait chaque appel en échec
+      // dans les journaux de l'API, et retardait d'autant le message d'erreur.
+      retry: (echecs, erreur) =>
+        echecs < 1 && !(erreur instanceof ApiError && erreur.statut >= 400 && erreur.statut < 500),
       refetchOnWindowFocus: false,
     },
   },

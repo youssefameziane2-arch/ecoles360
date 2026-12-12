@@ -21,7 +21,7 @@ import { Icon, ProfileUnavailable, ReviewCard, Tabs, TeamMember } from '@/ds/com
 import { formaterDepuis, formaterMad, formaterNombre, formaterNote, rangJour } from '@/lib/formats';
 import { lienExterneSur } from '@/lib/liens';
 import { lienTelephone, lienWhatsApp } from '@/lib/telephone';
-import { useTitrePage } from '@/lib/titre';
+import { NonIndexable, useTitrePage } from '@/lib/titre';
 
 /**
  * Cadence du défilement — cinq secondes.
@@ -103,6 +103,7 @@ export function Fiche() {
 
     return (
       <div className="conteneur section" style={{ textAlign: 'center', padding: '80px 0' }}>
+        {introuvable && <NonIndexable />}
         <h1 className="titre-section">
           {introuvable ? 'Établissement introuvable' : 'Une erreur est survenue'}
         </h1>

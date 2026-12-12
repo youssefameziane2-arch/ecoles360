@@ -373,3 +373,148 @@ a {
   white-space: nowrap;
   border: 0;
 }
+
+/* ---------------------------------------------------------------------------
+   En-tête du site public — voir components/EnTete.tsx.
+   Ligne unique au-delà de 900 px ; menu dépliant en dessous ; recherche sur
+   sa propre ligne sous 640 px. Les valeurs de bureau sont celles de la
+   maquette, reprises telles quelles du style en ligne qu'elles remplacent.
+   --------------------------------------------------------------------------- */
+.e3-entete {
+  background: #fff;
+  border-bottom: 1px solid #eceef1;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.e3-entete-barre {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 68px;
+  position: relative;
+}
+.e3-entete-logo {
+  flex: none;
+  display: block;
+}
+.e3-entete-logo img {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+.e3-entete-recherche {
+  flex: 1;
+  max-width: 440px;
+  min-width: 0;
+}
+.e3-entete-recherche input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  font: 400 14px/1 'Inter', sans-serif;
+  border: 1px solid #e1e5ea;
+  border-radius: 10px;
+  outline: none;
+  box-sizing: border-box;
+}
+.e3-entete-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-left: auto;
+}
+.e3-entete-lien {
+  font: 500 14px/1 'Inter', sans-serif;
+  color: #2a313b;
+  white-space: nowrap;
+}
+.e3-entete-bouton {
+  font: 600 14px/1 'Inter', sans-serif;
+  border-radius: 10px;
+  white-space: nowrap;
+  text-align: center;
+}
+.e3-entete-bouton--contour {
+  color: #1d3557;
+  border: 1px solid #d4dae2;
+  padding: 9px 16px;
+}
+.e3-entete-bouton--plein {
+  color: #fff;
+  background: #e63946;
+  padding: 10px 16px;
+}
+.e3-entete-burger {
+  display: none;
+  flex: none;
+  width: 42px;
+  height: 40px;
+  margin-left: auto;
+  border: 1px solid #e1e5ea;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.e3-entete-burger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #1d3557;
+}
+
+@media (max-width: 900px) {
+  .e3-entete-barre {
+    gap: 14px;
+  }
+  .e3-entete-recherche {
+    max-width: none;
+  }
+  .e3-entete-burger {
+    display: flex;
+  }
+  .e3-entete-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px 18px 18px;
+    background: #fff;
+    border-bottom: 1px solid #eceef1;
+    box-shadow: 0 14px 40px rgba(26, 26, 26, 0.12);
+  }
+  .e3-entete-nav--ouvert {
+    display: flex;
+  }
+  .e3-entete-lien {
+    padding: 12px 4px;
+    font-size: 15px;
+  }
+  .e3-entete-bouton {
+    padding: 13px 16px;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .e3-entete-barre {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    row-gap: 10px;
+  }
+  .e3-entete-recherche {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

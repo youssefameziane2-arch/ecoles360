@@ -82,12 +82,15 @@ const OPTIONS_TRI: { valeur: NonNullable<FiltresRecherche['tri']>; libelle: stri
   { valeur: 'nom', libelle: 'Ordre alphabétique' },
 ];
 
+/** Bandeau publicitaire 970 × 90 de la maquette — voir son emplacement plus bas. */
+const AFFICHER_EMPLACEMENT_PUBLICITAIRE = false;
+
 /** Tri appliqué par l'API en l'absence de paramètre — inutile de l'écrire dans l'URL. */
 const TRI_PAR_DEFAUT = 'note';
 
 export function Accueil() {
   useTitrePage(
-    'écoles360',
+    'écoles360 — Trouvez l’établissement idéal au Maroc',
     "Annuaire des établissements scolaires privés au Maroc : crèches, écoles, collèges, lycées et universités. Recherchez, comparez et contactez gratuitement.",
   );
 
@@ -105,6 +108,10 @@ export function Accueil() {
   const [caracteristiques, setCaracteristiques] = useState<string[]>([]);
 
   const villes = useQuery({ queryKey: ['villes'], queryFn: chargerVilles });
+  // SEULES LES VILLES QUI ONT DES FICHES — voir la section « Par ville ».
+  // Sans aucune, la section entière disparaît plutôt que d'afficher un titre
+  // au-dessus d'une grille vide.
+  const villesCouvertes = (villes.data ?? []).filter((v) => v.nb_etablissements > 0);
   const referentiel = useQuery({
     // Même clé et même durée que les résultats : le référentiel chargé ici
     // sert encore à l'arrivée sur la recherche, sans second aller-retour.
@@ -697,6 +704,13 @@ export function Accueil() {
       </section>
 
       {/* ---- Établissements à la une ------------------------------------ */}
+      {/*
+        MASQUÉE TANT QU'AUCUNE FICHE N'EST PUBLIÉE. Un titre « à la une » sur une
+        grille vide annonce une sélection qui n'existe pas. Pendant le
+        chargement et en cas d'erreur, la section reste : squelettes ou message,
+        le visiteur voit ce qui se passe.
+      */}
+      {!(aLaUne.isSuccess && aLaUne.data.data.length === 0) && (
       <section style={{ maxWidth: 1180, margin: '72px auto 0', padding: '0 32px' }}>
         <EnTeteSection
           surtitre="Notre sélection"
@@ -735,6 +749,7 @@ export function Accueil() {
           </p>
         )}
       </section>
+      )}
 
       {/* ---- Ce que nous faisons ---------------------------------------- */}
       <section style={{ maxWidth: 1180, margin: '80px auto 0', padding: '0 32px' }}>
@@ -763,6 +778,7 @@ export function Accueil() {
       </section>
 
       {/* ---- Par ville --------------------------------------------------- */}
+      {villesCouvertes.length > 0 && (
       <section style={{ maxWidth: 1180, margin: '80px auto 0', padding: '0 32px' }}>
         <EnTeteSection
           surtitre="Explorez"
@@ -783,7 +799,7 @@ export function Accueil() {
           au backlog (B-31).
         */}
         <div className="e3-citygrid">
-          {villes.data?.filter((v) => v.nb_etablissements > 0).map((v) => (
+          {villesCouvertes.map((v) => (
             <CityCard
               key={v.id}
               city={v.nom}
@@ -794,6 +810,7 @@ export function Accueil() {
           ))}
         </div>
       </section>
+      )}
 
       {/* ---- Témoignages — carrousel ------------------------------------- */}
       {/*
@@ -1028,6 +1045,13 @@ export function Accueil() {
         faux visuel d'annonceur laisserait croire à un partenariat qui n'existe
         pas.
       */}
+      {/*
+        ÉTEINT TANT QU'AUCUN ANNONCEUR N'EST SIGNÉ. Le cadre vide « Emplacement
+        annonceur » se lit, côté parent, comme un site inachevé. Passer
+        `AFFICHER_EMPLACEMENT_PUBLICITAIRE` à `true` le rétablit tel que la
+        maquette le dessine, le jour où une régie est branchée.
+      */}
+      {AFFICHER_EMPLACEMENT_PUBLICITAIRE && (
       <section style={{ maxWidth: 1180, margin: '76px auto 0', padding: '0 32px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 9 }}>
           <span
@@ -1072,6 +1096,7 @@ export function Accueil() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ---- Questions fréquentes ---------------------------------------- */}
       {/*
